@@ -27,10 +27,15 @@ for(let p=1;p<=191;p++){
  const rows=map.filter(r=>r[1]===p);
  let ch='-',type='空白过渡',topic='无正文',keys='-';
  if(rows.length){
-  assert(!notes[p]);
   ch=rows[0][0];type='考点起始页';
   topic=rows.map(r=>r[2]).join('｜');
-  keys=[...new Set(rows.flatMap(r=>r[3].split(',')))].join(',');
+  const ix=new Set(rows.flatMap(r=>r[3].split(',')));
+  if(notes[p]){
+   type='考点及接续页';
+   topic+='｜接续复习 · '+notes[p][0];
+   for(const id of notes[p][1].split(',')){assert(links.has(id)&&ids.get(id).ch===ch);ix.add(id);}
+  }
+  keys=[...ix].join(',');
  }else if(notes[p]){
   [topic,keys]=notes[p];ch=ids.get(keys.split(',')[0]).ch;type='接续页';
   for(const id of keys.split(','))assert(links.has(id)&&ids.get(id).ch===ch);

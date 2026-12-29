@@ -8,6 +8,8 @@ const dist=path.join(__dirname,'dist');
 fs.mkdirSync(dist,{recursive:true});
 const art='.art.scenes{background-image:url('+data('assets/scenes.png')+')!important}.art.harbor,.sceneArt,.logbook .dusk{background-image:url('+data('assets/harbor.png')+')!important}';
 const main=read('index.html')
+ .replace('<link rel="stylesheet" href="voyage.css">',()=>'<style>'+read('voyage.css').replace('url(atlas.png)','url('+data('atlas.png')+')')+'</style>')
+ .replace('<script src="js/sprites.js"></script>',()=>'<script type="text/javascript">'+read('js/sprites.js')+'</script>')
  .replace('url(assets/harbor.png)','none')
  .replace('href="lab.html"','href="#lab"')
  .replace("preload('scenes','assets/scenes.png');preload('harbor','assets/harbor.png');","art.scenes=true;art.harbor=true;")
