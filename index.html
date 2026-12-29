@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a32">
+<title>量化猫猫 · 绿皮书七站航线</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#70e0c6;--gold:#ffd16f;--fog:#b5cae4;--ink:#101d35;--panel:#1c3051}
+body{margin:0;background-color:#101b34;background-image:radial-gradient(#739fca1f 1px,transparent 1px),radial-gradient(ellipse at top,#254268,transparent 92%);background-size:22px 22px,100% 100%;min-height:100vh;color:#f6f8ff;font:16px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+button,a,textarea{font:inherit;color:inherit;outline-offset:4px;-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation;cursor:pointer;background:none;text-decoration:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-align:center;line-height:1.35}
+button:disabled{opacity:.5;cursor:default}
+button:active:not(:disabled){transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ffe4a7}
+@media(hover:hover){button:hover:not(:disabled),a:hover{filter:brightness(1.15)}}
+h1,h2,h3,p{margin:0}h1{font-size:27px;line-height:1.35}h2{font-size:21px}small,.muted{font-size:14px;color:var(--fog)}
+header,#root,#warning,footer{width:min(1060px,94%);margin:auto}
+header,nav,.spread,.toolbar,.line,.pair{display:flex;align-items:center;gap:14px}
+header,.spread{justify-content:space-between}
+header{min-height:80px}nav{gap:20px}nav>*{font-size:15px;min-height:40px}
+.brand{color:#fffae9;font-size:25px;letter-spacing:2px;gap:0;font-weight:1000;white-space:nowrap}
+.brand span,.gold{color:var(--gold)}.brand svg{width:44px;margin-right:12px}
+main{padding-bottom:14px}
+.panel{background:var(--panel);border:2px solid #415c83;box-shadow:0 0 0 3px #0c162d,0 6px #0a1428;border-radius:16px;overflow:hidden}
+.btn,.cta,.label,.choice,.tab{background:#2a4469;border:2px solid #415e85;border-radius:9px;color:#eaf4ff;min-height:41px;padding:8px 14px;font-size:15px}
+.cta{background:var(--gold);border-color:#ffe6a2;box-shadow:inset 0 -3px #f1a534,0 3px #bd7029;color:#332713;font-size:16px;padding:11px 20px}
+.tab.active,.btn.active{background:#214c5b;border-color:var(--mint);color:var(--mint)}
+.intro{padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.intro p{color:var(--fog);margin-top:6px}
+.eyebrow{color:var(--mint);font-size:14px;font-weight:700;letter-spacing:1px;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:23px 0 10px}
+.place{display:block;text-align:left;position:relative}
+.picture{width:100%;aspect-ratio:2.23;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,var(--tone),#101d35)}
+.picture:before{content:"";position:absolute;inset:0;opacity:.6;background:radial-gradient(#ffe5a5 1px,transparent 1.6px) 3px 14px/36px 32px}
+.picture .glyph{font-size:52px;line-height:1.1;filter:drop-shadow(0 5px 0 #131c36aa)}
+.art{display:none;position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}
+.art.ok{display:block}
+.number{position:absolute;left:10px;top:10px;border:1px solid #ffffff4f;background:#0c1731e8;padding:3px 9px;font:700 14px/1.25 Consolas,monospace;color:#fff1cc;border-radius:7px}
+.info{padding:15px 16px}.info h2{font-size:19px;margin:0 0 4px}.info p{font-weight:500;font-size:14px;color:var(--fog);min-height:38px}
+.line{gap:10px;justify-content:space-between;margin-top:10px;color:#e2edff;font:700 14px Consolas,monospace}
+.bar{height:7px;border-radius:4px;background:#101e38;flex:1;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:inherit}
+.place.passed .number,.label{background:#74e4ce;color:#102442;border-color:#2caf99}.label{padding:5px 11px;min-height:auto;font-size:13px;display:inline-flex;white-space:nowrap}
+.shelf{padding:18px 22px}.toolbar{flex-wrap:wrap;gap:9px}.tabs{margin:18px 0}.tab{padding:7px 13px;min-height:37px}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border:1.5px solid #3e5a80;border-radius:10px;justify-content:flex-start;text-align:left;padding:11px 13px;background:#122440;gap:12px}
+.item>span:first-child{font:700 15px Consolas,monospace;color:var(--fog)}.item i{font-style:normal;margin-left:auto;font-size:14px;color:var(--mint)}
+.item small{display:block;font-weight:500;font-size:13px;margin-top:2px}
+.item .mistake{color:#ffad85}.empty{font-size:16px;color:var(--fog);padding:24px 0;grid-column:1/-1}
+.route{display:flex;gap:9px;align-items:center;margin-bottom:19px;flex-wrap:wrap}.route button{font-size:15px;color:var(--fog);padding:5px 0}
+.route .right{margin-left:auto}.route button.gold{color:var(--gold)}
+.task{display:grid;grid-template-columns:37% minmax(0,1fr);min-height:450px}
+.sidebar{background:#152641;border-right:2px solid #314d70}
+.sidebar .picture{aspect-ratio:2.23}.sidebar .info{padding:22px 23px}
+.sidebar h2{font-size:22px;margin-top:8px}
+.sidebar p{min-height:0;line-height:1.7}
+summary{cursor:pointer;color:var(--gold);font-weight:700}
+details{background:#11223e;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px;overflow-wrap:anywhere}
+details p{margin-top:7px}
+textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical;background:#0e1c33;font-size:16px;line-height:1.55;width:100%;margin-top:8px}
+.mainq{padding:24px 27px;display:flex;flex-direction:column;gap:17px;align-items:stretch;min-width:0}
+.question{font-weight:600;font-size:18px;color:#202842;line-height:1.75;background:#fff4da;padding:18px 20px;border-radius:12px;box-shadow:inset 0 -4px #e9d2a2;overflow-wrap:anywhere;white-space:pre-line}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.choices.long{grid-template-columns:1fr}
+.choice{justify-content:flex-start;text-align:left;padding:12px;font-size:16px;min-height:59px;overflow-wrap:anywhere}
+.choice b{flex:none;background:#152846;color:#c7ddf7;display:grid;place-items:center;width:27px;height:28px;border-radius:5px;font:700 16px Consolas,monospace}
+.choice.selected{border-color:var(--gold);background:#51452e;color:#ffe5a5}
+.choice.wrong{background:#553345;border-color:#dd736b}
+.choice.correct{border-color:var(--mint);background:#214b51;color:#9ff8dc;opacity:1}
+.explanation{background:#122440;padding:14px 16px;line-height:1.8;border-radius:9px;white-space:pre-line;overflow-wrap:anywhere}
+.explanation b{display:block;color:var(--mint);margin-bottom:5px}
+.feedback{font-size:15px;color:#ffc099}
+.mainq .spread{margin-top:auto}.mainq .cta{min-width:158px}
+#warning{font-size:14px;color:#ffbf9a}.note{color:var(--fog);font-size:13px;line-height:1.75;margin-top:12px}
+footer{padding:7px 0 24px;text-align:center;color:#91abce;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:940px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.info{padding:13px}.intro{padding:19px}.mainq{padding:19px}.choices{grid-template-columns:1fr}.choice{min-height:45px}.sidebar .info{padding:14px}}
+@media(max-width:700px){header{min-height:64px}.brand{font-size:20px;letter-spacing:1px}.brand svg{width:32px;margin-right:5px}nav{gap:10px}nav>*{font-size:14px}
+ .grid{grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.intro{align-items:flex-start;flex-direction:column;gap:12px;padding:16px}.intro p{font-size:14px}
+ h1{font-size:22px}.eyebrow{font-size:13px}.info h2{font-size:17px}.info{padding:12px}.info p{font-size:13px}
+ .number{font-size:12px;left:5px;top:5px;padding:2px 6px}.picture .glyph{font-size:36px}
+ .line{font-size:12px;gap:6px}.btn,.tab,.cta{padding:9px 12px;font-size:14px}
+ .lists,.task{grid-template-columns:1fr}.shelf{padding:14px}.item{font-size:15px}
+ .sidebar{border:none}.sidebar .info{padding:12px 15px}.sidebar .info h2{font-size:19px}.sidebar .picture{max-height:31svh}
+ .mainq{gap:13px;padding:15px}.question{padding:12px 14px;font-size:16px}.mainq .cta{min-width:112px}
+ .choice{font-size:15px;padding:9px 11px}.choices{gap:8px}.route{margin-bottom:12px}
+ details{margin-top:8px;padding:9px 10px}small{font-size:13px}.task details{font-size:14px}
+}
+@media(max-width:378px){nav{gap:7px}nav>*{font-size:12px}.brand{font-size:17px;letter-spacing:0}.brand svg{width:25px}.grid{gap:10px}.info{padding:10px}.info h2{font-size:16px}.spread{gap:8px}.info p{min-height:52px}}
+.pixel{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.picture:has(.pixel):before{display:none} .place:hover .pixel{transform:scale(1.035)}.pixel{transition:transform .18s} .picture:has(.pixel) .number{left:auto;right:6px;top:6px;font-size:12px;line-height:1.2}@media(max-width:700px){.picture:has(.pixel) .number{font-size:10px;padding:2px 4px;right:4px;top:4px}}
+
+.meter{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0 12px}
+.meter strong,#metrics{color:var(--mint)}
+.meter input{width:100%;grid-column:1/-1;height:34px;accent-color:var(--mint);cursor:pointer}
+#metrics{padding:10px 12px;background:#101e36;border-radius:8px;margin-top:12px;font-weight:700}
+#result{color:#ffd389;line-height:1.65}
+.shore{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#122644;border-radius:9px;margin:8px 0;padding:10px;min-height:60px}
+.shore button{padding:7px 10px;font-size:14px}
+.gridpad{display:grid;grid-template:100% / 100%;place-items:center;width:172px;height:172px;margin:auto;background:radial-gradient(#a0d5ff4a 1px,transparent 1px) 0 0/14px 14px,#11233f;border-radius:8px}
+#rect{background:#5ddec64f;border:2px solid var(--mint)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.days button{padding:9px 5px;flex-direction:column;gap:4px}.days button small{font-size:12px}
+@media(max-width:520px){header{flex-wrap:wrap;gap:5px}nav{gap:9px}.lab{font-size:12px} .brand{font-size:17px}.brand svg{width:25px}.days button small{font-size:11px}}
+@media(max-width:380px){.brand svg{display:none}.brand{font-size:16px}nav{gap:7px}.lab{font-size:11px}.mainq{padding:12px}}
+.logbook .dusk{position:absolute;inset:0;background:url(assets/harbor.png) 100% 48%/224% auto no-repeat;filter:saturate(.86) brightness(.82)}
+.logbook .book{position:relative;width:36%;filter:drop-shadow(0 5px 0 #201632aa);transform:rotate(-7deg);transition:transform .16s}
+.logbook:hover .book{transform:rotate(3deg) translateY(-3px)}
+.logbook .number{left:auto;right:6px;top:6px;font-size:12px}
+.cast{margin:14px 0;padding:12px 16px;border-radius:10px;background:#122441;color:#d5e5fe;line-height:1.7;font-size:15px}
+.cast strong{color:var(--gold);margin-right:.8em}
+.stamp{display:inline-grid;place-items:center;width:31px;height:31px;line-height:1;border:2px solid currentColor;transform:rotate(-10deg);border-radius:45%;color:var(--gold);font-weight:900;font-size:17px;margin-right:10px;vertical-align:middle;box-shadow:inset 0 0 0 2px #142947,inset 0 0 0 3px currentColor}
+.passed .stamp{width:25px;height:25px;font-size:14px;margin-right:6px}
+@media (max-width:700px){.cast{font-size:14px;padding:10px 12px}.passed .stamp{font-size:12px;width:21px;height:21px;margin-right:4px}.logbook .number{font-size:10px;padding:2px 4px;top:4px;right:4px}}
+.bookShelf>p{margin-top:8px}.bookShelf .tabs{gap:7px}.bookShelf .tab{font-size:14px;padding:8px 10px}
+#bookSummary{margin-top:18px;color:var(--mint)}#bookFind,.tags{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#bookFind input{background:#0c1c36;color:#f7fbff;font:inherit;font-size:16px;min-height:42px;padding:7px 10px;border-radius:9px;border:1px solid #6382a8}
+#bookFind input::placeholder{color:#aec4e3}#bookNum{width:100px}#bookTerm{flex:1;min-width:min(100%,210px);max-width:100%}
+#bookRows{margin-top:10px}.linkRow{border-top:1px solid #385076;padding:15px 0;display:grid;grid-template-columns:38% auto;gap:18px;align-items:center}
+.linkRow h2{font-size:16px;margin-top:3px;line-height:1.45}.linkRow small{font-size:13px;color:var(--fog)}.bookQ{font-size:14px;padding:10px 11px;min-height:43px;border:1px solid #4d7095;border-radius:9px;background:#142643;text-align:left;justify-content:flex-start;line-height:1.6;overflow-wrap:anywhere;max-width:100%}
+.bookQ.done{color:var(--mint);border-color:#52857e}.bindPDF{display:inline-flex;align-items:center;margin-top:12px;overflow:hidden;position:relative;cursor:pointer}
+.bindPDF input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.bindPDF:focus-within{outline:2px solid var(--gold)}
+.sidebook{margin-top:10px;font-size:14px;color:var(--gold);text-align:left}.intro .toolbar{justify-content:flex-end}
+@media(max-width:760px){.linkRow{grid-template-columns:1fr;gap:9px}.intro .toolbar{justify-content:flex-start}.bookShelf .tab{font-size:13px}.bookShelf .spread{flex-wrap:wrap}.intro .toolbar button{font-size:14px;padding:9px 11px}.sidebar .label{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}.item span{min-width:0;overflow-wrap:anywhere}.choice span{min-width:0}.info h2{overflow-wrap:anywhere}}
+
+</style>
+</head>
+<body>
+<header>
+<button class="brand" data-action="home"><svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0b1425" d="M1 2h5v2h2v2h8V4h2V2h5v15h-3v2h-3v2H7v-2H4v-2H1Z"/><path fill="#fca145" d="M3 4h2v2h2v2h10V6h2V4h2v12h-3v2H6v-2H3Z"/><path fill="#fff0c7" d="M9 13h6v2h5v1h-3v2h-2v1H9v-1H7v-2H4v-1h5Z"/><path fill="#121831" d="M6 10h3v4H6zm9 0h3v4h-3zM11 14h2v2h-2zm-2 2h2v1H9zm4 0h2v1h-2z"/><path fill="#e35e20" d="M9 8h2v2H9zm4 0h2v2h-2z"/></svg>量化<span>猫猫</span></button>
+<nav><button data-action="home">全书地图</button><button data-action="review">错题本</button><button data-action="labs">实验室</button><a class="lab" href="lab.html" hidden>实战台</a></nav>
+</header>
+<main id="root"></main>
+<p id="warning" hidden>浏览器的本地存储不可用。进度只能保留到本次页面关闭。</p>
+<footer>橘港交易所　·　数学训练游戏　·　进度保存在当前浏览器</footer>
+<script id="bank" type="application/json">[
+{"ch":1,"sec":"1.1","page":1,"topic":"知识面","title":"橘港招聘日","q":"面试官把「统计、定价、算法」三叠题倒扣在桌上，随机抽一叠。你已熟练掌握定价，只能再练两轮。怎样安排能把完全没碰过的领域降到最少？","hint":"想想三个方向里哪些还没有动过手。","options":["统计、算法各练一轮","两轮都练定价","统计练两轮","算法练两轮"],"explain":"每一轮选一个没练过的方向，三叠题就都有了准备。把一种熟题做得很快，并不能检验其他方向的薄弱环节。"},
+{"ch":1,"sec":"1.2","page":1,"topic":"模拟面试","title":"会做，还是会讲","q":"阿橘说答题有两个考核点，推导要正确，还要让同伴能复现。你已经读懂了一个巧解，哪种练习能同时检验这两点？","hint":"什么行为能暴露你自己跳过的步骤？","options":["合上书口述，让同伴按步骤复算","再读三遍标准答案","把最终数字抄到便签上","只计时默写结论"],"explain":"独立推导检验记忆之外的理解，交给同伴复算能发现你以为显然、实际缺少依据的步骤。"},
+{"ch":1,"sec":"1.3","page":2,"topic":"澄清题意","title":"回到原点","q":"猫船长问「两拍内回到码头的概率是多少？」你刚想下笔。下列哪组信息能完整定义这道随机游走题？","hint":"需要知道从哪儿出发、怎么走、何时算成功。","options":["从码头出发，每拍独立等概率走 ±1，离开后回来算成功","船长有两艘船","港口有两盏灯","每拍平均位移是 0"],"explain":"明确规则后，两拍的四条等概率路径中，先上后下、先下后上都会返回，概率为 1/2。仅有均值无法决定返回概率。"},
+{"ch":1,"sec":"1.4","page":2,"topic":"解释思路","title":"不是凭直觉","q":"公平硬币独立抛两次。已知至少有一次正面，两次都是正面的概率是多少？选出可以直接交给面试官的完整论证。","hint":"先从四种结果中划掉与条件冲突的。","options":["删掉反反，剩三种等可能，其中正正占一种，所以是 1/3","另一次还是公平的，所以是 1/2","正正原本占四分之一，所以是 1/4","只剩正正和一正一反，所以是 1/2"],"explain":"正反和反正是两个不同的等可能结果。解释为什么样本空间是这三种，比单独报出 1/3 更能显示你掌握了条件概率。"},
+{"ch":1,"sec":"1.5","page":2,"topic":"合理假设","title":"两艘船的约定","q":"两船各有 50% 的概率按时到港。船长断言两船都按时的概率是 25%。需要补上什么条件才能推出这个数？","hint":"想象两艘船会不会都受同一场暴雨影响。","options":["两船按时到港的事件独立","两船同时出发","两船的船速相同","两个事件互斥"],"explain":"在独立假设下才可以直接相乘。若共用同一次放行信号，两船完全同步，联合概率就是 50%。数学推导要让人知道依赖了哪些假设。"},
+{"ch":2,"sec":"2.1","page":3,"topic":"逆向归纳","title":"五猫分赃","q":"五只海盗猫按资历依次提议分 30 枚整币。至少半数在船者赞成就通过，提议者也投票，否则提议者下船。大家理性，依次偏好留船、多拿币、同收益时赶走提议者。每只猫比较通过和否决的后果，严格偏好通过才投赞成票。头猫最多拿几枚？","hint":"先求只剩两只猫时的分法，再逐只加回。","options":["28 枚","27 枚","29 枚","30 枚"],"explain":"两猫时提议者自投就能独拿。三猫时给末猫 1 枚，分成 29、0、1。四猫时只需买到下一轮拿 0 的票，分成 29、0、1、0。五猫时再买两张这样的票，各花 1 枚，头猫留下 28 枚。"},
+{"ch":2,"sec":"2.1","page":4,"topic":"奇偶递推","title":"金冠诅咒","q":"木偶戴着金冠，岸边有 17 只猫。每轮未戴冠的猫按顺序表态，首只愿抢的戴冠，前任变成木偶。其余猫下轮都能再抢，整轮无人抢就结束。各猫先求不变木偶，再求最终戴冠，大家都理性。第一只会抢吗？","hint":"只剩一只猫能抢时，取冠后还有谁会动手？","options":["会，取冠后安全","不会，取冠必遭抢","会，但会被下一只抢","取决于哪只猫先动"],"explain":"只剩 1 只猫时能放心取冠。剩 2 只时，先动的会被另一只抢走，所以都不动。每多 1 只猫，取冠是否安全就翻转一次。17 是奇数，取冠后剩 16 只，没人再抢。"},
+{"ch":2,"sec":"2.2","page":5,"topic":"最短时间","title":"栈桥一盏灯","q":"四只猫过桥分别用 1、3、8、12 分钟。桥上一次最多两只，必须带唯一的灯，同行按较慢的速度走。全在此岸，最快多久能全到对岸？","hint":"让最慢的两只同行，再比较两只快猫怎样送回灯。","options":["22 分钟","20 分钟","24 分钟","25 分钟"],"explain":"1 和 3 过，1 回，8 和 12 过，3 回，1 和 3 再过，共 22 分钟。灯要带回，每次返程至少一只。净送走四只至少需要三次双猫去程和两次返程。若两慢猫从未同过，用时至少 12＋8＋3＋1＋1＝25。若同过，去程至少 12＋3＋3＝18。慢猫返程必超时。若只让快猫返灯，慢猫同过前要有一只快猫带灯回来，之后要由留在对岸的另一只带灯回来，至少再花 1＋3＝4 分钟。"},
+{"ch":2,"sec":"2.2","page":5,"topic":"公共知识","title":"幽灵船靠岸","q":"靠岸日期可能是 3 月 1、2、3 日，4 月 1、4 日，或 5 月 2、3、4、5 日。甲只知月，乙只知日。甲说「我不知道，而且我确定乙也不知道。」乙说「现在我知道了。」甲说「那我也知道了。」是哪天？","hint":"先找只出现一次的日号，再排除甲不可能看到的月份。","options":["4 月 4 日","3 月 2 日","3 月 3 日","5 月 5 日"],"explain":"日号 5 只出现一次。甲确定乙不知道，就排除了整个 5 月。此时乙若见 1 仍无法判断，剩下 3 月 2、3 日和 4 月 4 日。甲此刻能确定，说明他看到的是只剩一个日期的 4 月。"},
+{"ch":2,"sec":"2.2","page":6,"topic":"配对不变量","title":"双色船票","q":"14 张蓝票与 10 张白票洗匀后全部两两配对。蓝蓝归阿橘，白白归船长，异色对丢弃。阿橘比船长多拿几对？","hint":"每丢一对，两色各少一张。","options":["恒多 2 对","恒多 4 对","恒多 1 对","要看洗牌顺序"],"explain":"若丢掉 k 对，剩 14−k 张蓝票和 10−k 张白票。双方的对数差是 (14−k)/2 − (10−k)/2＝2。洗牌只能改变各自拿到多少，改不了差额。"},
+{"ch":2,"sec":"2.2","page":7,"topic":"非匀速计时","title":"雾里的两根香","q":"两根信香各从一端点燃都要 48 分钟，粗细不匀，同一小段从哪头烧都一样快。同时点燃甲的两端和乙的一端。甲烧尽时立刻点燃乙另一端。乙从最初点火到烧尽共多久？","hint":"按剩余燃烧时间计量，不按长度计量。","options":["36 分钟","24 分钟","32 分钟","40 分钟"],"explain":"两头烧每分钟消耗两分钟的单头燃烧量。甲用 24 分钟烧完，这时乙剩 24 分钟的单头燃烧量。改成两头烧再用 12 分钟，合计 36 分钟。"},
+{"ch":2,"sec":"2.2","page":7,"topic":"三分查找","title":"超重珍珠","q":"15 颗相同外观的珍珠中恰有一颗偏重，其余同重。只用无砝码的双盘天平，最坏情况下至少称几次才能找出它？","hint":"每次称量只可能左重、右重或平衡。","options":["3 次","2 次","4 次","5 次"],"explain":"两次最多产生 3²＝9 种结果，不足以区分 15 颗。先分三组各 5 颗，称两组就能定位嫌疑组。再把 5 颗分成 2、2、1，称两对，最后至多再称一对。"},
+{"ch":2,"sec":"2.2","page":9,"topic":"阶乘与质因数","title":"沉底的零","q":"海盗账本把 1 到 137 的整数全部相乘。积的十进制末尾恰好有几个连续的 0？","hint":"每个 0 要一对 2 和 5，先数哪种因子更少。","options":["33 个","27 个","32 个","34 个"],"explain":"因子 2 比 5 多。5 的倍数贡献 27 个 5，25 的倍数再贡献 5 个，125 的倍数还要补 1 个。合计 27＋5＋1＝33。"},
+{"ch":2,"sec":"2.2","page":9,"topic":"偏序与淘汰","title":"四道帆船赛","q":"16 艘速度互异且恒定的船分 A、B、C、D 四组各赛一次，组内按从快到慢编为 1 到 4 号。四个组冠军再赛，名次依次是 A1、B1、C1、D1。除 A1 外，还有几艘船可能进总前三？","hint":"若已知至少三艘船比它快，就能淘汰它。","options":["5 艘","3 艘","6 艘","8 艘"],"explain":"A 组还可能有 A2、A3。B 组已有 A1 压在冠军之前，只剩 B1、B2。C 组只剩 C1。D 组冠军之前已有三艘。五个候选各自都能在某种与比赛一致的总排名中进前三。"},
+{"ch":2,"sec":"2.2","page":10,"topic":"迭代不动点","title":"灯塔上的幂塔","q":"令 a₁＝x，aₙ₊₁＝x 的 aₙ 次方，x 为正数。已知这串读数收敛到 3/2，底数 x 是多少？","hint":"取极限后，右边指数也趋于 3/2。","options":["(3/2)^(2/3)","(3/2)^(3/2)","√(3/2)","9/4"],"explain":"因指数函数连续，极限 L 满足 L＝x^L。代入 L＝3/2 得 x＝(3/2)^(2/3)。题目已给收敛性，不能只凭不动点方程就断言所有幂塔收敛。"},
+{"ch":2,"sec":"2.3","page":10,"topic":"棋盘染色","title":"船舱少两格","q":"4×4×4 的方格船舱挖去同一面上对角的两个角格。想把 31 根 1×1×2 的木条沿格线塞满它，能做到吗？","hint":"按三个坐标之和的奇偶给格子染两色。","options":["不能，两色相差 2 格","能，体积恰好相等","不能，剩余格数为奇数","能，先逐层铺满再挖角"],"explain":"两角沿同一面各移 3 格，坐标和的奇偶性不变，故同色。原有两色各 32 格，现在为 30 格和 32 格。每根木条都恰好覆盖两种颜色各一格，所以无法铺满。"},
+{"ch":2,"sec":"2.3","page":11,"topic":"表示与复用","title":"换班日历","q":"两枚立方体每面写一个数字，可以互换左右，6 倒过来可当 9。要摆出 01 到 31 的每个日期，哪些数字必须在两枚上都写？","hint":"先看重复数字，再看从 01 到 09 需要多少个不同的面。","options":["0、1、2","仅 1、2","0、1、2、3","仅 0、1"],"explain":"11 和 22 强制两枚都有 1、2。若只有一枚有 0，另一枚得用 6 个面显示 1 到 9，合并 6 和 9 仍需 8 面。写成 012345 和 012678 即可覆盖全部日期，故不用再重复别的数。"},
+{"ch":2,"sec":"2.3","page":12,"topic":"嵌套真假话","title":"岔路口的海鸥","q":"两条航线恰有一条通港。两只海鸥都知道路线，一只只说真话，另一只只说假话。阿橘任选一只问「如果我问另一只左路通港吗，它会回答是吗？」得到「是」。该走哪边？","hint":"分别假设眼前的海鸥说真话或假话。","options":["右路","左路","两条都能走","还要再问一次"],"explain":"若眼前的说真话，它转述的是谎话。若它说假话，它颠倒的是真话。两种情况都得到真实答案的反面。回答是，就说明左路不通港。"},
+{"ch":2,"sec":"2.3","page":13,"topic":"分步交接","title":"风雨交接箱","q":"甲、乙各有一把不同的锁，各自只能开自己的，钥匙不得交接。货箱起初在甲处，可同时挂两把锁，过海时必须至少有一把锁锁着。箱子是两地唯一能运送的物品，甲乙各自不离岸。最少渡海几趟能让乙打开它？","hint":"乙即使打不开甲的锁，也能在箱上加自己的锁。","options":["3 趟","1 趟","2 趟","4 趟"],"explain":"甲上锁寄出，乙加锁送回，甲解下自己的锁再寄出，乙即可打开。只送一趟时乙无法解开甲锁，偶数趟箱子又在甲处，因此三趟最少。"},
+{"ch":2,"sec":"2.3","page":13,"topic":"奇偶不变量","title":"最后一枚海螺","q":"袋里有 13 枚红螺与 18 枚白螺。每次拿走两枚，同色就放回一枚白螺，异色就放回一枚红螺。一直做到只剩一枚。它是什么颜色？","hint":"每种操作分别让红螺数减少几枚？","options":["一定是红色","一定是白色","两色等可能","无法判断最终颜色"],"explain":"红红换白使红螺少 2 枚，白白换白不动红螺，红白换红也不动红螺。红螺数一直为奇数，最后只剩一枚时只能是红螺。"},
+{"ch":2,"sec":"2.3","page":14,"topic":"多状态观察","title":"仓库三盏灯","q":"门外三个开关各控仓内一盏灯，灯起初都灭且冷。先开甲够久，关甲后立刻开乙，丙不动。马上进仓，灯熄灭后短时间仍温热。灭着却温热的灯归谁？","hint":"把亮灭和余温当作两条线索。","options":["甲","乙","丙","一次进仓无法区分"],"explain":"乙的灯还亮着，丙的灯一直是冷的。甲的灯刚熄灭，有余温。一次观察能分辨三种状态，因此可以把整张对应表还原。"},
+{"ch":2,"sec":"2.3","page":15,"topic":"求和与抵消","title":"不报底薪","q":"五只猫想算平均日薪。每只把自己选的整数报给右邻，只公开「自己的日薪＋自己报出的数−左邻报来的数」。五个公开值是 11、29、17、33、15 币。平均日薪是多少？","hint":"把五个公开值加起来，看看每个报数出现几次。","options":["21 币","20 币","25 币","无法确定"],"explain":"每个报数在自己那里加一次，在右邻那里减一次，总和为零。公开值的和就是日薪总和 105 币，再除以 5 得 21 币。"},
+{"ch":2,"sec":"2.4","page":15,"topic":"翻面对称","title":"黑灯分币","q":"桌上 40 枚硬币恰有 9 枚鱼面朝上。黑灯下摸不出朝向。阿橘摸出 9 枚单放一堆，把这一堆全部翻面。两堆朝上的鱼面数有何关系？","hint":"设刚摸出的 9 枚中有 k 枚鱼面朝上。","options":["两堆一定相同","小堆必多 1 枚","大堆必多 9 枚","只有一半机会相同"],"explain":"若小堆翻面前有 k 枚鱼面朝上，大堆就有 9−k 枚。翻面后小堆原先的 9−k 枚背面变成鱼面，正好与大堆相同。"},
+{"ch":2,"sec":"2.4","page":16,"topic":"错标与排除","title":"贴错的鱼筐","q":"三筐分别只装虾、只装蟹、虾蟹混装。标签「虾」「蟹」「混」全贴错了。从标「混」的筐里摸出一只虾。标「蟹」的筐实际装什么？","hint":"标「混」的筐一定只装一种。","options":["虾蟹混装","只装虾","只装蟹","还得再摸一次"],"explain":"标「混」的筐不能是混装，摸出虾就证明是纯虾。标「蟹」的筐既不能是纯蟹，也不能再是纯虾，只能混装。剩下标「虾」的筐就是纯蟹。"},
+{"ch":2,"sec":"2.4","page":17,"topic":"单比特计数","title":"守塔猫点名","q":"有 8 只猫，阿橘也在内。每次任选一只独自进灯塔，次序不限，可以连续重复。灯起初灭。其余猫一生只在首次见到灭灯时点亮一次，阿橘每见亮灯就熄灭并计一次，没人做其他操作。阿橘数到几次就能首次保证全员来过？","hint":"一次亮灯对应几只从没报过到的猫？","options":["7 次","6 次","8 次","14 次"],"explain":"阿橘每次熄灯都确认一只此前没被计过的猫来过。数到 7 时恰好覆盖其他七只，再加阿橘自己就是全员。只数到 6 时，仍可能有一只从未来过。"},
+{"ch":2,"sec":"2.5","page":18,"topic":"等差数列求和","title":"均分潮汐牌","q":"写有 1 到 16 的潮汐牌各一张。要分成四堆，每堆四张且各堆点数相同。阿橘这堆已有 2、5、12，最后应补哪张？","hint":"从两端配对，先算出每堆的目标和。","options":["15","13","14","16"],"explain":"首尾配成 8 对，每对和为 17。总数 136，每堆应有 34 点。已有 19 点，还差 15。这样拿走了两对和为 17 的牌，剩余六对也正好能分成三堆。"},
+{"ch":2,"sec":"2.5","page":18,"topic":"一阶与二阶幂和","title":"消失的船牌","q":"1 到 12 号船牌各一块，恰好丢了两块。余下编号的和为 65，平方和为 553。丢了哪两块？","hint":"先算两块的和与平方和，再从和的平方里找乘积。","options":["4 与 9","5 与 8","3 与 10","6 与 7"],"explain":"原总和 78，平方和为 12×13×25/6＝650。缺号 x、y 满足 x＋y＝13，x²＋y²＝97。于是 xy＝(13²−97)/2＝36，和为 13 且积为 36 的两数就是 4 和 9。"},
+{"ch":2,"sec":"2.5","page":19,"topic":"一次称量","title":"铸币房追查","q":"八袋船币中恰有一袋全是假币。真币每枚 6 克，假币每枚 5 或 7 克，同袋同重。从第 k 袋拿 k 枚，合称 211 克。哪袋是假币？","hint":"算出全真时总重量，再看偏差的大小和正负。","options":["第 5 袋，偏轻","第 5 袋，偏重","第 7 袋，偏轻","第 3 袋，偏轻"],"explain":"一共取了 1＋…＋8＝36 枚，全真应重 216 克。实测少了 5 克，每枚假币必轻 1 克，故取到 5 枚假币，正是从第 5 袋拿的。"},
+{"ch":2,"sec":"2.5","page":19,"topic":"三角数与最坏成本","title":"玻璃浮标试压","q":"有两个相同的玻璃浮标和 36 档水压。浮标从某一档起必碎，也可能全都不碎。未碎可复用。为确定第一个会碎的档位或确认全不碎，最坏情况下至少试几次？","hint":"若总共能试 m 次，第一次碎了就只能用另一个顺次试 m−1 次。","options":["8 次","6 次","7 次","9 次"],"explain":"剩 m 次时本次最多跨 m 档，因为碎后只剩一个浮标逐档排查。若没碎，下次最多跨 m−1 档。7 次最多覆盖 28 档。依次跨 8、7、…、1 档就能覆盖 36 档，碎后回头逐档试，最多 8 次。"},
+{"ch":2,"sec":"2.6","page":21,"topic":"抽屉原理","title":"夜航配色","q":"储物柜有 5 种颜色的船旗，每种至少 4 面。黑暗中不放回地摸取，最少摸几面，才能保证某种颜色至少有 3 面？","hint":"尽量让任何颜色都不满 3 面。","options":["11 面","10 面","9 面","15 面"],"explain":"先让 5 种颜色各出现 2 面，一共取 10 面仍不会有同色三面。再拿第 11 面，无论是什么颜色，都会使某一种达到 3 面。"},
+{"ch":2,"sec":"2.6","page":21,"topic":"度数与抽屉","title":"碰杯记录","q":"晚宴有 9 只猫，每对至多碰杯一次，每只记录自己碰过几只。若有一只猫的记录是 0，九份记录最多有多少个不同数值？","hint":"无人碰过杯的猫与同所有猫都碰过杯的猫能否共存？","options":["8 个","9 个","7 个","6 个"],"explain":"既有一只从未碰杯，就不可能有人碰过 8 只，故只剩 0 到 7。上界也能达到。把猫编为 0 到 8 号，不同的两猫编号之和大于 8 才碰杯，记录为 0、1、2、3、4、4、5、6、7。"},
+{"ch":2,"sec":"2.6","page":21,"topic":"拉姆齐论","title":"六猫夜宴","q":"六只猫中每对要么互相认识，要么互为陌生猫。阿橘选定一只猫甲。以下哪种情形一定存在？","hint":"甲与另外五只的关系只有两类，其中某类至少占三只。","options":["三只两两认识或两两陌生","三只两两认识","四只两两认识或两两陌生","甲必在某个同类三猫组里"],"explain":"若甲至少认识三只，这三只里有一对认识就能和甲组成全认识的三只。若没有，则三只两两陌生。若甲至少有三只陌生猫，将两种关系对换，论证相同。"},
+{"ch":2,"sec":"2.6","page":22,"topic":"几何抽屉","title":"方形浮台","q":"边长 6 米的正方形浮台上有五个点。任何布局都能保证某两点相距不超过多少米？求最小的这类上界。","hint":"把浮台平分成四个小正方形，再试放四角和中心。","options":["3√2 米","3 米","6 米","2√2 米"],"explain":"按两条中线分成四块，落在分界线上的点指定给相邻某块。至少两点同块，距离不超过小正方形的对角线 3√2 米。把点放在四角和中心，最近距离恰为 3√2 米，不能再小。"},
+{"ch":2,"sec":"2.6","page":22,"topic":"平衡三进制","title":"四袋铸币","q":"四袋硬币各自同重，每枚可能重 9、10 或 11 克。从四袋分别取 1、3、9、27 枚，一次称得 425 克。按顺序各袋单枚重量是多少克？","hint":"算出相对全为 10 克的偏差，用系数 −1、0、1 去组合四个取样数。","options":["11、9、10、11","9、11、10、11","11、10、9、11","10、9、10、11"],"explain":"40 枚基准重 400 克，偏差为 25。前三袋最多贡献 13，所以第四袋必贡献 27。还差 −2，第三袋只能贡献 0，第二袋贡献 −3，第一袋贡献 1。由此反推各袋单重。"},
+{"ch":2,"sec":"2.7","page":24,"topic":"奇偶校验","title":"帽灯暗号","q":"12 只猫排成一列，帽灯非红即蓝，每只只看得见前方所有灯。从队尾到队首依次大声猜自己灯色，能听见所有已报答案。允许事先约定，最多能保证几只猜对？","hint":"让第一个报数的猫把所见红灯数的奇偶传给全队。","options":["11 只","10 只","6 只","12 只"],"explain":"队尾见奇数红灯就报红，否则报蓝。下一只用这个奇偶减掉前方所见，便能确定自己。继续扣掉已经确定的灯，余下每只都能猜对。队尾看不见自己的灯，不能保证全对。"},
+{"ch":2,"sec":"2.7","page":25,"topic":"模九同余","title":"账本上的墨点","q":"货号 4□72 能被 9 整除，墨点盖住了一位十进制数字。它是多少？","hint":"10 除以 9 余 1，因此可以把每位数字直接相加。","options":["5","4","6","9"],"explain":"10 的每个非负整数次幂模 9 都为 1。货号与数位和 4＋□＋7＋2＝13＋□ 同余。13 到 22 之间只有 18 是 9 的倍数，故方框里是 5。"},
+{"ch":2,"sec":"2.7","page":26,"topic":"模三不变量","title":"变色水母","q":"池里有红、绿、蓝水母各 5、7、9 只。每次两只异色水母相遇，都会变成第三色。能否通过安排相遇让全池同色？","hint":"观察任意两种颜色数量之差，每次会变多少？","options":["三种目标色都不可能","只可能全红","只可能全绿","只可能全蓝"],"explain":"每次三色的数量变化是 −1、−1、＋2 的某个排列。任意两色之差只会变 0 或 ±3。起初三种数量模 3 分别为 2、1、0，彼此不同。若全池同色，另两种数量都为 0，与不变量矛盾。"},
+{"ch":2,"sec":"2.8","page":27,"topic":"分拆与归纳","title":"海盗分金堆","q":"把 12 枚币不断拆成小堆。每次把一堆拆为两堆，分别有 a、b 枚，就记 ab 分。直到每堆一枚，总分是多少？","hint":"把 ab 理解为此次第一次被分开的硬币对数。","options":["66 分","72 分","78 分","与拆法有关"],"explain":"一边挑一枚共有 ab 种选法，恰好数出这一步才分开的硬币对。每对币都会被分开一次，且不会重聚。故总分等于从 12 枚中挑一对的方案数 12×11/2＝66。"},
+{"ch":2,"sec":"2.8","page":28,"topic":"操作次数不变量","title":"拆海苔饼","q":"一整片海苔饼有 5 行 7 列小格。每次只能拿一块沿贯通这块的格线掰成两块，不可叠放。掰成单格需要几次？","hint":"一次操作使总块数增加多少？","options":["34 次","10 次","12 次","35 次"],"explain":"开始 1 块，每掰一次，多出 1 块。做 k 次后恰有 k＋1 块。要得到 35 块就得做 34 次。只要还有多格的矩形，就能沿某条格线继续掰开。"},
+{"ch":2,"sec":"2.8","page":29,"topic":"环路与前缀和","title":"空油箱环航","q":"五座岛按 1 至 5 再回 1 的方向环航。每岛先加油再驶向下一岛，油量净变化依次为 −3、＋1、−2、＋6、−2 升。油箱无限大，从哪一岛空箱出发才能跑完一圈？","hint":"从 1 岛开始累计净变化，在累计值最低的那一段之后出发。","options":["4 岛","1 岛","2 岛","5 岛"],"explain":"按原顺序的累计值为 0、−3、−2、−4、2、0。最低点在第 3 段之后。把它当作新的零点，从 4 岛出发，各段结束时油量是 6、4、1、2、0，始终非负。"},
+{"ch":2,"sec":"2.9","page":31,"topic":"反证法","title":"星盘刻度","q":"正方形星盘的边长是 1。假设对角线长度可写成最简正分数 a/b，以下哪项能直接与「最简」矛盾？","hint":"由 a²＝2b² 先判定 a 的奇偶性，再代回原式。","options":["a、b 都是偶数","a、b 均为奇数","a 是偶数，b 是奇数","a 是奇数，b 是偶数"],"explain":"a²＝2b² 为偶数，所以 a 必为偶数。令 a＝2k 代回，得 b²＝2k²，故 b 也为偶数。分子分母都有因子 2，与已约成最简分数矛盾。"},
+{"ch":2,"sec":"2.9","page":31,"topic":"同余构造与唯一性","title":"五色帽会","q":"五只猫编号 0 至 4，帽色也用 0 至 4 表示。每只都看得见其余四顶帽。编号 i 的猫猜一个颜色，使它猜出的全队颜色和除以 5 余 i。大家同时猜，无论配色，恰有几只猜对？","hint":"真实的颜色总和模 5 只能有一个余数。","options":["恰好 1 只","恰好 2 只","可能全错","可能全对"],"explain":"设真实总和除以 5 余 r。编号 r 的猫看见另外四顶后，只有自己的真实颜色能把总和补到余 r，因此一定猜对。若另一只也对，总和就有两个不同余数，矛盾。"},
+{"ch":2,"sec":"2.1","page":3,"topic":"逆向归纳的完整分配","title":"金币该往哪儿递","q":"五位船员从甲到戊依次提案，分 40 枚金币。半数及以上在船者同意就通过，提案人也投票，否则他离船。每人先求留下，再求多拿，同收益时反对。若只在严格更好时投赞成，甲应如何让自己拿最多？","hint":"先想两人时谁能独拿。加回一人时，找上一轮拿零的人。","options":["38、0、1、0、1","38、1、0、1、0","39、0、1、0、0","37、0、1、1、1"],"explain":"从两人起，依次可分 40、0，再分 39、0、1，接着 39、0、1、0。五人时，甲需要自投外的两票，丙和戊在下一轮各拿 0，各给 1 枚即可。"},
+{"ch":2,"sec":"2.2","page":7,"topic":"天平辨重与轻","title":"十二枚不明砝码","q":"A 到 L 十二枚砝码中恰有一枚异常，可能偏重也可能偏轻，其余同重。先称 ABCD 比 EFGH 重，再称 ABE 比 CFI 重。剩下哪些可能？","hint":"第一次限定 A 到 D 可能偏重、E 到 H 可能偏轻，I 正常。再看哪些异常会使第二次左盘更重。","options":["A 重、B 重或 F 轻","A 重、B 重或 E 轻","C 重或 E 轻","D 重、G 轻或 H 轻"],"explain":"此时再称 A 与 B，较重者异常，平衡则 F 轻。第二次若右重，称 C 与正常 I 区分 C 重、E 轻。若平衡，称 G 与 H 区分 G 轻、H 轻、D 重。首次右重可交换两组编号。若首次平衡，称 IJK 与 ABC，若有偏差即知轻重，再称 I 与 J 即可定位。若第二次也平衡，称 L 与 A。共 24 种情况，两次至多分 9 种，三次最少。"},
+{"ch":2,"sec":"2.2","page":9,"topic":"分组竞速与候选剪枝","title":"最后一次加赛","q":"25 艘恒速、无平局的小船，每场最多 5 艘，只知参赛船只的先后名次。要保证按名次排出总前三，最坏情况下至少赛几场？","hint":"先分五组各赛一场，再让冠军加赛。想想只用六场时，谁都不能浪费一次淘汰机会。","options":["7 场","6 场","8 场","9 场"],"explain":"五组各赛一次，组内记 1 到 5。冠军赛顺序为 A1 至 E1，A1 总冠军。其余仅 A2、A3、B1、B2、C1 还有希望，再赛一场就能定榜。为何六场不够？可让每场未败船都排在已败船前，这与过往成绩相容。要淘汰 24 个冠军候选，每场必须新淘汰 4 个，故六场都只能用未败船。决赛可让此前赢过的船夺冠，它上一场与决赛的两艘亚军都只输给了它，无法排定第二。"},
+{"ch":2,"sec":"2.2","page":6,"topic":"同色配对的胜负","title":"永远平手的摊位","q":"各有 18 张金票和银票。洗匀后两两配对，双金算你一分，双银算庄家一分，异色不计分。分数严格超过庄家才领奖。入场券最多值多少？","hint":"每次丢弃异色对，都不改变两种颜色剩余张数之差。","options":["0 币","奖金的一半","奖金的四分之一","需要知道洗牌结果"],"explain":"设异色有 k 对，则双方都得 (18−k)／2 分。每次必然平手，你拿不到奖金。初始票数不相等时，分差同样固定为两种票数之差的一半。"},
+{"ch":2,"sec":"2.3","page":10,"topic":"三维分块染色","title":"满舱还差几根","q":"6×6×6 格的货舱，木梁尺寸为 1×1×4，只能沿格线摆放。把货舱分成 27 个边长为 2 的小立方体，按相邻块异色染色。按较少一色的格数直接算出的最紧上界是几根？","hint":"沿任意轴走连续四格，必然各遇两格深色和浅色。","options":["52 根","53 根","54 根","51 根"],"explain":"每轴的颜色以两格一换的方式交替，木梁即使跨过三块也会占两种颜色各两格。较少的颜色只有 13 块，共 104 格，故至多 52 根。53 根虽然体积够放，也不可能装下。"},
+{"ch":2,"sec":"2.3","page":14,"topic":"四开关一次定位","title":"四个开关一盏灯","q":"四个开关中只有一个控制仓内唯一一盏灯，开关甲乙丙丁起初全关，灯是冷的，升温和降温都需要时间。可同时观察亮灭和冷热。先开甲乙很久，关乙、开丙后立即查看。哪组状态可区分全部四只开关？","hint":"开关先前是否开过很久决定冷热，现在是否开着决定亮灭。","options":["甲亮热、乙灭热、丙亮冷、丁灭冷","甲亮热、乙灭冷、丙亮冷、丁灭热","甲亮冷、乙灭热、丙亮热、丁灭冷","甲亮热、乙亮冷、丙灭热、丁灭冷"],"explain":"甲一直开着，乙刚关，丙刚开，丁一直关。两个独立的二值线索恰好编码四种情况，一次入仓就能确定控制者。这里假定灯升温和降温都需要一点时间。"},
+{"ch":2,"sec":"2.3","page":15,"topic":"平均数与隐私","title":"不交出工资条","q":"五只猫围成一圈，工资按整数币计。它们想算平均工资。每只选择私有整数 r 并秘密告知右邻，工资为 s，左邻的数为 l。哪种报数求和后对所有 r 都等于总工资？","hint":"在一圈中，每个 r 既是某人的自选号，又是另一人的左邻号。","options":["s＋r−l","s＋r＋l","s−r","s＋2r−l"],"explain":"每个随机数在总和中一正一负抵消。总和除以 5 即为平均工资。若需严格隐藏单人工资，可在大于可能总工资的整数模数下独立均匀取掩码并取模报数。只看到公开报数的旁观者仅能得到总和。这里没有考虑多人串通。"},
+{"ch":2,"sec":"2.5","page":18,"topic":"圆盘的等和切割","title":"碎成三块的钟面","q":"钟面上 1 到 12 顺时针等距排列，12 在最上方。要用两条平行直线切成三块，使每块数字之和相同。若一端切下 5、6、7、8，则中间一块应包含哪些数字？","hint":"把相加为 13 的两个数字连成对，注意 12 和 1 在圆周上相邻。","options":["3、4、9、10","1、2、11、12","2、4、9、11","1、3、10、12"],"explain":"总和 78，每块 26。沿 12 和 1 之间指向 6 和 7 之间的直径看，把 11、12、1、2 切在另一端，中间就是 3、4、9、10。两切线垂直于这条直径。"},
+{"ch":2,"sec":"2.6","page":21,"topic":"握手次数重复","title":"欢迎新船长","q":"包括船长共 26 只猫，船长与其他每只都握一次手。其余各对最多握一次。能否保证有两只猫握手次数相同？","hint":"已与船长握过手的猫，最低握手次数是多少？","options":["能，26 份记录只有 25 种数值","不能，记录可为 0 到 25","不能，取决于总握手次数","能，因为每只猫的次数都是偶数"],"explain":"每只猫至少握一次，最多 25 次。26 份记录只有 1 至 25 这 25 个值可选，必有重复。即使没有船长，次数 0 与 25 也不能同时出现。"},
+{"ch":2,"sec":"2.6","page":22,"topic":"方格覆盖与聚集","title":"灯光下的三颗星","q":"边长 10 米的方形甲板上有 51 个标记。能否保证找到一盏半径 1.43 米的圆形探照灯光斑，同时照到至少 3 个标记？光斑中心在甲板内，光斑可伸出边缘。","hint":"分成 5×5 格，比较每一格的外接圆半径与光斑半径。","options":["能，至少一格有三点且可整格覆盖","不能，必须把半径加到 2 米","不能，51 个还不够","只能保证照到两个"],"explain":"边界点任选一格归属。25 格若每格至多两点，总数至多 50。至少一格有 3 点，它的边长为 2，外接圆半径为 √2，约 1.414，小于 1.43。灯照格心就行。"},
+{"ch":2,"sec":"2.6","page":22,"topic":"一次称量与平衡三进制","title":"五箱币的最省抽样","q":"五箱硬币每箱 100 枚。每箱内单重相同，可能为 9、10 或 11 克。电子秤读数精确到克。只合称一次，要判明五箱的单重，最少共取多少枚？","hint":"有 3⁵ 种状态，取 N 枚时相对全为 10 克的偏差只有 2N＋1 种。","options":["121 枚","81 枚","120 枚","243 枚"],"explain":"要有 2N＋1≥243，所以 N≥121。各抽 1、3、9、27、81 枚，总数恰为 121。用总重减去 1210，偏差是这些权重与 −1、0、1 系数的组合。模 3 唯一确定首个系数，减去该项除以 3，重复即可。"},
+{"ch":2,"sec":"2.7","page":24,"topic":"多色帽子的纠错信号","title":"喊出第三种颜色","q":"15 只猫每顶帽子为红、白、蓝之一。每只看到其余所有帽子，依次公开猜自己的颜色，能听见此前答案。可预先约定策略。最多保证几只猜对？","hint":"颜色编码 0、1、2。让第一声给出其余帽子的颜色码之和除以 3 的余数。","options":["14 只","13 只","10 只","15 只"],"explain":"第一只把其余 14 顶帽子的颜色总和模 3 当作自己的回答。以后每只从这个余数中扣去除第一只和自己以外的 13 个码，就能还原自己的帽色。第一只无法保证猜中。两色或更多颜色时同理，模数换成颜色数即可。"},
+{"ch":2,"sec":"2.8","page":29,"topic":"环线起点的一般存在性","title":"空油箱也能走吗","q":"沿环线顺序经过 n 座岛。每段出发前可取走该岛全部油料，油箱不限容量，总油量恰能跑一圈。令 P₀＝0，Pₖ 为从 1 岛起前 k 段的累积净增量。哪条选起点的规则一定成功？","hint":"完整一圈的净增量为零，因此总和序列可向后周期延伸。","options":["取 P₀ 到 Pₙ₋₁ 的一个最小点 k，从第 k＋1 岛出发","取最大点之后出发","只有找到净增量为零的路段才可出发","任选油料最多的岛"],"explain":"从最小点 k 后出发，走 j 段的油量是 Pₖ₊ⱼ−Pₖ，其中 P 按 n 周期延伸。这个差始终非负，足够抵达下一站。岛的数目和间距都不影响证明。另一种证法用归纳。总量足够，所以至少一座岛的油够到下一岛。把这两岛合为一站，合并油料和路程后递归求起点。展开时第一段一定能走通，第二段结束的余油与合并前后相同。"},
+{"ch":2,"sec":"2.3","page":13,"topic":"颜色不变量的两种初值","title":"多拿走一枚红螺","q":"袋子起初有 16 枚红螺和 17 枚白螺。每次取两枚，同色就换回一枚白，异色就换回一枚红，直到剩下一枚。若第二局开场前少放一枚红螺，两局最后的颜色依次是什么？","hint":"一次换螺只能使红螺数减少两枚或保持不变。","options":["白、红","红、白","白、白","红、红"],"explain":"每次操作使总数少 1，必定只剩一枚。红螺数的奇偶性从未改变。第一局红螺数为偶数，最终为 0。第二局初始为奇数，最终必为 1。"},
+{"ch":2,"sec":"2.4","page":16,"topic":"错签的最少抽样","title":"只许摸一回","q":"三筐一筐全虾、一筐全蟹、一筐虾蟹混合，三张标签全错。不能看筐内。要保证只摸一只就能定出全部内容，应该选哪筐？","hint":"哪个标签一看就能排除混装？","options":["标着混合的筐","标着全虾的筐","标着全蟹的筐","无论选哪筐都可以"],"explain":"标混合的筐必为纯装。若摸到虾，标全蟹的筐不能装全蟹，也不能再是全虾，只能混装，最后一筐就是全蟹。摸到蟹则对调。未摸前有两套错签方案，故一只最少。"},
+{"ch":2,"sec":"2.7","page":25,"topic":"交错数位和整除法","title":"错一位的货单","q":"六位货号 62□731 是 11 的倍数。污渍盖住的数字是多少？","hint":"从个位向左，十进制的各位权重模 11 是 1、−1、1、−1……。","options":["1","0","5","9"],"explain":"10 与 −1 模 11 同余，故原数与 1−3＋7−□＋2−6＝1−□ 同余。唯一使差为 11 的倍数的数字是 1。模 9 时所有权重都为 1，就变成直接加数位。"},
+{"ch":2,"sec":"2.5","page":18,"topic":"平方和的差分验证","title":"按层清点鱼筐","q":"第 k 层恰有 k² 个冰块。记堆到第 n 层所需总量为 F(n)。下列哪个公式对所有正整数 n 都成立？","hint":"正确公式在 n＝0 时应为零，且 F(n)−F(n−1) 应等于 n²。","options":["n(n＋1)(2n＋1)／6","n(n＋1)／2","n²(n＋1)²／4","n(n−1)(2n−1)／6"],"explain":"把 n(n＋1)(2n＋1)／6 中的 n 改成 n−1 做差，得到 n[(n＋1)(2n＋1)−(n−1)(2n−1)]／6＝n²。再结合零层总量为 0 即可归纳证明。"},
+{"ch":3,"sec":"3.1","page":33,"topic":"对数求导","title":"自乘的星轨","q":"星盘在位置 x 的读数为 f(x)＝x^x，x 为正数。指针经过 x＝2 时，读数对位置的变化率是多少？","hint":"先对等式两端取自然对数，把指数移到前面。","options":["4(1＋ln 2)","4 ln 2","4","2(1＋ln 2)"],"explain":"ln f＝x ln x，两边求导得 f′/f＝ln x＋1。于是 f′(2)＝2²(ln 2＋1)。底数和指数都在变，只对其中一个求导会漏掉一项。"},
+{"ch":3,"sec":"3.1","page":34,"topic":"单调性与幂比较","title":"双塔竞亮","q":"两座塔的亮度分别是 A＝3^π 和 B＝π³。不用计算器，哪一座更亮？","hint":"对两边取对数，同除以 3π，再考察函数 ln x 除以 x。","options":["A 更亮","B 更亮","亮度相同","缺少 π 的更多小数位"],"explain":"比较 ln 3 / 3 和 ln π / π 即可。函数 (ln x)/x 的导数为 (1−ln x)/x²，x 大于 e 后严格递减。因 e 小于 3 且 3 小于 π，前者更大，所以 A 更亮。"},
+{"ch":3,"sec":"3.1","page":34,"topic":"导数与极值","title":"灯塔调光","q":"灯塔的有效照明距离为 D(x)＝x·exp(−x/2)，功率 x 可以取任意非负数。把功率调到多少时距离最远？","hint":"求导后，始终为正的指数因子不影响正负号。","options":["2","1","4","功率越大越远"],"explain":"由乘积法则，D′(x)＝exp(−x/2)·(1−x/2)。导数在 2 之前为正，之后为负，故全局最大值在 x＝2 取得。"},
+{"ch":3,"sec":"3.1","page":35,"topic":"洛必达法则","title":"近岸回声","q":"星盘测得回声强度为 (1−cos(3x))/x²，角度用弧度。x 趋近 0 时读数趋近多少？","hint":"分子分母都趋近 0，分别求一次导后检查是否仍是同一种情形。","options":["9/2","3/2","3","9"],"explain":"首次用洛必达法则得到 3sin(3x)/(2x)，仍为 0/0 型。再用一次得 9cos(3x)/2，其极限为 9/2。两次都要保留链式法则中的因子 3。"},
+{"ch":3,"sec":"3.2","page":36,"topic":"分部积分","title":"发光水道","q":"沿水道从 x＝0 走到 x＝1，每单位长度的光量是 x·exp(x)。沿途累计光量是多少？","hint":"做分部积分，让 x 被求导，exp(x) 被积分。","options":["1","e−1","e","1/2"],"explain":"对 x·exp(x) 分部积分，原函数可取 x·exp(x)−exp(x)。上限处取值 0，下限处取值 −1，相减得到 1。"},
+{"ch":3,"sec":"3.2","page":36,"topic":"积分换元","title":"弧形堤坝","q":"用 x 表示从起点沿堤坝量出的弧长（米）。堤坝全长 2 米，线密度为 2x/(1＋x²) 吨每米。求整段堤坝的质量。","hint":"分子恰好是分母对 x 的导数。","options":["ln 5 吨","ln 3 吨","2 ln 5 吨","4/5 吨"],"explain":"令 u＝1＋x²，则 du＝2x dx，积分上下限从 0、2 变成 1、5。于是质量是从 1 到 5 对 1/u 的积分，等于 ln 5−ln 1＝ln 5 吨。"},
+{"ch":3,"sec":"3.2","page":38,"topic":"截面积分","title":"星形冰舱","q":"冰舱沿 x 轴从 −2 米到 2 米。每个垂直于 x 轴的截面都是边长 2√(4−x²) 米的正方形。冰舱体积是多少立方米？","hint":"先由边长求面积，再把各薄片的体积加起来。","options":["128/3","64/3","32π/3","16"],"explain":"截面积为 4(4−x²)，它是偶函数。体积等于从 0 到 2 积分后加倍，即 8×(4×2−2³/3)＝128/3 立方米。"},
+{"ch":3,"sec":"3.2","page":38,"topic":"速率建模","title":"港口扫雪车","q":"雪从某时开始匀速积厚。扫雪车在雪深非零时出发，车速与未扫积雪厚度成反比。出发时车速 6 千米每小时，两小时后降至 3。前两小时走了多少千米？","hint":"设出发前已下雪 a 小时，车速可以写成 k/(a＋t)。","options":["12 ln 2","9","6 ln 2","12"],"explain":"车速减半说明积雪厚度翻倍，因此出发前已经下了 2 小时雪。代入初速得 k＝12。前两小时对 12/(2＋t) 积分，路程为 12 ln(4/2)＝12 ln 2 千米。"},
+{"ch":3,"sec":"3.2","page":40,"topic":"条件期望积分","title":"只收顺风信号","q":"导航误差 Z 服从标准正态分布，仪器只记录 Z 为正的时刻。被记录的误差均值是多少？","hint":"把正半轴上的一阶矩除以信号被记录的概率。","options":["√(2/π)","1/√(2π)","0","√(π/2)"],"explain":"标准正态密度 φ 满足 φ′(z)＝−zφ(z)。在正半轴上对 zφ(z) 积分得到 φ(0)＝1/√(2π)。入选概率是 1/2，除以它得到 √(2/π)。 条件均值必须除以入选概率。正半轴上的一阶矩积分只给出了分子。"},
+{"ch":3,"sec":"3.3","page":40,"topic":"偏导与链式法则","title":"移动的准星","q":"准星读数 F(x,y)＝x²y＋y²。它在 t＝0 时经过 (2,1)，此刻 x 的速度是 3，y 的速度是 −1。读数对时间的瞬时变化率是多少？","hint":"分别算两个方向的偏导，再乘对应速度相加。","options":["6","12","10","−2"],"explain":"对 x 的偏导为 2xy，在该点为 4。对 y 的偏导为 x²＋2y，在该点为 6。沿运动轨迹的变化率为 4×3＋6×(−1)＝6。"},
+{"ch":3,"sec":"3.3","page":40,"topic":"换序与积分区域","title":"三角帆的重量","q":"三角帆覆盖 0≤y≤x≤2 的区域，面密度为 y。整面帆的质量是多少？","hint":"固定 y 时，横条从 x＝y 延伸到 x＝2。","options":["4/3","8/3","2","4"],"explain":"把帆切成横条。高度 y 处的条宽为 2−y，单位高度质量为 y(2−y)。从 0 到 2 积分，得到 2²−2³/3＝4/3。"},
+{"ch":3,"sec":"3.3","page":40,"topic":"极坐标与高斯积分","title":"星云总亮度","q":"一片无限星云在平面坐标 (x,y) 的亮度密度为 exp(−2x²−2y²)。整个平面的总亮度是多少？","hint":"改用半径 r，别忘记宽度 dr 的圆环面积约为 2πr dr。","options":["π/2","π","√(π/2)","2π"],"explain":"极坐标下面积元带有因子 r。先积分角度得 2π，再对 r·exp(−2r²) 从 0 积到无穷。令 u＝2r²，径向积分为 1/4，因此总亮度是 π/2。"},
+{"ch":3,"sec":"3.4","page":41,"topic":"泰勒展开","title":"校准航速表","q":"用 ln(1＋x) 在 0 处的三次泰勒多项式估算 ln(1.3)，结果是多少？","hint":"前三个非零项的符号交替，次数依次是 1、2、3。","options":["0.264","0.255","0.273","0.354"],"explain":"三次多项式为 x−x²/2＋x³/3。代入 0.3 得 0.3−0.045＋0.009＝0.264。这是多项式的值，和真实对数仍相差四次及更高次项。"},
+{"ch":3,"sec":"3.4","page":41,"topic":"交错级数误差","title":"角度报警器","q":"阿橘用 0.2−0.2³/6 近似 sin(0.2)，角度单位为弧度。按交错级数首个舍去项估计，绝对误差上界是多少？","hint":"正弦的展开式只出现奇次幂。","options":["0.2⁵/120","0.2⁴/24","0.2⁵/5","0.2⁷/5040"],"explain":"正弦在原点的幂级数为 x−x³/3!＋x⁵/5!−…。代入 0.2 后各项绝对值单调减到 0。交错级数截断误差不超过第一个舍去项的绝对值，即 0.2⁵/120。"},
+{"ch":3,"sec":"3.4","page":44,"topic":"牛顿迭代","title":"测深仪找根","q":"要解 x²−7＝0 的正根，阿橘把初始估计设为 3。用牛顿法更新一次后，显示屏上的新估计是多少？","hint":"从当前点沿切线走到横轴，横坐标更新为 x−f(x)/f′(x)。","options":["8/3","7/3","5/2","√7"],"explain":"在 x＝3 处，函数值为 2，导数为 6。切线与横轴的交点为 3−2/6＝8/3。单次迭代通常只给出近似值。"},
+{"ch":3,"sec":"3.4","page":45,"topic":"拉格朗日乘子","title":"星盘配重","q":"两块配重 x、y 均非负，总重 x＋y＝12。偏移损失为 x²＋2y²。怎样分配才能使损失最小？","hint":"在约束线上，最优点处两个方向的边际损失相同。","options":["x＝8，y＝4","x＝6，y＝6","x＝4，y＝8","x＝9，y＝3"],"explain":"乘子条件给出 2x＝λ 和 4y＝λ，因此 x＝2y。联立总重约束得 x＝8、y＝4。代回约束后，损失是关于 y 的开口向上的二次函数，所以这个可行点是唯一最小点。"},
+{"ch":3,"sec":"3.5","page":47,"topic":"分离变量","title":"冷却中的星盘","q":"以室温为基准，星盘温差 y 满足 y′＝−y/4，时间单位为分钟。起初温差 24 度，多久后降到 6 度？","hint":"把 dy/y 放在等式左侧，再从初始状态积分。","options":["4 ln 4 分钟","4 ln 2 分钟","8 分钟","16 分钟"],"explain":"由 dy/y＝−dt/4 得 ln(y/24)＝−t/4，故 y＝24 exp(−t/4)。温差降到原来的四分之一，需要 t＝4 ln 4 分钟。"},
+{"ch":3,"sec":"3.5","page":47,"topic":"一阶线性方程","title":"逐渐加满的水箱","q":"水箱初始为空，水量 y 满足 y′＋2y＝6。经过 t 个时间单位，水量是多少？","hint":"等式两边同乘 exp(2t)，把左侧凑成乘积的导数。","options":["3(1−exp(−2t))","6(1−exp(−2t))","3exp(−2t)","3(1−exp(−t))"],"explain":"乘上积分因子后，y·exp(2t) 的导数等于 6exp(2t)。从 0 到 t 积分，并用 y(0)＝0 得 y·exp(2t)＝3(exp(2t)−1)。整理即得答案。"},
+{"ch":3,"sec":"3.5","page":48,"topic":"齐次方程的重根","title":"指针回弹","q":"阻尼指针的偏移量满足 y″＋4y′＋4y＝0，初始偏移 y(0)＝0、初速 y′(0)＝1。求 y(t)。","hint":"特征方程有重根，第二个独立解需要多乘一个 t。","options":["t·exp(−2t)","exp(−2t)","t·exp(2t)","2t·exp(−2t)"],"explain":"特征方程 (r＋2)²＝0 的重根是 −2。通解为 (A＋Bt)exp(−2t)。初始偏移为 0，所以 A＝0。初速为 1，所以 B＝1。"},
+{"ch":3,"sec":"3.5","page":49,"topic":"非齐次方程与共振","title":"海浪推摆","q":"波浪驱动的浮摆满足 y″＋y＝cos t。下列哪一个函数可以作为这个方程的特解？","hint":"cos t 本身是齐次解，试给三角函数乘上 t。","options":["t sin(t)/2","sin(t)/2","t cos(t)/2","−t sin(t)/2"],"explain":"令 y＝A t sin t，则 y″＝2A cos t−A t sin t。相加后 y″＋y＝2A cos t，故 A＝1/2。直接选常数倍的 sin t 或 cos t，左侧只能得到零。"},
+{"ch":3,"sec":"3.6","page":50,"topic":"向量投影","title":"斜风航道","q":"风速向量 v＝(5,0)，航道方向向量 u＝(1,2)。v 在航道直线方向上的正交投影向量是多少？","hint":"先求 v 与 u 的内积，再除以 u 的长度平方。","options":["(1,2)","(5,10)","(1,0)","(4,−2)"],"explain":"设投影为 c u，则残差 v−c u 与 u 垂直，所以 c＝(v·u)/(u·u)＝5/5＝1。投影是 (1,2)，而 (4,−2) 是垂直于航道的剩余分量。"},
+{"ch":3,"sec":"3.6","page":50,"topic":"线性相关与秩","title":"三路信标","q":"三个信标的读数方向分别为 (1,0,1)、(0,1,1)、(2,3,5)。把它们当作矩阵的三列，这个矩阵的秩是多少？","hint":"尝试用前两列的线性组合得到第三列。","options":["2","1","3","0"],"explain":"前两列不互为倍数，因而线性无关。第三列恰好是第一列的两倍加上第二列的三倍，不能增加新的独立方向，所以秩为 2。"},
+{"ch":3,"sec":"3.6","page":50,"topic":"最小二乘","title":"校准三次测量","q":"阿橘要用过原点的直线 y＝a x 拟合三条观测 (1,2)、(2,3)、(3,6)。让纵向残差平方和最小的 a 是多少？","hint":"最优时，残差向量与自变量组成的向量正交。","options":["13/7","11/6","2","3/2"],"explain":"把残差平方和对 a 求导并令其为 0，得到 a＝Σxy/Σx²。分子为 2＋6＋18＝26，分母为 1＋4＋9＝14，故 a＝13/7。目标函数严格凸，给出唯一最小值。"},
+{"ch":3,"sec":"3.6","page":52,"topic":"QR 分解","title":"去掉重复方向","q":"星盘矩阵的两列依次为 (3,4) 和 (0,5)。用格拉姆–施密特法做 QR 分解，要求 R 对角元为正。R 的右下角元素是多少？","hint":"先去掉第二列在第一列方向上的投影，再算剩余向量的长度。","options":["3","4","5","1"],"explain":"第一列单位化得到 q₁＝(3/5,4/5)，第二列在其上的投影长度为 4。原第二列长度是 5，去掉投影后长度为 √(5²−4²)＝3。这就是 R 的第二个对角元。"},
+{"ch":3,"sec":"3.6","page":53,"topic":"行列式与面积","title":"海图变形","q":"海图上的点 (x,y) 变换为 (2x＋3y,4x＋y)。原来面积为 7 的小岛在新图上面积是多少？","hint":"平面线性变换对面积的放大倍数是行列式的绝对值。","options":["70","−70","98","10"],"explain":"变换矩阵的行列式为 2×1−3×4＝−10。负号表示方向翻转，面积仍为正。取绝对值后放大倍数为 10，新面积为 70。"},
+{"ch":3,"sec":"3.6","page":53,"topic":"特征值与特征向量","title":"会放大的误差","q":"每轮校准都把误差 (x,y) 变成 (3x＋y,x＋3y)。初始误差为 (1,−1)，连续校准三轮后是多少？","hint":"先算一轮，看看方向有没有变化。","options":["(8,−8)","(6,−6)","(64,−64)","(8,8)"],"explain":"一轮后误差为 (2,−2)，方向不变且长度翻倍。故 (1,−1) 是特征值 2 对应的特征向量，三轮后乘以 2³，得到 (8,−8)。"},
+{"ch":3,"sec":"3.6","page":56,"topic":"半正定与相关系数","title":"三台潮汐仪","q":"三台仪器的随机读数两两相关系数都等于 ρ，各自方差为正且有限。ρ 最小可能是多少？","hint":"把三个读数标准化后相加，方差不能为负。","options":["−1/2","−1","−1/3","0"],"explain":"标准化后，三者之和的方差为 3＋6ρ，故 ρ≥−1/2。设 U、V 独立、均值为 0 且方差为 1，取 U、(−U＋√3·V)/2、(−U−√3·V)/2 即能达到这个下界。"},
+{"ch":3,"sec":"3.6","page":56,"topic":"正定性判别","title":"风险椭圆","q":"阿橘用 Q(x,y)＝4x²＋2bxy＋9y² 表示偏移损失。每个非零偏移的损失都严格为正，关于实数 b 的充要条件是什么？","hint":"把含 x 的两项配成完全平方，再看 y² 的系数。","options":["−6＜b＜6","−6≤b≤6","b＞6","任意实数"],"explain":"配方得 Q＝4(x＋by/4)²＋(9−b²/4)y²。严格正定要求后一个系数大于 0，即 |b|＜6。端点可取 y＝1、x＝−b/4 使损失为 0，不能包含。"},
+{"ch":3,"sec":"3.6","page":57,"topic":"LU 分解","title":"拆分导航矩阵","q":"导航矩阵的两行分别为 (2,3) 和 (6,11)。不换行，将其写成 A＝LU，L 为单位下三角矩阵，U 为上三角矩阵。U 的右下角是多少？","hint":"用第二行消去首列时，先求出第一行的倍数。","options":["2","3","5","11"],"explain":"为消去 6，第二行要减去第一行的 3 倍，得到 (0,11−9)＝(0,2)。于是 U 的右下角为 2，消元倍数 3 存在 L 的左下角。"},
+{"ch":3,"sec":"3.6","page":57,"topic":"Cholesky 分解","title":"合成相关噪声","q":"协方差矩阵的两行是 (4,2) 和 (2,10)。把它写成 LLᵀ，L 是对角元为正的下三角矩阵。L 的第二行是多少？","hint":"由左上角先定 L 的第一行，再由非对角元决定第二行的首项。","options":["(1,3)","(2,√6)","(1,√10)","(3,1)"],"explain":"L 的第一行是 (2,0)。设第二行为 (a,b)，两行的内积为 2a＝2，故 a＝1。第二行长度平方为 10，所以 b²＝9。取正根得 b＝3。"},
+{"ch":3,"sec":"3.1","page":34,"topic":"对数复合幂求导","title":"双层涡旋","q":"潮汐仪的校正曲线为 f(x)＝(ln x)^(ln x)，x＞1。信号到达 x＝e² 时斜率是多少？","hint":"先令 u＝ln x，把 f 写成 u^u。别漏掉 u 对 x 的导数。","options":["4(1＋ln 2)/e²","4(1＋ln 2)","4 ln 2/e²","2/e²"],"explain":"由 ln f＝u ln u 得 f′/f＝(ln u＋1)/x，所以 f′＝(ln x)^(ln x)·(1＋ln(ln x))/x。此时 u＝2，f＝4，代入即得。"},
+{"ch":3,"sec":"3.1","page":36,"topic":"无穷比无穷的极限","title":"冲出漩涡","q":"雷达的增益与损耗之比为 exp(2x)/x³。当 x 趋于正无穷时，比值趋向哪里？","hint":"分子和分母同时趋于无穷，可连续使用洛必达法则。","options":["正无穷","0","4/3","1"],"explain":"每次分别求导。先得 2exp(2x)/(3x²)，再得 4exp(2x)/(6x)，二者仍是无穷比无穷。第三次得 8exp(2x)/6，趋于正无穷。"},
+{"ch":3,"sec":"3.1","page":36,"topic":"零乘无穷的极限","title":"渐弱的潮音","q":"正数 x 趋近 0 时，回声 x³ ln(2x) 的极限是多少？","hint":"把乘积改成 ln(2x) 除以 x⁻³。","options":["0","负无穷","−1/3","1/3"],"explain":"改写为商后，分子趋向负无穷，分母趋向正无穷。洛必达法则给出 (1/x)/(−3x⁻⁴)＝−x³/3，其极限为 0。原回声从负值一侧趋近 0。"},
+{"ch":3,"sec":"3.2","page":37,"topic":"对数函数的分部积分","title":"潮沟里的灯沙","q":"在 1≤x≤e 的潮沟中，每单位长度有 ln x 克发光沙。整段有多少克？","hint":"令 u＝ln x，取 dv＝dx。","options":["1","e","e−1","0"],"explain":"分部积分得 ∫ln x dx＝x ln x−∫1 dx＝x ln x−x＋C。原函数去掉常数后，在 e 处为 0，在 1 处为 −1，差为 1 克。"},
+{"ch":3,"sec":"3.2","page":37,"topic":"正割函数的定积分","title":"转动反光镜","q":"镜片从 0 转到 π/4 弧度，每转一小段 dθ 收光量为 sec θ dθ，其中 sec θ＝1/cos θ。总量是多少？","hint":"观察 sec θ＋tan θ 的导数和它本身的比。","options":["ln(√2＋1)","ln √2","√2−1","1"],"explain":"记 u＝sec θ＋tan θ，则 u′＝sec θ tan θ＋sec² θ＝u sec θ。因此原函数是 ln|u|。终点 u＝√2＋1，起点 u＝1，取对数后相减。"},
+{"ch":3,"sec":"3.2","page":38,"topic":"两正交圆柱交集的体积","title":"管道交会处","q":"两根半径同为 3 米的无限长圆管，中心轴是互相垂直的 x 轴与 y 轴。两管内部重合部分的体积为多少立方米？","hint":"固定高度 z，同时写下两管对 x 与 y 的限制。","options":["144","72","36π","108"],"explain":"两管分别要求 y²＋z²≤9、x²＋z²≤9，高度 z 处截面是边长 2√(9−z²) 的正方形。于是从 −3 到 3 对 4(9−z²) 积分，得 144。半径为 r 时同理得 16r³/3。"},
+{"ch":3,"sec":"3.2","page":39,"topic":"由分段路程反推起始时间","title":"雪从几时开始","q":"码头从无积雪起一直均匀降雪。扫雪车沿等宽、未清扫的道路前进，每分钟清走等体积的雪。出发后第一小时走 6 千米，第二小时走 3 千米。出发前已下了几小时雪？","hint":"设出发前下了 a 小时，出发后 t 小时的速度为 k/(a＋t)。用两段路程之比消掉 k。","options":["(√5−1)/2","1/2","1","(√5＋1)/2"],"explain":"雪深正比于 a＋t，故速度与它成反比。两段路程为 k ln((a＋1)/a) 与 k ln((a＋2)/(a＋1))，前者是后者的两倍。取指数得 (a＋1)³＝a(a＋2)²，即 a²＋a−1＝0，取正根。"},
+{"ch":3,"sec":"3.3","page":41,"topic":"高斯积分与极坐标","title":"半边星河","q":"从码头沿正半轴无限延伸的灯带，亮度密度为 exp(−2x²)。从 0 到正无穷的积分是多少？","hint":"将积分平方，得到第一象限上的二重积分，极坐标面积元为 r dr dθ。","options":["√(π/8)","π/8","√(π/2)","√π/2"],"explain":"设原积分为 I。I² 是 exp(−2x²−2y²) 在第一象限的积分。转到极坐标后角度给出 π/2，半径部分为从 0 到无穷对 r exp(−2r²) 积分，得 1/4。因此 I²＝π/8，取正平方根。"},
+{"ch":3,"sec":"3.4","page":42,"topic":"欧拉公式与复幂主值","title":"虚数信标","q":"海图仪按 z^w＝exp(w Log z) 计算复幂，Log 为主值对数。若 i 是虚数单位，i^i 的主值是多少？","hint":"把 exp(iθ) 的幂级数按奇偶次分组，找出 i 的主辐角。","options":["exp(−π/2)","exp(π/2)","−1","i"],"explain":"偶次项组成 cos θ，奇次项组成 i sin θ，所以 exp(iπ/2)＝i。主值 Log i＝iπ/2，再乘以 i 得 −π/2，取指数即得答案。若允许辐角加 2kπ，就会产生其他分支。"},
+{"ch":3,"sec":"3.4","page":43,"topic":"伯努利不等式与泰勒余项","title":"复利的安全线","q":"船队连续 n 季的增长率均为 x，x＞−1，n 是至少为 2 的整数。与线性估计相比，差额 (1＋x)^n−(1＋nx) 的符号如何？","hint":"在 0 点展开到一次项，看从 0 到 x 之间的二阶导数。","options":["非负，仅 x＝0 时为零","始终为正","与 x 同号","n 为奇数时必为负"],"explain":"令 f(t)＝(1＋t)^n，则 f″(t)＝n(n−1)(1＋t)^(n−2) 在 t＞−1 时为正。若 x≠0，泰勒余项 f″(ξ)x²/2 为正，ξ 在 0 与 x 之间。x＝0 时差额恰为零。"},
+{"ch":3,"sec":"3.4","page":44,"topic":"牛顿迭代与精度验证","title":"三位小数的网框","q":"正方形网框面积 17 平方米。从 4 米起用牛顿法估算正边长，四舍五入到小数点后三位是多少米？","hint":"对 f(x)＝x²−17 做两步迭代，用两侧的舍入边界验算。","options":["4.123","4.125","4.124","4.122"],"explain":"牛顿更新 x←(x＋17/x)/2，先得 4.125，再得 4.123106… 。因 4.1225²＜17＜4.1235²，正根保留三位小数为 4.123。"},
+{"ch":3,"sec":"3.4","page":45,"topic":"二分法、割线法与牛顿法","title":"三台测深仪","q":"求 f(x)＝x²−5 的正根。从区间 [2,3] 二分，从这两个端点作割线，再从 2 作牛顿切线。三种方法首次算出的新点依次是多少？","hint":"二分取中点，割线用两点间的斜率，牛顿法用起点导数。","options":["2.5、2.2、2.25","2.5、2.25、2.2","2.2、2.5、2.25","2.5、2.2、2.4"],"explain":"二分试 2.5，函数值为正，保留异号区间 [2,2.5]。割线斜率为 (4−(−1))/(3−2)＝5，横截点为 2＋1/5。牛顿斜率为 f′(2)＝4，横截点为 2＋1/4。后两法一般不保证继续夹住根。"},
+{"ch":3,"sec":"3.4","page":46,"topic":"拉格朗日乘子与点面距离","title":"最短的锚绳","q":"潜航器停在原点，锚可固定在平面 2x＋3y＋6z＝35 上任一点。忽略松弛，锚绳最短要多长？","hint":"最小化距离平方。最优点的坐标向量应与平面法向量平行。","options":["5","7","25","35/11"],"explain":"最小化 x²＋y²＋z²，乘子条件为 2(x,y,z)＝λ(2,3,6)。代入平面得 λ/2＝35/49，长度为 (35/49)√49＝5。任意沿平面的位移都与此向量垂直，只会增大距离平方。"},
+{"ch":3,"sec":"3.5","page":47,"topic":"变系数可分离方程","title":"逐渐散开的鱼群","q":"鱼群密度 y 随时间 t 的变化满足 y′＋4ty＝0。若 y(0)＝3，密度函数是什么？","hint":"两边除以 y，右边对 t 积分。","options":["3exp(−2t²)","3exp(−4t²)","3exp(−4t)","exp(3−2t²)"],"explain":"分离变量得 dy/y＝−4t dt。积分并利用初值可得 ln(y/3)＝−2t²，因此 y＝3exp(−2t²)，始终为正。"},
+{"ch":3,"sec":"3.5","page":47,"topic":"代换后分离变量","title":"绕流的航线","q":"小船的航线满足 y′＝(x−y)/(x＋y)，在 x＝0 时 y＝2。以下哪条曲线是这条航线？","hint":"令 z＝x＋y，计算 z′ 并乘回 z。","options":["√(2x²＋4)−x","√(x²＋4)−x","√(2x²＋4)＋x","2−x"],"explain":"z′＝1＋y′＝2x/z，故 (z²)′＝4x。积分得隐式通解 (x＋y)²＝2x²＋C，其中 x＋y≠0。因 z(0)＝2，故 C＝4 且取正根，最后减去 x 即得 y。"},
+{"ch":3,"sec":"3.5","page":48,"topic":"一阶线性方程的积分因子","title":"入海口的浓度","q":"水样浓度满足 y′＋y/x＝3/x²，x＞0，且 y(1)＝2。哪条公式给出浓度？","hint":"两边乘以 x，左边正好变成一个乘积的导数。","options":["(2＋3 ln x)/x","2＋3 ln x","(2−3 ln x)/x","(2＋3 ln x)/x²"],"explain":"积分因子为 exp(∫dx/x)＝x。于是 (xy)′＝3/x，积分得 xy＝3 ln x＋C。代入初值确定 C＝2，两边除以 x。"},
+{"ch":3,"sec":"3.5","page":49,"topic":"二阶齐次方程的复特征根","title":"回摇的桅杆","q":"桅杆偏移满足 y″＋2y′＋5y＝0。设 A、B 为任意实常数，哪个表达式是实通解？","hint":"先解 r²＋2r＋5＝0。实部决定振幅包络，虚部决定角频率。","options":["exp(−t)(A cos 2t＋B sin 2t)","exp(−2t)(A cos t＋B sin t)","exp(−t)(A＋Bt)","A exp(−t)＋B exp(−5t)"],"explain":"特征方程可写成 (r＋1)²＝−4，得到 −1±2i。由复指数的实部与虚部得到两组独立实解 exp(−t)cos 2t 和 exp(−t)sin 2t，线性组合即通解。"},
+{"ch":3,"sec":"3.5","page":50,"topic":"常数外力下的非齐次方程","title":"恒风中的桅杆","q":"恒风使桅杆满足 y″＋2y′＋5y＝15。记 H(t) 为相应齐次方程的任意通解，完整解族是什么？","hint":"先用常数试一个特解，导数项会全部消失。","options":["H(t)＋3","H(t)＋15","H(t)＋3t","H(t)−3"],"explain":"常数 c 需满足 5c＝15，故 c＝3。任一解减 3 后都满足齐次方程，所以通解为 exp(−t)(A cos 2t＋B sin 2t)＋3。"},
+{"ch":3,"sec":"3.5","page":50,"topic":"线性外力与待定系数","title":"风力逐时增加","q":"外力随时间增大，桅杆满足 y″＋2y′＋5y＝10t。记 H(t) 为相应齐次方程的任意通解，完整解族是什么？","hint":"设特解为 at＋b，比较 t 的系数和常数项。","options":["H(t)＋2t−4/5","H(t)＋2t","H(t)＋2t＋4/5","H(t)＋10t−4"],"explain":"代入得到 5at＋2a＋5b＝10t。比较系数得 a＝2、b＝−4/5。加上齐次通解 exp(−t)(A cos 2t＋B sin 2t) 即可。"},
+{"ch":3,"sec":"3.6","page":51,"topic":"相关系数的几何界限","title":"两股偏流","q":"三路标准化信号 X、Y、Z 满足 Corr(X,Y)＝Corr(X,Z)＝0.6。允许信号间存在精确线性关系，Corr(Y,Z) 的最小值和最大值分别是多少？","hint":"将 Y 和 Z 分别投影到 X，把剩余部分看成两个等长向量。","options":["−0.28 和 1","0.28 和 1","−0.6 和 0.6","0 和 1"],"explain":"写成 Y＝0.6X＋0.8U、Z＝0.6X＋0.8V，U、V 均标准化且与 X 不相关。于是相关为 0.36＋0.64 Corr(U,V)。取 V＝−U 或 V＝U 就能分别达到下界和上界。"},
+{"ch":3,"sec":"3.6","page":52,"topic":"用 QR 实现最小二乘","title":"手写航速回归","q":"旧电脑没有回归函数。要最小化 ‖y−Xβ‖²，X 列满秩，已做薄 QR 分解 X＝QR，Q 的列正交归一。R 两行为 (2,1)、(0,3)，Qᵀy＝(7,9)ᵀ。最优 β 是多少？","hint":"把残差拆成列空间内外两部分。空间内的部分可用上三角方程消为零。","options":["(2,3)ᵀ","(3,2)ᵀ","(3.5,3)ᵀ","(7,9)ᵀ"],"explain":"梯度为 2Xᵀ(Xβ−y)，置零得正规方程 XᵀXβ＝Xᵀy。代入 X＝QR 并约去可逆的 Rᵀ，得 Rβ＝Qᵀy。回代得 β₂＝9/3＝3、β₁＝(7−3)/2＝2。直接对 X 做 QR 可免去显式求逆。"},
+{"ch":3,"sec":"3.6","page":53,"topic":"高斯–马尔可夫条件","title":"哪台仪器最可靠","q":"线性模型 y＝Xβ＋ε，X 列满秩。下列哪组条件足以由高斯–马尔可夫定理保证普通最小二乘在线性无偏估计中最优？","hint":"区分误差的条件均值、条件协方差和完整分布。","options":["给定 X，误差均值为零，协方差为 σ²I","仅知道误差服从正态分布","仅知道各列解释变量两两不相关","仅知道残差平方和已最小"],"explain":"条件均值为零保证无偏，条件协方差为 σ²I 意味着同方差且误差互不相关。结合线性模型与列满秩，即可应用定理。误差正态性并非必要，单有正态性也无法排除条件均值偏离零。"},
+{"ch":3,"sec":"3.6","page":54,"topic":"三阶行列式展开","title":"三向海图","q":"标尺变换矩阵的三行是 (2,1,0)、(1,3,2)、(0,1,4)。它的行列式是多少？","hint":"沿首行展开，第二个元素前要带负号。","options":["16","24","20","−16"],"explain":"首行第三项为零。其余两项分别为 2(3×4−2×1) 和 −1(1×4−2×0)，总计 20−4＝16。这里每个二阶子式都按主对角乘积减副对角乘积计算。"},
+{"ch":3,"sec":"3.6","page":55,"topic":"特征值与成对特征向量","title":"同步和反向","q":"两座浮标的更新矩阵 A 的两行为 (3,2)、(2,3)。同向向量 (1,1)ᵀ 和反向向量 (1,−1)ᵀ 所对应的特征值依次是多少？","hint":"把两个向量分别左乘 A。也可先算迹与行列式检查答案。","options":["5 和 1","1 和 5","3 和 2","5 和 −1"],"explain":"特征方程为 (3−λ)²−4＝0，两根为 5、1，和为迹 6，积为行列式 5。代回得到 λ＝5 时 x＝y，λ＝1 时 x＝−y。各取 (1,±1)ᵀ/√2 即为一组单位特征向量。"},
+{"ch":3,"sec":"3.6","page":56,"topic":"三阶相关矩阵的半正定约束","title":"缺失的一格","q":"三台声呐 X、Y、Z 的两项相关系数为 Corr(X,Y)＝0.6、Corr(X,Z)＝0.8。用相关矩阵半正定性判断，ρ＝Corr(Y,Z) 能取的完整范围是什么？","hint":"展开三阶行列式，再检查所有二阶主子式。","options":["[0,0.96]","[0.28,1]","[−0.48,0.48]","(0,0.96)"],"explain":"行列式为 1−0.6²−0.8²＋2×0.6×0.8ρ−ρ²＝ρ(0.96−ρ)。它非负要求 0≤ρ≤0.96。这个区间内其余主子式也全非负，矩阵半正定，可作为某个随机向量的相关矩阵。允许线性相关，故含端点。"},
+{"ch":3,"sec":"3.6","page":57,"topic":"从独立正态合成相关正态","title":"逆向海浪","q":"U、V 独立且都服从标准正态分布。令 X＝U，选哪一个 Y 才能让 Y 也是标准正态，且与 X 的相关系数为 −0.8？","hint":"U 的系数决定协方差，两个系数的平方和决定方差。","options":["−0.8U＋0.6V","−0.8U＋0.2V","0.8U＋0.6V","0.6U−0.8V"],"explain":"独立正态的线性组合仍为正态。取 Y＝ρU＋√(1−ρ²)V，则方差为 1，与 X 的协方差恰为 ρ。令 ρ＝−0.8 得 V 的系数为 0.6。"},
+{"ch":3,"sec":"3.6","page":57,"topic":"多元正态与三角分解","title":"模拟整片海域","q":"模拟 n 个海区（n≥2）的联合噪声。已知目标均值 μ、正定协方差 Σ＝RᵀR，其中 R 是上三角矩阵。Z 是由 n 个独立标准正态组成的列向量。哪个构造对所有这样的 Σ 和 μ 都成立？","hint":"若 X＝μ＋AZ，则协方差为 AAᵀ。注意因子的顺序。","options":["μ＋RᵀZ","μ＋RZ","μ＋ΣZ","Rᵀ(μ＋Z)"],"explain":"E[Z]＝0，Cov(Z)＝I，所以 E[μ＋RᵀZ]＝μ，协方差为 RᵀIR＝Σ。正态向量作仿射变换后仍为正态，故分布满足要求。"},
+{"ch":3,"sec":"3.6","page":58,"topic":"协方差的谱分解与采样","title":"主方向造浪","q":"在 n≥2 维下，海浪协方差为 Σ＝UDUᵀ，U 为正交矩阵，D 为正对角矩阵。Z 是独立标准正态列向量。哪种变换对任意这样的 U、D 都能生成均值为 0、协方差为 Σ 的正态向量？","hint":"让变换矩阵乘自身转置，结果应等于 UDUᵀ。","options":["UD^(1/2)Z","UDZ","D^(1/2)UZ","UD^(−1/2)Z"],"explain":"正定对称矩阵的奇异值分解可取左右基相同，D 的元素即特征值。先把独立分量按标准差 √Dᵢᵢ 缩放，再乘 U 旋转。协方差正是 UD^(1/2)D^(1/2)Uᵀ＝Σ。"},
+{"ch":3,"sec":"3.1","page":33,"topic":"从差商极限得到导数","title":"两帧之间的速度","q":"小船在 t 秒时距岸 s(t)＝t²＋3t 米。把 [2,2＋h] 内的平均速度写成 h 的函数，再让 h→0。哪一组分别是平均速度和瞬时速度？","hint":"先把两个位置相减，再除以非零的时间差 h。","options":["7＋h，7","4＋h，4","7h＋h²，0","10＋h，10"],"explain":"s(2＋h)−s(2)＝7h＋h²。平均速度是 7＋h 米/秒。导数就是差商的极限，因此第 2 秒末的瞬时速度是 7 米/秒。"},
+{"ch":3,"sec":"3.1","page":33,"topic":"乘积、商与复合幂的求导法则","title":"风帆的灵敏度","q":"星盘输出 F(x)＝x(x²＋1)³/(x＋1)。输入在 x＝1 附近微变，求 F′(1)。","hint":"先算分子 g(x) 的导数，外层立方求导后还要乘 2x。","options":["14","12","16","28"],"explain":"g′(x)＝(x²＋1)³＋6x²(x²＋1)²，用到了乘积与链式法则。g(1)＝8，g′(1)＝32。商法则给出 F′(1)＝(32×2−8)/2²＝14。"},
+{"ch":4,"sec":"4.1","page":59,"topic":"集合并与补集","title":"谁能准时出港","q":"随机一艘船遇雾的概率是 30%，碰到检修的概率是 20%，两件事同时发生的概率是 8%。遇雾或检修就迟到，其余情况都准时出港。准点概率？","hint":"先算至少一种阻碍出现的概率，重叠部分只算一次。","options":["58%","50%","56%","42%"],"explain":"遇到至少一种阻碍的概率为 30%+20%−8%=42%。取补集，准时出港的概率为 100%−42%=58%。"},
+{"ch":4,"sec":"4.1","page":61,"topic":"对称与互补","title":"多一面鱼旗","q":"阿橘有 8 面旗，小白有 7 面。每面独立等概率挂出红或蓝。阿橘的红旗更多的概率是多少？","hint":"先把每面旗都翻成另一色，再看红旗数之差。","options":["1/2","7/15","8/15","3/4"],"explain":"若原来的差是 d，翻色后就是 1−d。两种挂法等可能且恰有一种让阿橘领先，所以是 1/2。"},
+{"ch":4,"sec":"4.1","page":61,"topic":"平局概率","title":"两张竞价牌","q":"1 到 5 号牌各 3 张，洗匀后两猫各取一张，不放回。阿橘的号码严格更大的概率是多少？","hint":"先剔除同号，再把胜负对半分。","options":["3/7","1/2","2/5","5/14"],"explain":"一张确定后，剩余 14 张中有 2 张同号。双方机会对称，各占 (1−2/14)÷2 = 3/7。"},
+{"ch":4,"sec":"4.1","page":62,"topic":"随机占座","title":"坐错船舱","q":"12 只猫按票号登船。第一只随机坐空位，其余各坐自己的位，若被占则随机坐空位。最后一只坐对的概率？","hint":"只盯住首尾两个座位，看哪个先被随机选中。","options":["1/2","1/12","11/12","1/6"],"explain":"每次有人被迫随机选座，1 号和 12 号只要都还空着就地位相同。先选中 1 号，后面都能坐对。先选中 12 号，末猫就坐错。两种结果等可能。"},
+{"ch":4,"sec":"4.1","page":63,"topic":"圆周覆盖","title":"半圈撒网","q":"4 个浮标各自独立均匀落在圆形渔场的边界上。存在一个半圆弧能同时罩住它们的概率？","hint":"把网的起点转到最靠边的浮标，按起点分类。","options":["1/2","1/8","1/4","3/4"],"explain":"指定一个浮标为顺时针起点，其余 3 个都在随后半圆内的概率为 (1/2)³。除零概率的重合或对径情形外，合格起点唯一。乘 4 得 1/2。"},
+{"ch":4,"sec":"4.2","page":65,"topic":"无序组合","title":"双鳍花纹","q":"4 种鱼纹各有 3 枚徽章。随机不放回取 4 枚，刚好两种花纹各两枚的概率是多少？","hint":"先选两种花纹，再为每种选出两枚。","options":["6/55","3/55","12/55","2/11"],"explain":"从 4 种选 2 种有 6 法，每种选 2 枚有 3 法。合计 6×3² = 54 组，所有组合有 495 组，故为 54/495 = 6/55。"},
+{"ch":4,"sec":"4.2","page":65,"topic":"牌型计数","title":"三条带一对","q":"4 种鱼纹各有 3 枚徽章。从 12 枚中均匀取 5 枚，恰有一种鱼纹出现 3 次、另一种出现 2 次的概率？","hint":"先选出三枚全取的花纹，再确定哪种只取两枚。","options":["1/22","1/44","1/11","3/22"],"explain":"三枚相同的花纹有 4 种选法，余下 3 种花纹任选一种，再从该种 3 枚中挑 2 枚。合计 4×3×3=36 种。所有组合有 792 种，所以为 1/22。"},
+{"ch":4,"sec":"4.2","page":65,"topic":"四同号计数","title":"鱼纹大满贯","q":"3 种鱼纹各有 4 张牌。洗匀后取 5 张，恰有一种鱼纹集齐 4 张的概率？","hint":"先决定哪一纹集齐，最后补一张其他牌。","options":["1/33","1/11","1/99","1/22"],"explain":"选择集齐的鱼纹有 3 法，单张从其余 8 张任选。共 24 种，全部 5 张组合有 792 种。概率为 24/792=1/33。"},
+{"ch":4,"sec":"4.2","page":66,"topic":"计数递推","title":"跨上灯塔","q":"阿橘每次能跳 1 级或 3 级。恰好跳上 7 级台阶，有多少种不同的跳法？","hint":"末跳可能从第 6 或第 4 级出发。","options":["9","8","13","21"],"explain":"令 f(n) 为走法数。最后一步给出 f(n)=f(n−1)+f(n−3)。从 f(0)=f(1)=f(2)=1 起，后面依次是 2、3、4、6、9。"},
+{"ch":4,"sec":"4.2","page":67,"topic":"组合覆盖","title":"码头交接班","q":"5 只猫轮班。要求任意 3 只合起来都能做完全部工作，但任意 2 只都至少缺一项技能。最少要设计几项技能？","hint":"看一项技能最多能让几对搭档无法完成工作。","options":["10","5","6","20"],"explain":"一项技能最多有 2 只猫不会，否则有三猫组无法开工。于是每项至多排除一对。共有 10 对，每对各设一项只有其余 3 只会的技能，恰好够用。"},
+{"ch":4,"sec":"4.2","page":68,"topic":"淘汰赛分区","title":"冠军的对手","q":"8 艘赛船随机填入固定单淘汰赛表，无并列且强者必胜。最强两艘会在决赛相遇的概率？","hint":"固定头号船，只看二号船的位置。","options":["4/7","1/2","3/7","1/7"],"explain":"头号船所在半区还剩 3 位，另一半区有 4 位。二号船占 7 个空位中的任一个都等可能，分到另一半区就能会师决赛。"},
+{"ch":4,"sec":"4.2","page":69,"topic":"错排与容斥","title":"送错鱼箱","q":"4 箱鱼分别属于 4 家店，随机每店分一箱。没有一家收到自己那箱的概率是多少？","hint":"从全部排列里排除至少一箱送对的情况，记得修正重复。","options":["3/8","1/4","1/3","9/16"],"explain":"错排数为 4!−4×3!+6×2!−4×1!+1 = 9。也可数出 3 种两两互换和 6 种四店轮换。概率为 9/24。"},
+{"ch":4,"sec":"4.2","page":71,"topic":"生日碰撞","title":"同色船票","q":"售票机独立等概率印出 5 种颜色。连续买 4 张票，至少两张同色的概率？","hint":"反过来数每一张都没撞色的概率。","options":["101/125","24/125","4/5","3/5"],"explain":"全不同的概率是 1×4/5×3/5×2/5 = 24/125。取补集得 101/125。"},
+{"ch":4,"sec":"4.2","page":71,"topic":"共轭配对","title":"潮表小数位","q":"潮表记着 (1+√2)¹²。小数点后第 3 位数字是什么？","hint":"把根号前的加号换成减号，两项相加后奇次根号项消失。","options":["9","0","1","8"],"explain":"两共轭幂之和为整数。又 0 小于 (1−√2)¹²，且它小于 (1/2)¹²，因而小于 0.001。原数低于该整数，差值小于 0.001，前三位小数都是 9。"},
+{"ch":4,"sec":"4.2","page":72,"topic":"末位计数","title":"鱼票暗号","q":"从 1 到 1000 等概率抽一张编号票。编号的立方最后两位为 31 的概率？","hint":"先锁定个位，再展开 (10k+1)³，去掉 100 的倍数。","options":["1/100","1/10","1/50","3/100"],"explain":"立方个位是 1 只可能来自个位 1。把编号写成 10k+1，展开立方并去掉 100 的倍数，所求等价于 30k+1 的末两位为 31，即 k 的个位为 1。每 100 个号仅末两位 11 的一个合格。"},
+{"ch":4,"sec":"4.3","page":73,"topic":"条件样本空间","title":"箱中有金鱼","q":"两箱各自独立等概率装金鱼或银鱼。仪器只告诉你“至少一箱是金鱼”。两箱都是金鱼的条件概率是多少？","hint":"有序地列出所有搭配，划去不可能的那一项。","options":["1/3","1/2","1/4","2/3"],"explain":"原来的金金、金银、银金、银银等可能。消息只排除了银银，剩下 3 种里只有金金符合。"},
+{"ch":4,"sec":"4.3","page":74,"topic":"停止规则","title":"等到一枚金章","q":"每船逐箱开出独立等概率的金章或银章，到第一枚金章就停。大量船合并统计，金章占全部徽章的比例趋向多少？","hint":"每船恰好一枚金章。再算一船平均开箱数。","options":["1/2","2/3","1/3","1"],"explain":"每船的开箱数服从成功率 1/2 的几何分布，均值 2。独立重复后平均每船 1 枚金章、2 枚徽章，合并占比趋向 1/2。"},
+{"ch":4,"sec":"4.3","page":74,"topic":"贝叶斯更新","title":"可疑的鱼签","q":"10 只签筒中，1 只必出金签，其余每抽独立有 1/2 概率出金签。随机等概率选一筒，连抽 3 次全金。选中必金筒的概率？","hint":"把必金筒和普通筒出现三连金的权重分别算出来。","options":["8/17","1/10","1/2","8/9"],"explain":"必金筒的联合概率是 1/10，普通筒是 (9/10)×(1/2)³。前者除以两者之和，得 8/(8+9)=8/17。"},
+{"ch":4,"sec":"4.3","page":75,"topic":"偏币去偏","title":"公正的灯号","q":"每拍独立亮红灯或蓝灯，红灯概率固定但未知，严格介于 0 和 1。每两拍为一组。怎样分配泊位，能保证对所有可能的红灯概率都公平？","hint":"找两种无论红灯多常见都同概率的顺序。","options":["红蓝给甲，蓝红给乙，同色重来","红红给甲，蓝蓝给乙，异色重来","首拍红给甲，否则给乙","同色给甲，异色给乙"],"explain":"若红灯概率为 p，红蓝与蓝红的概率都是 p(1−p) 且为正。丢弃同色组，第一组异色的两种顺序等可能。"},
+{"ch":4,"sec":"4.3","page":75,"topic":"条件排序","title":"投饵的准头","q":"阿橘独立投饵 3 次，离靶心距离同分布且连续。已知第二次比第一次远，第三次也比第一次远的概率？","hint":"在满足前两次顺序的排列中插入第三次。","options":["2/3","1/2","1/3","3/4"],"explain":"按从近到远排列，条件留下 123、132、312，三种依旧等可能。前两种的第三投都比第一投远。"},
+{"ch":4,"sec":"4.3","page":76,"topic":"首个重复值","title":"抢免单的队位","q":"每猫独立等概率抽取 10 种鱼签之一。第一只抽到重复鱼签的猫免单。队伍有 11 只猫，选第几位胜算最高？","hint":"第 k 位中奖要先保证前 k−1 位互异，再比较相邻位置的概率。","options":["第 4 位","第 3 位","第 5 位","第 6 位"],"explain":"前 k−1 位互异后，第 k 位撞签的概率为 (k−1)/10。相邻中奖概率之比 P(k+1)/P(k)=k(11−k)/[10(k−1)]，从 k=4 起小于 1，峰值在第 4 位。"},
+{"ch":4,"sec":"4.3","page":78,"topic":"严格递增","title":"一路涨价","q":"三轮拍卖的价格各自独立且等概率为 1 到 5 币中的整数。三轮价格严格递增的概率？","hint":"选出三个不同的价格后，只有一种顺序合格。","options":["2/25","1/6","3/25","1/10"],"explain":"共 5³=125 条等可能报价。5 个数选 3 个有 10 种，每组只有升序合格。概率为 10/125。"},
+{"ch":4,"sec":"4.3","page":78,"topic":"信息披露","title":"船长开空箱","q":"4 箱中随机一箱有珍珠。你先选一箱，知情船长从其余空箱中随机打开两箱。总是改选最后那只未开箱，胜率是多少？","hint":"只分两种情况，最初选中和最初选错。","options":["3/4","1/2","1/4","2/3"],"explain":"初选中珍珠的概率是 1/4，这时换箱会输。其余 3/4 的情况中，船长拿走两个空箱，换箱必胜。"},
+{"ch":4,"sec":"4.3","page":79,"topic":"分枝过程","title":"荧光鱼群","q":"从一条荧光鱼开始，每条鱼下一代独立留下 0 条或 2 条小鱼，概率分别为 1/4 和 3/4，亲鱼随后离群。最终绝种的概率？","hint":"按第一代分支数列方程，从 0 反复迭代找最小非负解。","options":["1/3","1","1/4","2/3"],"explain":"两支都绝种才算绝种，故 q=1/4+3q²/4，根为 1/3 和 1。各代前已绝种的概率从 0 迭代，单调增加且不超过 1/3，极限为 1/3。"},
+{"ch":4,"sec":"4.3","page":79,"topic":"随机排列容斥","title":"最后一枚红贝","q":"袋中有红贝 1 枚、蓝贝 2 枚、白贝 3 枚。随机不放回逐枚抽取。抽到红贝时，蓝贝和白贝都还有剩的概率？","hint":"按红贝是否晚于所有蓝贝、所有白贝做容斥。","options":["7/12","1/2","5/12","2/3"],"explain":"红贝晚于所有蓝贝的概率为 1/3，晚于所有白贝为 1/4，两者同时发生就是全袋最后一枚，概率 1/6。所求为 1−1/3−1/4+1/6。"},
+{"ch":4,"sec":"4.3","page":80,"topic":"等待时间奇偶","title":"红蓝交班","q":"两猫轮流点灯，阿橘先。每拍独立等概率红或蓝。首次连续出现“红、蓝”时，点出蓝灯者赢。阿橘赢的概率？","hint":"把总拍数分成等待首红和其后等待首蓝两段，观察奇偶性。","options":["4/9","1/2","1/3","5/9"],"explain":"两段等待时间是独立的几何变量，各为奇数的概率是 1/2+1/8+…=2/3。阿橘赢要总拍数为奇数，概率为 2×(2/3)×(1/3)=4/9。"},
+{"ch":4,"sec":"4.3","page":81,"topic":"轮流抽样","title":"芥末归谁","q":"7 个寿司中随机一个藏芥末。阿橘先选，两猫轮流从剩余寿司中随机吃一个，吃到芥末即停。若改成每次吃到普通寿司后补回同款并重新混匀，阿橘吃到芥末的概率从多少变到多少？","hint":"先把七个寿司一次排好，再对补回版本按第一口递推。","options":["从 4/7 到 7/13","从 1/2 到 4/7","从 4/7 到 1/2","从 3/7 到 6/13"],"explain":"不补回时，芥末排在 7 个位置之一，阿橘负责 4 个奇数位。补回时，设先手碰到芥末的概率为 p，则 p=1/7+(6/7)(1−p)，解得 p=7/13。"},
+{"ch":4,"sec":"4.3","page":81,"topic":"条件更新","title":"还要重新洗盘吗","q":"8 格转盘的 2 个芥末寿司随机占据不同格。阿橘刚看到普通寿司，若不重洗，顺时针下一格有芥末的概率是多少？","hint":"和两格必相邻的版本区分开。此处任意两个不同位置都等可能。","options":["2/7","1/4","1/6","1/8"],"explain":"看到一格普通寿司后，其他 7 格仍可等概率容纳这 2 个芥末寿司。下一格有芥末的概率为 2/7。若重洗则回到 2/8。"},
+{"ch":4,"sec":"4.3","page":81,"topic":"相邻条件概率","title":"旋转寿司盘","q":"转盘有 8 格，恰有相邻两格装芥末。随机起点已看到一格无芥末。顺时针下一格有芥末的概率？","hint":"只数剩下可能的起点，看看哪一个紧邻芥末区。","options":["1/6","1/4","2/7","1/8"],"explain":"当前格在 6 个普通格中等可能。芥末连成一段，只有这一段正前方的普通格会在下一步遇上芥末。"},
+{"ch":4,"sec":"4.3","page":82,"topic":"无放回分组","title":"船队分灯","q":"9 盏灯中有 3 盏金灯，随机分给 3 艘船，每船 3 盏。每艘恰好拿到一盏金灯的概率？","hint":"把 9 个位置分成 3 排，看金灯落在哪些位置。","options":["9/28","2/9","1/3","1/7"],"explain":"金灯的位置组合有 9×8×7÷6=84 种。每排各选一位有 3³=27 种，概率为 27/84=9/28。"},
+{"ch":4,"sec":"4.3","page":83,"topic":"破产概率","title":"冰仓库存","q":"库里有 3 箱冰。每轮独立等概率增减 1 箱，到 0 或 8 箱即停。先耗尽的概率？","hint":"先求装满的概率，再取补集。","options":["5/8","3/8","1/2","1/8"],"explain":"设耗尽概率为 f(i)。由首步分析，f(i) 等于两侧邻值的均值，故它在 f(0)=1 和 f(8)=0 之间线性变化。f(3)=1−3/8。"},
+{"ch":4,"sec":"4.3","page":84,"topic":"强化抽样","title":"追涨的海鸥","q":"前两只海鸥分别落在东西两船。以后每只按此时两船海鸥数占比选船。共落下 6 只时，两边各 3 只的概率？","hint":"写出接下来东东西西的概率，再看每种排列是否相同。","options":["1/5","3/8","1/4","1/6"],"explain":"接下来各来 2 只的任一指定顺序，概率都为 (1×2)²/(2×3×4×5)=1/30。6 种顺序相加得 1/5。"},
+{"ch":4,"sec":"4.3","page":85,"topic":"分段独立","title":"夜航的笛声","q":"连续三个 5 分钟时段内，是否听到汽笛彼此独立且同分布。整个 15 分钟至少听到一次的概率是 7/8。只看第一个 5 分钟时段，至少听到一次汽笛的概率是多少？","hint":"整段安静要求三个短时段同时安静。","options":["1/2","7/24","1/8","3/4"],"explain":"设每段安静的概率为 s。独立性给出 s³=1−7/8=1/8，故 s=1/2。每段听到汽笛的概率为 1−s=1/2。"},
+{"ch":4,"sec":"4.4","page":86,"topic":"二项分布","title":"银鳞抽检","q":"5 条鱼各自独立有 1/3 的概率长银鳞。恰好 2 条有银鳞的概率？","hint":"先算指定两条有银鳞的概率，再计入选择它们的方式。","options":["80/243","8/243","10/27","40/243"],"explain":"选 2 条有 10 种，每种要求两条有银鳞、三条没有，概率为 (1/3)²×(2/3)³。相乘得 80/243。"},
+{"ch":4,"sec":"4.4","page":88,"topic":"几何概率","title":"栈桥碰头","q":"两只猫独立均匀地在正午后半小时内各到一次。先到的最多等 10 分钟。碰面的概率？","hint":"用正方形表示两个到达时间，减去两角错过的区域。","options":["5/9","1/3","2/3","4/9"],"explain":"正方形面积为 30²。相差超过 10 分钟的两块是直角边为 20 的等腰直角三角形，总面积 20²。碰面概率为 1−20²/30²。"},
+{"ch":4,"sec":"4.4","page":89,"topic":"随机切分","title":"三角风帆","q":"在一根绳上独立均匀选两个切点，切出三段。把它们当三条边，能围成非退化三角形的概率？","hint":"最长一段要短于全长一半。三段中至多一段会超长。","options":["1/4","1/2","1/3","3/4"],"explain":"左段至少占一半要求两切点都在右半，概率 1/4。右段同理。中段至少占一半要求两切点相距至少半根，单位正方形两角合占 1/4。排除三者后剩 1/4。"},
+{"ch":4,"sec":"4.4","page":90,"topic":"泊松过程","title":"错过夜渡","q":"渡船按每小时 4 艘的齐次泊松过程到港。阿橘刚等了 20 分钟，一艘都没有。还要等多久的期望值是多少？","hint":"指数等待时间具有无记忆性。","options":["15 分钟","5 分钟","35 分钟","30 分钟"],"explain":"泊松过程有独立增量，未来等待仍服从每小时速率 4 的指数分布，均值为 1/4 小时，即 15 分钟。"},
+{"ch":4,"sec":"4.4","page":91,"topic":"正态分布的矩","title":"浪高四次方","q":"测量误差 X 服从均值 0、标准差 2 的正态分布。报警器记录 X⁴，记录值的期望是多少？","hint":"先求标准正态的四阶矩，再乘 2 的四次方。","options":["48","16","12","3"],"explain":"标准正态 Z 的矩母函数为 exp(t²/2)，其中 t⁴ 的系数为 1/8，故 E[Z⁴]=4!/8=3。X 与 2Z 同分布，四阶矩为 16×3=48。"},
+{"ch":4,"sec":"4.5","page":92,"topic":"协方差","title":"两港合账","q":"东西港每日收入的方差分别为 4 和 9，协方差为 −2。总收入的方差是多少？","hint":"展开两个中心化收入之和的平方。","options":["9","13","11","17"],"explain":"总方差等于两个方差之和加两倍协方差，即 4+9+2×(−2)=9。负协方差使两地波动部分抵消。"},
+{"ch":4,"sec":"4.5","page":93,"topic":"指示变量","title":"盲结渔绳","q":"3 根绳共 6 个自由端。每轮均匀随机挑两个自由端打结，直到没有自由端。最终闭环的期望个数？","hint":"每打一次结，未闭合绳的条数就少 1。看本轮是否自成一圈。","options":["23/15","3/2","11/6","1"],"explain":"剩 k 条开放绳时，选定一个端点，其余 2k−1 个端点中只有同绳另一端能闭环。闭环数的期望是 1/5+1/3+1=23/15。"},
+{"ch":4,"sec":"4.5","page":94,"topic":"最小方差对冲","title":"鱼价和冰价","q":"两项模拟盈亏 X、Y 满足 Cov(X,Y)=6，Var(Y)=4。要使组合 X−hY 的方差最小，h 取多少？","hint":"把组合方差写成 h 的二次函数并配方。","options":["1.5","2/3","−1.5","3"],"explain":"组合方差为 Var(X)−12h+4h²，整理为 Var(X)−9+4(h−1.5)²。平方项为零时最小。"},
+{"ch":4,"sec":"4.5","page":94,"topic":"全期望递推","title":"连开鱼箱","q":"每箱独立等概率给 1 至 4 币，开到 4 币可再开一箱，否则结束。所有奖励累加，无费用且总是继续，期望收入多少？","hint":"首箱无论如何都会拿到。只有一种结果能重启整局。","options":["10/3 币","5/2 币","5 币","4 币"],"explain":"首箱平均给 2.5 币。设整局期望为 V，每次有 1/4 概率再拿到一局的期望，故 V=2.5+V/4，解得 V=10/3。"},
+{"ch":4,"sec":"4.5","page":95,"topic":"首次抽中","title":"金鳞藏哪了","q":"12 张鱼卡中有 3 张金鳞，洗匀逐张翻到首张金鳞为止。包括最后那一张，平均翻几张？","hint":"把普通卡分到三张金卡前后形成的四个间隙中。","options":["13/4","4","3","9/4"],"explain":"每张普通卡与 3 张金卡的相对次序均匀，它在所有金卡前出现的概率为 1/4。首金前普通卡期望 9/4，再加首金本身得 13/4。"},
+{"ch":4,"sec":"4.5","page":95,"topic":"均匀变量求和","title":"冰水满溢","q":"三个杯子各自独立均匀装入 0 到 1 升水。全部倒进 1 升桶，不溢出的概率？","hint":"给第三杯固定一个量，前两杯合格的区域是直角三角形。","options":["1/6","1/8","1/3","1/2"],"explain":"第三杯有 z 升时，前两杯可用总量上限为 1−z。单位正方形内合格面积是 (1−z)²/2，从 0 到 1 积分得到 1/6。"},
+{"ch":4,"sec":"4.5","page":97,"topic":"集齐时间","title":"港湾纪念章","q":"每次独立等概率得到 3 种港章之一，集齐三种平均要拿几枚？","hint":"按已收集的种类分段，分别求等到新种类的平均次数。","options":["11/2","9/2","6","9"],"explain":"已有 0、1、2 种时，下次拿到新品的概率是 1、2/3、1/3。每段的几何等待均值为概率的倒数，合计 1+3/2+3=11/2。"},
+{"ch":4,"sec":"4.5","page":97,"topic":"不同种类的期望","title":"开箱不重样","q":"四款猫贴纸，每箱独立等概率出一款。连开 3 箱，平均拿到多少种不同贴纸？","hint":"只盯一款，算它至少出现一次的概率。","options":["37/16","9/4","5/2","27/16"],"explain":"指定一款没有出现的概率为 (3/4)³=27/64。对 4 款的出现指示变量求和，期望为 4×(1−27/64)=37/16。"},
+{"ch":4,"sec":"4.5","page":98,"topic":"联合违约","title":"两张欠条","q":"鱼铺和冰铺在模拟账本中各有 20% 的概率逾期。两个逾期指示变量的相关系数为 0.25。两家同时逾期的概率？","hint":"用相关系数还原协方差，再加上边际概率之积。","options":["8%","4%","5%","12%"],"explain":"每个指示变量的方差都是 0.2×0.8=0.16。协方差为 0.25×0.16=0.04。联合概率为 0.04+0.2²=0.08。"},
+{"ch":4,"sec":"4.6","page":99,"topic":"极值期望","title":"封港前的价差","q":"三家鱼铺独立报出在 0 到 20 币之间均匀分布的价格。最高价和最低价之差的期望是多少？","hint":"先算最高价的分布，用上下反射求最低价。","options":["10 币","5 币","15 币","20/3 币"],"explain":"最高价不超过 x 的概率为 (x/20)³。对 1−(x/20)³ 从 0 到 20 积分得其均值 15。由对称性最低价均值是 5，平均价差为 10。"},
+{"ch":4,"sec":"4.6","page":100,"topic":"极值相关性","title":"早潮和晚潮","q":"三个渡口各自独立均匀地在同一小时内开门。最早和最晚开门时刻的相关系数是多少？","hint":"最早时刻为 u 时，另两个时刻均匀落在 u 到 1 之间。","options":["1/3","0","1/2","−1/3"],"explain":"以小时为单位，令最早为 U、最晚为 V。给定 U=u，V 的条件均值为 u+2(1−u)/3。故 Cov(U,V)=Var(U)/3。反射对称使两端方差相同，相关系数为 1/3。"},
+{"ch":4,"sec":"4.6","page":102,"topic":"碰撞与最大值","title":"木栈上的小蟹","q":"4 只小蟹在长 8 米的直栈桥上独立均匀落位，各自独立随机等概率选方向，以每秒 1 米前进。相遇都掉头，到端点即离开。全部离开平均用几秒？","hint":"相遇掉头后交换身份，整体轨迹就和互相穿过一样。","options":["6.4 秒","4 秒","8 秒","6 秒"],"explain":"忽略身份可让小蟹直接穿过彼此。每只到端点的时间独立均匀分布在 0 到 8 秒内。最晚时间不超过 t 的概率为 (t/8)⁴，积分尾概率得 8×4/5=6.4 秒。 同理，第 103 页的 500 只蚂蚁对应 500 个独立的 [0,1] 均匀变量，最大值的期望为 500/501 分钟。"},
+{"ch":4,"sec":"4.1","page":60,"topic":"指示变量","title":"两道闸门","q":"从 1 至 8 号泊位中等概率抽一位。甲闸只放偶数号，乙闸只放 5 至 8 号。记两闸都放行为 1，其他为 0。该记录的期望是多少？","hint":"先列出两闸各自放行的集合，取交集。","options":["1/4","1/2","3/4","1/8"],"explain":"样本空间共 8 项，甲放行 2、4、6、8，乙放行 5、6、7、8。交集有 6、8 两项，并集有 6 项。指示变量的均值就是交集概率 2/8=1/4。"},
+{"ch":4,"sec":"4.1","page":64,"topic":"圆周覆盖的一般式","title":"窄网捕鱼","q":"n 个浮标独立均匀落在圆周上，n≥2。一张可沿圆周转动的网恰好覆盖一段连续弧，弧长为全周的 x 倍，0＜x≤1/2。存在一种位置能罩住全部浮标的概率通式是？","hint":"把网的起点滑到一个浮标处，按起点分组。","options":["n×xⁿ⁻¹","xⁿ⁻¹","n×xⁿ","1−(1−x)ⁿ"],"explain":"固定一枚浮标为顺时针起点，剩余 n−1 枚都在网内的概率为 xⁿ⁻¹。若两枚都可作起点，则两段互补弧长都不超过半周，只能同点或对径，概率为零。加总 n 种起点得 n×xⁿ⁻¹，取 x=1/2 即得半圆公式。"},
+{"ch":4,"sec":"4.2","page":65,"topic":"两对与散牌","title":"最后一张花纹","q":"4 种鱼纹各有 3 张卡，洗匀后抽 5 张。恰有两种鱼纹各出现 2 次，另 1 张属于第三种鱼纹的概率是多少？","hint":"先选两对的花纹，最后一张只能来自剩下的两种。","options":["9/22","3/11","1/22","9/44"],"explain":"选出成对的两种花纹有 6 法，各自从 3 张中选 2 张有 3 法。散牌只能取其余 6 张中的一张。合计 6×3×3×6=324 种，总组合数 792，约分得 9/22。"},
+{"ch":4,"sec":"4.2","page":66,"topic":"斐波那契递推","title":"跳过碎石路","q":"阿橘穿过一条 n 格的石板路，每次只前进 1 格或 2 格，n≥3。约定 F₀=0、F₁=1，后续每项为前两项之和。恰好走完有几种走法？","hint":"把空路视为一种走法，再分最后一步的长度。","options":["Fₙ₊₁","Fₙ","2ⁿ","n!"],"explain":"令 f(n) 为走法数，则 f(0)=f(1)=1。若 n≥2，最后一步只可能来自前一格或前两格，故 f(n)=f(n−1)+f(n−2)。初值对应 F₁ 和 F₂，得到 f(n)=Fₙ₊₁。"},
+{"ch":4,"sec":"4.2","page":67,"topic":"多数覆盖的个人负担","title":"七猫轮值表","q":"7 只猫分学若干必备技能。同组中每项有人会即可开工。要求任意 4 只都能开工，任意 3 只都不能。技能总数最少时，每只猫需学几项？","hint":"一项技能最多能让哪几个三猫组缺人？再固定一只猫，数它必须会的技能。","options":["20 项","15 项","35 项","12 项"],"explain":"一项技能至多有 3 只不会，否则有四猫组无法开工。每个三猫组都要有一项不会，故至少有 C(7,3)=35 项。给每个三猫组设一项只有其余 4 只会的技能即达下界。固定一只猫，它必须学会其余 6 只中每个三猫组缺的技能，共 C(6,3)=20 项。"},
+{"ch":4,"sec":"4.2","page":68,"topic":"逐轮配对","title":"每轮重抽对手","q":"港湾杯有 N 艘船，N 为不小于 8 的 2 的幂。每轮把剩余赛船均匀随机两两配对，败者淘汰，实力无并列且强者必胜。赛前实力排名前二的两艘船在决赛才相遇的概率？","hint":"剩 m 艘时，头号船的对手共有 m−1 种等可能选择。","options":["N/[2(N−1)]","1/2","1/(N−1)","(N−2)/(N−1)"],"explain":"当剩 m 艘且两强都还在时，避开彼此的概率是 (m−2)/(m−1)。依次令 m=N、N/2、…、4，把这些条件概率连乘。因 m−2=2(m/2−1)，相邻项可约去，得 (N/2)/(N−1)。"},
+{"ch":4,"sec":"4.2","page":71,"topic":"首次超过概率阈值","title":"撞号送鱼汤","q":"每张鱼票都独立均匀印上 1 至 20 中的一个号码。只要任意两张同号，全桌就送汤。最少拿几张，获赠概率才严格超过一半？","hint":"先求全不相同的概率，再逐张乘上下一个没撞号的概率。","options":["6 张","5 张","7 张","10 张"],"explain":"5 张不撞号的概率为 19×18×17×16/20⁴=0.5814。6 张不撞号的概率再乘 15/20，得到 0.43605。撞号概率随张数单调上升，故首次过半是第 6 张。"},
+{"ch":4,"sec":"4.3","page":73,"topic":"随机抽查与条件信息","title":"验箱员的手电","q":"两箱各自独立等概率装金鱼或银鱼。验箱员独立掷一枚公平硬币决定打开哪一箱，照见金鱼。两箱都是金鱼的条件概率？","hint":"先固定验箱员打开的箱子。另一箱受这次抽查影响吗？","options":["1/2","1/3","1/4","2/3"],"explain":"无论验箱员选哪箱，另一箱的颜色都独立于抽查结果，仍有一半概率是金鱼。若只由传感器报告至少一箱金鱼，金金、金银、银金会等可能，答案才是 1/3。"},
+{"ch":4,"sec":"4.3","page":76,"topic":"相对排名与新纪录","title":"谁更靠近靶心","q":"投饵距离独立同分布且连续。已知前 n 投中第一投最近，n≥5。第 n+1 投比第一投更远的概率是多少？","hint":"给前 n 次投掷排好名，再把新的一次插进去。","options":["n/(n+1)","1/(n+1)","1/2","(n−1)/n"],"explain":"连续性保证几乎必然无并列。前 n 投的任一固定相对顺序下，最后一投的 n+1 个插入名次仍等可能。仅插在第一名时能比最初那投近，其余 n 个位置都更远。"},
+{"ch":4,"sec":"4.3","page":79,"topic":"分枝过程的最小不动点","title":"回声会消失吗","q":"灯塔发出一道回声。每拍每道旧回声独立等概率变为 0、1、2 或 3 道新回声，旧声消失。最终彻底安静的概率？","hint":"若生成 k 道新回声，消失要求 k 支后续全部消失。方程的解要从零逐步逼近。","options":["√2−1","1/4","1/2","1"],"explain":"设 q₀=0，前 n 拍已安静的概率满足 qₙ₊₁=(1+qₙ+qₙ²+qₙ³)/4。极限 q 满足 (q−1)(q²+2q−1)=0。递推函数递增，初值在最小非负根 √2−1 以下，故单调上升且不超过该根，只能收敛至它。"},
+{"ch":4,"sec":"4.3","page":79,"topic":"按末次出现顺序计数","title":"红贝清仓","q":"阿橘把红、蓝、白三色贝壳各 3、4、5 枚混匀，逐枚随机取出且不放回。最后一枚红贝被取出时，袋里仍有蓝贝和白贝的概率是多少？","hint":"分别排除红色晚于蓝色、晚于白色两件事，再补回交集。","options":["25/56","11/56","1/4","3/7"],"explain":"只看红蓝，末枚为红的概率是 3/7。只看红白，则是 3/8。两者同时发生即整袋末枚为红，概率 3/12。容斥得 1−3/7−3/8+3/12=25/56。"},
+{"ch":4,"sec":"4.3","page":81,"topic":"轮次与重新抽样","title":"一团芥末八份寿司","q":"8 份寿司只有一份藏芥末，两猫轮流随机吃一份，碰到芥末者输。若普通寿司吃掉不补，与吃掉立即补回并混匀两种玩法相比，你分别该选何顺序？","hint":"先按芥末所在轮次的奇偶分类。每轮补回时，安全吃完一口后就轮到对方先手。","options":["不补无差别，补回选后手","不补选后手，补回无差别","都选后手","都选先手"],"explain":"不补时芥末等可能排在第 1 到第 8 口，先后手各有 4 口，输率各半。补回后先手输率 p 满足 p=1/8+(7/8)(1−p)，得 p=8/15。后手输率为 7/15，选后手。"},
+{"ch":4,"sec":"4.3","page":82,"topic":"条件抽样决策","title":"转盘还是原地等","q":"8 格转盘有两格芥末。随机起点刚见普通寿司。可顺走一格，或独立重转到均匀随机的一格。两格芥末均匀随机分布与必相邻两种规则下，怎样分别降低下一口遇芥末的概率？","hint":"两种规则下重转风险都是 2/8。比较看到普通格后的下一格风险。","options":["随机时重转，相邻时顺走","随机时顺走，相邻时重转","都重转","都顺走"],"explain":"随机占据两个不同位置时，顺走风险为 2/7，高于重转的 1/4。两格相邻时，6 个普通格中只有 1 个紧挨芥末区的入口，顺走风险 1/6，低于 1/4。"},
+{"ch":4,"sec":"4.3","page":83,"topic":"有偏吸收游走","title":"补冰的逆风局","q":"冰仓容量为 6 箱，起初有 2 箱。每轮独立地以 1/3 概率增加 1 箱，否则减少 1 箱，到 0 或 6 即停。先满仓的概率？","hint":"写出各个库存下的成功率，计算相邻两项之差的比值。","options":["1/21","1/3","1/9","1/63"],"explain":"设成功率为 f(i)，增加概率为 p。按首步拆分，f(i)=pf(i+1)+(1−p)f(i−1)，相邻增量构成公比 r=(1−p)/p 的等比数列。由 f(0)=0、f(N)=1 得 f(i)=(1−rⁱ)/(1−rᴺ)，r=1 时为 i/N。代入 r=2 得 3/63=1/21。"},
+{"ch":4,"sec":"4.3","page":84,"topic":"强化抽样的一般分布","title":"八十只海鸥的合照","q":"初始东船、西船各有一只海鸥。以后每只按当前两船海鸥占比选择落点。总数达到 80 只时，两船恰好各占一半的概率？","hint":"给定最后东船有 k 只。不同落点顺序的概率虽然不恒等于 2 的负次幂，却只取决于 k。","options":["1/79","1/80","1/40","1/2"],"explain":"总数 n、东船 k 只时，任一具体顺序的概率为 (k−1)!(n−k−1)!/(n−1)!。共有 C(n−2,k−1) 种顺序，两者相乘为 1/(n−1)，对 k=1 至 n−1 都相同。取 n=80、k=40 得 1/79。"},
+{"ch":4,"sec":"4.4","page":90,"topic":"随机时刻观察泊松过程","title":"码头的两块钟","q":"渡船全天按每小时 5 艘的平稳泊松过程到港。阿橘在独立于船期的时刻来到码头。距上一艘到港、距下一艘到港，平均各有几分钟？","hint":"分别看过去和未来 t 小时里一艘船都没有的概率。","options":["12 和 12","6 和 6","6 和 12","12 和 6"],"explain":"向前或向后看 t 小时，空窗概率都为 exp(−5t)，故两段时长均服从均值 1/5 小时的指数分布。含观察时刻的船次间隔平均为 24 分钟，因为从随机时刻观察更容易落进长间隔。普通相邻船次的平均间隔是 12 分钟。"},
+{"ch":4,"sec":"4.4","page":91,"topic":"标准正态矩母函数","title":"风向标的四扇窗","q":"灯塔校准后的风速误差 Z 服从标准正态分布。四扇窗依次显示 Z、Z²、Z³、Z⁴ 的理论均值，应是哪组？","hint":"关于零对称会消去奇次项。偶次项可从 exp(t²/2) 的幂级数读出。","options":["0，1，0，3","0，1，0，1","0，1，1，3","1，1，0，3"],"explain":"对标准正态密度配方得矩母函数 E[exp(tZ)]=exp(t²/2)。奇次项系数均为 0，t 的 2k 次项系数为 1/(2ᵏk!)，乘上 (2k)! 就是 2k 阶矩。取 k=1、2 得 1 和 3。"},
+{"ch":4,"sec":"4.5","page":94,"topic":"相关系数与最小方差","title":"鱼和冰的配比","q":"模拟账本中鱼、冰每份盈亏分别为 X、Y，标准差为 6、4，相关系数为 1/3。组合 X−hY 的方差最小时，h 和最小方差分别是多少？","hint":"先把相关系数转成协方差，再对方差配方。","options":["1/2，32","1/3，32","1/2，28","2，16"],"explain":"协方差为 (1/3)×6×4=8，方差为 36−16h+16h²=32+16(h−1/2)²。一般而言，最优 h 为协方差除以 Y 的方差，即相关系数乘 X、Y 的标准差之比，前提是 Y 方差为正。"},
+{"ch":4,"sec":"4.5","page":95,"topic":"均匀和的递推公式","title":"鱼缸还能装吗","q":"n 艘船各送一桶水，水量独立且在 0 到 1 升间均匀分布，n≥4。把水全倒进空的 1 升鱼缸，不溢出的概率通式是？","hint":"先把容量换成任意 x 升，0≤x≤1。固定最后一桶的水量再递推。","options":["1/n!","1/n","1/2ⁿ","1/(n+1)!"],"explain":"记前 n 桶总量不超过 x 的概率为 Fₙ(x)。一桶时为 x。若 Fₙ(x)=xⁿ/n!，给第 n+1 桶的量 t 作条件，从 0 到 x 积分 Fₙ(x−t)，得 xⁿ⁺¹/(n+1)!。归纳成立，取 x=1 即得 1/n!。"},
+{"ch":4,"sec":"4.5","page":98,"topic":"空箱数的期望","title":"还有空鱼篓吗","q":"6 条鱼各自独立等概率游进 4 个鱼篓之一。最终有多少个鱼篓空着，取期望？","hint":"先只看一个鱼篓，问它连续六次都被错过的概率。","options":["4×(3/4)⁶","6×(3/4)⁴","4×(1/4)⁶","4×[1−(3/4)⁶]"],"explain":"单个鱼篓空着的概率是 (3/4)⁶。把 4 个鱼篓的空置指示变量相加，期望是 4×(3/4)⁶。各篓是否空置并不独立，期望仍可相加。"},
+{"ch":4,"sec":"4.5","page":98,"topic":"并集概率的上下界","title":"冰铺会断货吗","q":"冰铺和鱼铺明天断货的概率分别为 20% 和 50%。不知道两件事是否独立。至少一家断货的概率，最小和最大各是多少？","hint":"一种极端是冰铺断货时鱼铺也断货，另一种是两家从不同时断货。","options":["50% 和 70%","20% 和 50%","50% 和 60%","30% 和 70%"],"explain":"设同时断货的概率为 t，则至少一家断货的概率为 70%−t。两个事件可互斥，也可使小事件包含在大事件内，故 0≤t≤20%，得到 50% 至 70%。"},
+{"ch":4,"sec":"4.5","page":98,"topic":"伯努利变量可达相关性","title":"断货警报能多同步","q":"冰铺和鱼铺断货的概率分别为 20% 和 50%。各用 1 表示断货、0 表示有货。两个指示变量的相关系数完整取值范围是？","hint":"先找同时断货的概率范围。再减去边际概率之积，除以标准差之积。","options":["[−1/2，1/2]","[−1，1]","[0，1/2]","[−1/4，1/4]"],"explain":"同时断货概率 t 可在 0 与 0.2 之间任取，其余三种状态的概率为 0.2−t、0.5−t、0.3+t。协方差为 t−0.1，标准差之积为 0.4×0.5=0.2。故相关系数为 (t−0.1)/0.2，范围为 [−1/2，1/2]。"},
+{"ch":4,"sec":"4.6","page":99,"topic":"最大值分布与期望","title":"最后一艘帆船","q":"n 艘船分别在 0 到 1 小时之间独立均匀到港，n≥2。最晚到港时刻的分布函数 F(x) 和均值分别是什么？只看 0≤x≤1。","hint":"最晚时刻不超过 x，等价于每艘船都在 x 之前或恰好在 x 到港。","options":["xⁿ，n/(n+1)","1−(1−x)ⁿ，1/(n+1)","xⁿ，1/(n+1)","x，1/2"],"explain":"每艘船按时到港的概率是 x，独立相乘得 F(x)=xⁿ。区间内部求导，密度 f(x)=n×xⁿ⁻¹。将 x×f(x) 从 0 到 1 积分，得 n/(n+1) 小时。"},
+{"ch":4,"sec":"4.6","page":99,"topic":"最小值分布与期望","title":"最先亮起的灯","q":"n 盏灯的首次亮灯时刻独立均匀落在 0 到 1 小时之间，n≥2。最早亮灯时刻在 0＜x＜1 的概率密度和均值分别是什么？","hint":"先求过了 x 小时还没有任何灯亮起的概率。","options":["n(1−x)ⁿ⁻¹，1/(n+1)","nxⁿ⁻¹，n/(n+1)","n(1−x)ⁿ⁻¹，1/n","1−(1−x)ⁿ，1/2"],"explain":"每盏灯晚于 x 的概率为 1−x。全都晚于 x 的概率是 (1−x)ⁿ，故分布函数为 1−(1−x)ⁿ，求导得密度 n(1−x)ⁿ⁻¹。尾概率 (1−x)ⁿ 从 0 到 1 积分为 1/(n+1)。"},
+{"ch":4,"sec":"4.6","page":100,"topic":"给定最大值上界时的条件分布","title":"卡在两道水线间","q":"两座水池的水位独立均匀落在 0 到 1 米之间。已知较高的水位不超过 0.8 米，较低的水位至少为 0.2 米的概率是多少？","hint":"画一个表示条件的正方形，再找同时满足两条水线要求的小正方形。","options":["9/16","3/4","9/25","1/4"],"explain":"设较高水位的上限为 z，较低水位的下限为 y。条件区域面积为 z²。若 0≤y≤z 且 z＞0，合格区域面积为 (z−y)²，条件概率为 (z−y)²/z²。若 y＞z 则为 0。代入得 (0.6/0.8)²=9/16。"},
+{"ch":4,"sec":"4.6","page":100,"topic":"两个样本的极值相关性","title":"两只漂流瓶","q":"两只漂流瓶独立均匀落在长度为 1 的水道上，位置从左端量起。左右两瓶的位置分别记作 U、V，U≤V。它们的相关系数是多少？","hint":"位置排序不会改变二者的乘积。再借助关于水道中点的反射比较方差。","options":["1/2","0","1/4","−1/2"],"explain":"最大值 V 的分布函数在单位区间为 x²，密度为 2x，故 E[V]=2/3、E[V²]=1/2，方差为 1/18。反射后 U 与 1−V 同分布，均值为 1/3，方差相同。这种等方差性对任意样本数都成立。UV 等于两个原始位置的乘积，故 E[UV]=1/4。协方差为 1/4−2/9=1/36，除以 1/18 得 1/2。"},
+{"ch":4,"sec":"4.4","page":87,"topic":"离散均匀分布的均值与方差","title":"六个泊位","q":"泊位号 X 从 2 到 7 的六个整数中等概率抽取。均值和方差各是多少？","hint":"整体加 1 只改变均值。先看一枚公平骰子的离散读数。","options":["9/2，35/12","9/2，25/12","4，35/12","9/2，3"],"explain":"均值是两端的中点 4.5。离差为 ±0.5、±1.5、±2.5，平方后取平均得 35/12。等距的 n 个连续整数等概率抽取，方差为 (n²−1)/12。"},
+{"ch":4,"sec":"4.4","page":87,"topic":"泊松计数的概率与方差","title":"夜班的订单","q":"鱼市订单按每小时 6 单的齐次泊松过程到达。接下来 20 分钟的订单数 X 恰为 2 的概率及 X 的方差分别是多少？","hint":"先将时间单位统一。泊松计数的均值和方差相等。","options":["2e⁻²，2","4e⁻²，2","2e⁻²，4","18e⁻⁶，6"],"explain":"20 分钟是 1/3 小时，参数 μ＝6/3＝2。P(X＝k)＝e^(−μ)μᵏ/k!，所以 P(X＝2)＝2e⁻²，方差为 2。"},
+{"ch":4,"sec":"4.4","page":87,"topic":"几何分布与首次成功","title":"终于咬钩","q":"每竿独立以 1/4 的概率钓到鱼。X 计入第一次成功的那一竿。P(X＝3) 与 E[X] 分别是多少？","hint":"第三竿才成功，意味着前两竿都失败。","options":["9/64，4","9/64，3","3/64，4","27/64，3"],"explain":"几何分布从 1 开始计数，P(X＝3)＝(3/4)²×1/4。用首步分析，E[X]＝1＋(3/4)E[X]，解得 4。其方差为 (1−p)/p²＝12。"},
+{"ch":4,"sec":"4.4","page":87,"topic":"负二项分布与第 r 次成功","title":"第三盏信号灯","q":"每次独立调试有一半概率点亮一盏新灯。X 是点亮第三盏时的总调试次数。P(X＝5) 与 E[X] 各是多少？","hint":"第五次必须成功。前四次中恰好成功两次。","options":["3/16，6","5/16，6","3/16，3","1/8，5"],"explain":"选前四次中的两次，共 6 种，每条路径概率 1/32。X 是三段独立几何等待之和，均值 3/p＝6，方差 3(1−p)/p²＝6。"},
+{"ch":4,"sec":"4.4","page":88,"topic":"连续均匀分布的密度与方差","title":"潮线落点","q":"一个浮标在 2 到 8 米之间连续均匀落下。区间内部的概率密度和位置方差各是多少？","hint":"区间长为 6。密度曲线下面积为 1。","options":["1/6，3","1/7，4","1/6，35/12","1/6，6"],"explain":"密度为 1/6。均值是 5，将 (x−5)² 在 [2,8] 上积分后除以 6，得 3。一般地，连续均匀分布的方差为 (b−a)²/12。"},
+{"ch":4,"sec":"4.4","page":88,"topic":"正态分布的标准化与密度","title":"校准声呐","q":"深度读数 X 服从均值 12、标准差 3 的正态分布。读到 18 时，标准化得分和该点的概率密度是多少？","hint":"先算 z＝(x−μ)/σ。把标准正态密度换回原单位还要除以 σ。","options":["2，e⁻²/(3√(2π))","2，e⁻²/√(2π)","6，e⁻¹⁸/(3√(2π))","2，0"],"explain":"z＝(18−12)/3＝2。密度为 exp(−z²/2)/(σ√(2π))。精确取到单点的概率为零，但该点的密度大于零。"},
+{"ch":4,"sec":"4.4","page":88,"topic":"指数等待与 Gamma 分布的参数","title":"第四艘渡船","q":"渡船按每小时 2 艘的齐次泊松过程抵达。等到第四艘所用时间 T 的分布、均值与方差是哪组？Gamma 的第二参数取速率。","hint":"把四段相互独立的指数等待时间相加。","options":["Gamma(4,2)，2 小时，1 小时²","Gamma(4,2)，8 小时，16 小时²","Gamma(2,4)，1/2 小时，1/8 小时²","指数分布，2 小时，4 小时²"],"explain":"相邻到达间隔服从速率 λ＝2 的指数分布，均值 1/λ、方差 1/λ²。四段相加得到形状 4、速率 2 的 Gamma 分布，均值 4/2，方差 4/2²。"},
+{"ch":4,"sec":"4.4","page":88,"topic":"Beta 分布的形状与矩","title":"鲜鱼损耗率","q":"某批鱼的损耗比例 X 服从 Beta(2,3)，取值在 0 与 1 之间。均值和方差各是多少？","hint":"密度正比于 x(1−x)²。先归一化再积分，或回忆两个形状参数对应的矩。","options":["2/5，1/25","3/5，1/25","2/5，6/25","2/3，1/9"],"explain":"密度为 12x(1−x)²。积分得 E[X]＝2/5，E[X²]＝1/5，方差为 1/5−4/25＝1/25。一般地，均值为 α/(α＋β)，方差为 αβ/[(α＋β)²(α＋β＋1)]。"},
+{"ch":5,"sec":"5.1","page":105,"topic":"转移矩阵","title":"海雾预报","q":"天气只有晴、雾两种，明日天气只由今天决定。晴后转雾概率 1/4，雾后仍雾概率 1/2。今天晴，后天有雾的概率？","hint":"把明天的两种天气当成中间站，分别乘转移概率。","options":["5/16","1/4","3/8","1/8"],"explain":"晴晴雾的概率为 (3/4)×(1/4)，晴雾雾的概率为 (1/4)×(1/2)。两条路径互斥，相加得 5/16。"},
+{"ch":5,"sec":"5.1","page":106,"topic":"状态分类","title":"只进不出的湾","q":"渡船在甲港时等概率去乙或丙。在乙必回甲，在丙永远停泊。哪些港口是暂态？","hint":"看一个港口能否走进再也回不来的区域。","options":["甲和乙","只有甲","只有丙","三个港口都是"],"explain":"丙是吸收态，离开丙的概率为 0。甲有机会直接进入丙，乙也能经甲进入丙。两处都有正概率从此无法返回，所以都是暂态。"},
+{"ch":5,"sec":"5.1","page":107,"topic":"吸收概率递推","title":"漂流瓶的旅程","q":"漂流瓶从第 1 格出发。每轮独立地以 3/4 概率上移 1 格，否则下移 1 格。到 0 或 3 格即停。先到 3 格的概率？","hint":"给中间两格各设一个成功率，按第一步画出联立方程。","options":["9/13","3/4","1/3","9/16"],"explain":"设从第 1、2 格出发的成功率为 x、y。首步给出 x=3y/4，y=3/4+x/4。代入得 16x=9+3x，故 x=9/13。"},
+{"ch":5,"sec":"5.1","page":108,"topic":"模式竞争","title":"金鱼迎战双银","q":"每箱独立开出金、银、铜之一，概率依次为 1/4、1/2、1/4。金鱼和连续两条银鱼谁先出现谁赢。金鱼的胜率？","hint":"记住上一箱是否为银鱼。铜鱼会把进度清零。","options":["3/5","1/2","1/3","2/3"],"explain":"设初始和刚出一条银鱼时的金鱼胜率为 x、y。可得 x=1/4+y/2+x/4，y=1/4+x/4。联立解得 x=3/5。"},
+{"ch":5,"sec":"5.1","page":109,"topic":"重叠模式等待","title":"红蓝红暗号","q":"灯塔每秒独立等概率闪红光或蓝光。首次连续看到“红蓝红”，从开始到点亮最后一盏平均要几秒？","hint":"记录已匹配的最长前缀，连续两次红光会保留一次匹配。","options":["10 秒","8 秒","12 秒","14 秒"],"explain":"从未匹配、已见红、已见红蓝起，剩余均值记作 x、y、z。则 x=1+(x+y)/2，y=1+(y+z)/2，z=1+x/2。联立得 x=10。"},
+{"ch":5,"sec":"5.1","page":109,"topic":"无重叠模式","title":"换一条暗号","q":"灯塔每秒独立等概率闪红光或蓝光。从头等到第一次连续出现“红蓝蓝”，平均需要多久？","hint":"已见红蓝时若再来一红，就回到已见红的状态。","options":["8 秒","10 秒","12 秒","14 秒"],"explain":"设未匹配、已见红、已见红蓝时的剩余均值为 x、y、z。则 x=1+(x+y)/2，y=1+(y+z)/2，z=1+y/2。解得 y=6，故 x=8。"},
+{"ch":5,"sec":"5.1","page":110,"topic":"模式先后","title":"三盏蓝灯","q":"独立等概率闪红或蓝。阿橘等“蓝蓝蓝”，小白等“红蓝蓝”。首个连续暗号出现就结束。阿橘的胜率？","hint":"只要先出现一盏红灯，就想想下一串连续蓝灯之前是什么颜色。","options":["1/8","1/2","1/4","3/8"],"explain":"一旦出现红灯，后续首次连续三蓝所在的蓝色长串，其前两蓝已和先前红灯拼成红蓝蓝。阿橘只能靠开头就连出三蓝取胜，概率为 1/8。"},
+{"ch":5,"sec":"5.1","page":111,"topic":"后手选串","title":"反制船长","q":"每拍独立等概率红或蓝。船长押“红红蓝”，你押“蓝红红”。先连续出现谁的暗号谁赢。你的胜率？","hint":"看前两拍是不是红红。若不是，首次凑出连续两红之前是什么？","options":["3/4","1/2","7/8","2/3"],"explain":"开头两红时，接下来的首蓝就让船长赢。其余情况，首对连续红的前面必为蓝，你先赢。等不到所需图样的概率为零，所以胜率为 1−1/4。"},
+{"ch":5,"sec":"5.1","page":113,"topic":"共识时间","title":"浮标换色","q":"3 枚浮标初始各不相同。每轮独立均匀抽两个不同的浮标，先抽的改成后抽的颜色，然后放回。全部同色平均需要几轮？","hint":"首轮后只剩两种颜色，按 2 比 1 分布。再看下一轮直接完成的概率。","options":["4 轮","3 轮","5 轮","6 轮"],"explain":"首轮一定变成 2 比 1。之后只有先抽到少数色才能一次完成，概率 1/3。若未完成，仍是 2 比 1。再等的轮数均值为 3，总计 4。"},
+{"ch":5,"sec":"5.2","page":115,"topic":"鞅的判别","title":"校准潮位仪","q":"潮位 Sₙ 从 0 开始，每拍独立等概率升降 1 格。以下哪条记录相对于已观测潮位是鞅？","hint":"把下一拍写成 Sₙ 加上一个均值为 0、平方为 1 的增量。","options":["Sₙ²−n","Sₙ²","Sₙ²+n","Sₙ−n"],"explain":"给定现在，下一拍潮位平方的条件均值是 Sₙ²+1。减去下一拍的计时 n+1，正好回到当前的 Sₙ²−n。"},
+{"ch":5,"sec":"5.2","page":116,"topic":"首达时间","title":"木桥还剩几步","q":"小猫在 0 到 10 格的木桥上，从第 3 格出发，每步独立等概率左右走一格。到任一端就停。平均走多少步？","hint":"设第 i 格的平均剩余步数为 g(i)，写出两端为零的首步递推。","options":["21 步","7 步","30 步","49 步"],"explain":"两端 g=0，中间 g(i)=1+[g(i−1)+g(i+1)]/2。解为 g(i)=i(10−i)，代入即可验证。任意两解的差线性且两端为零，所以解唯一。g(3)=21。 对第 117 页的例子，17×(100−17)=1411 步，扫描本列出的 1441 有误。"},
+{"ch":5,"sec":"5.2","page":117,"topic":"瓦尔德等式","title":"打烊前的渔获","q":"每网独立等概率捕到 1 至 5 条鱼，第一次捕到 1 或 2 条时收工。算上收工的那网，总渔获的期望？","hint":"先算网数的几何均值，再看第 k 网是否能开网由哪些信息决定。","options":["7.5 条","6 条","9 条","5 条"],"explain":"每网收工概率 2/5，平均下网 5/2 次。是否下第 k 网由之前的渔获决定，与这一网捕获量独立。由瓦尔德等式，期望为 3×5/2=7.5。"},
+{"ch":5,"sec":"5.2","page":117,"topic":"反射原理与卡特兰数","title":"没零钱的售票亭","q":"票价 1 币，柜台起初没有零钱。8 位顾客按均匀随机顺序排队，每人买一张票。4 人各持一张 1 币纸钞，另 4 人各持一张 2 币纸钞。全程都能当场找零的概率？","hint":"把小额票记为上一步，大额票为下一步。把首次走到 −1 之前连同那一步的方向翻转。","options":["1/5","1/4","1/2","2/5"],"explain":"共有 70 种面额序列。首次缺零钱前连同该步反射，坏序列与 5 上 3 下的序列一一对应，共 56 种。可行概率为 (70−56)/70=1/5。"},
+{"ch":5,"sec":"5.2","page":119,"topic":"连续命中","title":"四连绿开航","q":"每分钟信号灯独立等概率亮绿或红。必须连亮 4 次绿灯方可出航，从零开始平均等几分钟？","hint":"攒够 n 连绿再等一分钟，若红灯就重头再来。","options":["30 分钟","16 分钟","24 分钟","32 分钟"],"explain":"令 Eₙ 为等到 n 连绿所需的平均分钟数。则 Eₙ₊₁=Eₙ+1+Eₙ₊₁/2。由 E₀=0 递推得到 2、6、14、30。"},
+{"ch":5,"sec":"5.2","page":120,"topic":"自重叠与等待时间","title":"对称灯语","q":"每秒独立等概率亮红或蓝。第一次连续出现“红蓝红蓝”平均要等多少秒？","hint":"可按已匹配的最长前缀长度分成 0、1、2、3 四种状态，失败时别忘了还能保留的前缀。","options":["20 秒","16 秒","18 秒","30 秒"],"explain":"按前缀长度从 0 到 3，记剩余期望为 a、b、c、d。逐秒递推得 a=2+b，b=2+c，c=1+(d+a)/2，d=1+b/2。联立解得 a=20。"},
+{"ch":5,"sec":"5.3","page":122,"topic":"逆向递推","title":"便宜的航道","q":"从渔村到东港花 1 币、到西港花 3 币。两港去灯塔的最低后续费用分别为 6、2 币。必须经过一个港口。全程最低费用是多少？","hint":"把每个中转点到终点的最低费用加回第一段。","options":["5 币","3 币","4 币","7 币"],"explain":"东线总费用为 1+6=7，西线为 3+2=5。把后续最优费用带回出发点，选西线能省 2 币。"},
+{"ch":5,"sec":"5.3","page":123,"topic":"有限次最优停止","title":"鱼贩的三次报价","q":"每轮独立等概率报 1、2、3、4 币。最多听 3 轮，每轮可收下当前价并结束，或永久放弃该价，末轮必须收下。最优期望收入？","hint":"最后一次机会值 2.5 币。用它衡量倒数第二轮的每个报价。","options":["3.25 币","3 币","2.5 币","3.5 币"],"explain":"还剩两轮时，最优价值为 (2.5+2.5+3+4)/4=3。还剩三轮时，把低于 3 的报价换成续听价值 3，得到 (3+3+3+4)/4=3.25。"},
+{"ch":5,"sec":"5.3","page":123,"topic":"逐场复制","title":"帆船决赛券","q":"三局两胜。阿橘队夺冠付 16 币，否则付 0。每局可调仓，投入 x 币支持阿橘，该局赢就收回 2x，输则收回 0，余钱不变。起始 8 币，首局投多少才能逐场精确复制？","hint":"从决胜局倒推，先算比分为 1 比 0 与 0 比 1 时各需多少钱。","options":["4 币","2 币","6 币","8 币"],"explain":"决胜局需 8 币。每局前的资金为两种后继资金的平均值，仓位为差的一半。领先时需 (16+8)/2=12，落后时需 (8+0)/2=4。首局投 (12−4)/2=4。"},
+{"ch":5,"sec":"5.3","page":126,"topic":"止盈阈值","title":"贪吃的海鸥","q":"每轮独立等概率多得 1 币、多得 2 币或被海鸥清空并结束。每轮前都可永久停手，目标是最大化期望收入。最少攒到几币时，停手已是最优策略之一？","hint":"设已有 s 币。先比较立刻停手和多玩一轮就停，留意安全结果只会增加余额。","options":["3 币","2 币","4 币","6 币"],"explain":"多玩一轮就停，期望净增 (3−s)/3。低于 3 时严格有利。从 3 起，未清空时余额只会更高，后续每轮条件期望增量都非正，故停手最优，恰好 3 时可打平。"},
+{"ch":5,"sec":"5.3","page":126,"topic":"最优期望价值","title":"海鸥的门票","q":"余额从 0 起。每轮独立等概率加 1 币、加 2 币或清零结束。可随时带钱离场，采用最优的满 3 币即停策略。开局期望能带走多少？","hint":"从余额 2 倒推到 1，再倒推到 0。清零分支贡献 0。","options":["37/27 币","4/3 币","3/2 币","16/9 币"],"explain":"令 V(s) 为余额 s 时的期望离场金额。V(3)=3，V(4)=4。递推得 V(2)=7/3，V(1)=(7/3+3)/3=16/9，V(0)=(16/9+7/3)/3=37/27。"},
+{"ch":5,"sec":"5.3","page":127,"topic":"不放回最优停止","title":"红黑鱼卡","q":"2 张红卡、2 张黑卡洗匀后逐张翻开。红加 1 币，黑减 1 币，允许负值，随时可停。初始为零，最优期望净收益是多少？","hint":"按红黑剩余张数记未来收益，每个状态都能直接停下取得未来收益 0。","options":["2/3 币","0 币","1/2 币","1 币"],"explain":"记剩 r 红 b 黑时最优未来收益为 V(r,b)。只剩红就全翻，只剩黑就停。按下一张颜色加权并与 0 取大，得 V(1,1)=1/2、V(1,2)=0、V(2,1)=4/3。开局得 [(1+0)+(−1+4/3)]/2=2/3。"},
+{"ch":5,"sec":"5.4","page":129,"topic":"布朗独立增量","title":"两次读潮","q":"潮位按标准布朗运动 B 变化。已知第 2 小时读数为 1.5。给定此信息，第 5 小时读数的条件均值和条件方差分别是什么？","hint":"把新读数写成现在的读数加上未来三小时的增量。","options":["1.5 和 3","0 和 5","1.5 和 5","0 和 3"],"explain":"从第 2 到第 5 小时的增量独立于过去，服从均值 0、方差 3 的正态分布。加上已知的 1.5 只平移均值。"},
+{"ch":5,"sec":"5.4","page":130,"topic":"不相关与独立","title":"双表的秘密","q":"潮位表显示标准布朗运动 B 在第 2 小时的值，能量表显示同一值的平方。这两个读数的关系？","hint":"先算一阶矩与三阶矩，再看能不能由一张表确定另一张。","options":["相关系数为 0，但不独立","相互独立","相关系数为 1","相关系数为 −1"],"explain":"令 X=B(2)。中心正态分布对称，E[X]=E[X³]=0，因此 Cov(X,X²)=0。能量表是潮位的确定函数且非常量，二者依赖。"},
+{"ch":5,"sec":"5.4","page":130,"topic":"跨时刻符号","title":"海面翻转","q":"标准布朗运动 B 从 0 出发。第 3 分钟潮位为正、第 6 分钟为负，这两件事同时发生的概率？","hint":"比较两个等长时段的独立增量。第二段要反向且振幅更大。","options":["1/8","1/4","1/2","3/8"],"explain":"两个增量独立同分布且对称，先正后负的概率为 1/4。给定这两个符号，后者绝对值更大的概率为 1/2，所以所求联合概率为 1/8。"},
+{"ch":5,"sec":"5.4","page":131,"topic":"双边首出时间","title":"警戒带能撑多久","q":"标准布朗潮位 B 从 0 出发，第一次触及 +3 或 −3 就报警。平均多久报警？","hint":"利用平方鞅 B(t)²−t，先把停时截到固定时刻。","options":["9","3","6","无穷大"],"explain":"设首次触界时刻为 T。对 T 与 n 中较小者 S 停止，得 E[S]=E[B(S)²]≤9。令 n 趋于无穷，故 T 几乎必然有限。右侧由有界收敛趋于 9，左侧趋于 E[T]。"},
+{"ch":5,"sec":"5.4","page":132,"topic":"反射原理","title":"闪过警戒线","q":"标准布朗运动 B 从 0 出发。记 Φ 为标准正态分布函数。在时间 4 之前至少有一次到达 2 的概率？","hint":"把碰线后又回落的轨迹沿水平线 2 反射。","options":["2×[1−Φ(1)]","1−Φ(1)","2×[1−Φ(2)]","Φ(1)"],"explain":"碰线后结束于 2 以下与结束于 2 以上的轨迹等概率。B(4) 的标准差为 2，所以触线概率为末值超过 2 的概率两倍，即 2×[1−Φ(1)]。"},
+{"ch":5,"sec":"5.4","page":132,"topic":"首达时间密度","title":"单边等待","q":"标准布朗运动从 0 出发，T 是首次触到 +2 的时间。关于 T 的期望，哪项正确？","hint":"由反射原理，T 的分布函数为 2[1−Φ(2/√t)]。对 t 求导，观察远端衰减。","options":["几乎必然触到，但期望无穷","期望为 2","期望为 4","有一半概率永不触到"],"explain":"分布函数趋向 1，故几乎必然触到。密度为 2exp(−2/t)/√(2πt³)。乘以 t 后在远端与 1/√t 同阶，积分发散。"},
+{"ch":5,"sec":"5.4","page":133,"topic":"双边触界","title":"灯船往哪边漂","q":"标准布朗潮位从 0 开始，先到 +4 就亮绿灯，先到 −2 就亮红灯。哪边触发就停止。绿灯先亮的概率？","hint":"停止后的潮位有界，均值仍等于起点。","options":["1/3","2/3","1/2","1/4"],"explain":"布朗运动几乎必然离开有限区间。停在两界内的过程是有界鞅。设触及上界的概率为 p，则 4p−2(1−p)=0，解得 p=1/3。"},
+{"ch":5,"sec":"5.4","page":133,"topic":"带漂移的双边首达","title":"顺流的救援艇","q":"艇的位置为 X(t)=t/2+B(t)，B 为标准布朗运动。由 0 出发，先碰到 +1 就成功，先碰到 −1 就失败。成功的概率？","hint":"指数过程 exp(−X(t)) 是鞅，到两个边界时它取 e⁻¹ 或 e。","options":["e/(1+e)","1/(1+e)","1/2","1−e⁻¹"],"explain":"由正态增量的矩母函数，exp(−X(t)) 是鞅。到任一边界前有界。设先到 +1 的概率为 p，得 p/e+(1−p)e=1，解得 p=e/(1+e)。"},
+{"ch":5,"sec":"5.4","page":134,"topic":"逆向越界概率","title":"漂远后还回来吗","q":"X(t)=t/2+B(t)，B 为标准布朗运动，起点为 0。没有上边界时，曾经碰到 −3 的概率是多少？","hint":"先加一个远处上边界 a，对 exp(−X(t)) 用停止定理，再令 a 增大。","options":["e⁻³","e⁻⁶","1","1/2"],"explain":"先设上界 a＞0，记先碰到 −3 而未到 a 的概率为 p。两界间指数鞅有界，故 p×e³+(1−p)×exp(−a)=1。令 a 趋向无穷，先到下界的事件递增到曾到下界，概率趋于 e⁻³。"},
+{"ch":5,"sec":"5.4","page":135,"topic":"时变系数与鞅","title":"漂移的放大镜","q":"标准布朗潮位 B 经过仪器放大成 Z(t)=tB(t)。Z(2) 的方差是多少？Z 是否为鞅？","hint":"先求固定时刻的方差，再给定第 1 小时的信息预测 Z(2)。","options":["方差 8，非鞅","方差 4，是鞅","方差 8，是鞅","方差 2，非鞅"],"explain":"Var[2B(2)]=4×2=8。给定时刻 1 的历史，Z(2) 的条件均值为 2B(1)，一般不等于 Z(1)=B(1)，所以非鞅。"},
+{"ch":5,"sec":"5.4","page":135,"topic":"伊藤引理","title":"三次方的潮声","q":"B 为标准布朗运动。对潮位的三次方 B(t)³ 做伊藤展开，dt 前面的系数是什么？","hint":"取函数 f(x)=x³，检查二阶导数的一半。","options":["3B(t)","0","3B(t)²","6B(t)"],"explain":"标准布朗运动在 [0,t] 上的二次变差为 [B]ₜ=t，所以 d[B]ₜ=dt。由伊藤引理，d(B³)=3B²dB+(1/2)×6B dt，因此漂移系数为 3B。"},
+{"ch":5,"sec":"5.1","page":108,"topic":"点数和的模式竞争","title":"双骰叫潮","q":"每轮独立掷两枚公平四面骰，每枚刻 1 至 4。点数和为 8 时阿橘赢，连续两轮和都为 5 时小白赢。先达成者胜，阿橘的胜率是多少？","hint":"先数出和为 8、和为 5 的组合数。只需记录上一轮是不是 5。","options":["5/9","1/2","1/5","4/9"],"explain":"16 种等可能点数对中，和为 8 有 1 种，为 5 有 4 种。开局胜率记作 x，刚出现一个 5 时为 y。其他 11 种结果都回到开局，得 16x=1+4y+11x、16y=1+11x。消去 y 得 9x=5。"},
+{"ch":5,"sec":"5.1","page":109,"topic":"三连同色的平均等待","title":"两组出航信号","q":"灯塔每秒独立等概率亮红灯或蓝灯。分别从零开始计时，等到“蓝蓝蓝”和等到“红蓝蓝”第一次连续出现，平均各需几秒？","hint":"三连蓝失败时进度清零。等红蓝蓝时，再亮红灯就能保留一个起步信号。","options":["14 和 8","8 和 8","10 和 8","14 和 14"],"explain":"等三连蓝时，已有 0、1、2 连蓝的剩余均值记为 a、b、c。则 a=1+(a+b)/2，b=1+(a+c)/2，c=1+a/2，解得 a=14。等红蓝蓝时，改按已匹配长度记录。此时 b=1+(b+c)/2，c=1+b/2，第一式不变，解得 a=8。若换成红蓝红，最后失败会清零，故均值变为 10。"},
+{"ch":5,"sec":"5.1","page":111,"topic":"三拍模式的最优应对","title":"截住船长的灯语","q":"每拍独立等概率闪红或蓝。船长先选“红蓝红”，你可选任意不同的三拍串。谁的串先连续出现谁赢。哪种选择能让你胜率最高，胜率多少？","hint":"争取在船长的前两拍刚出现时就取胜。验证时只保留能接成目标的最长末尾片段。","options":["红红蓝，2/3","蓝蓝红，5/8","蓝红蓝，1/2","红红红，3/5"],"explain":"选红红蓝后，一旦连红，首蓝就让你赢。设刚见红、刚见红蓝时的胜率为 x、y，开局等首红后也是 x。于是 x=(1+y)/2，y=x/2，解得 x=2/3。按同样方法逐拍递推，另六串红红红、红蓝蓝、蓝红红、蓝红蓝、蓝蓝红、蓝蓝蓝的胜率依次为 2/5、1/2、1/2、1/2、5/8、5/12。故 2/3 最高。"},
+{"ch":5,"sec":"5.1","page":111,"topic":"非传递模式与最优先后手","title":"谁先挑灯语","q":"公平独立的红蓝灯每拍闪一次。两猫依次公开选不同的三拍串，谁的串先连续出现谁赢。双方都要胜率最高，你该先选还是后选？对应胜率是多少？","hint":"红蓝互换不影响胜率。把先手串记为甲乙丙，试试后手选“乙的反色、甲、乙”。","options":["后选，2/3","后选，7/8","先选，2/3","先后相同，1/2"],"explain":"记 L(A,B) 为 A 的后 k 拍等于 B 的前 k 拍时所有 2ᵏ 的和，k 取 1 到 3。每拍前为每串各开一张 1 分预测单，连续猜对就翻倍，猜错清零。两组总分差是鞅，停下前各组最多三张单有分，总分有界。任一串首次出现时只留下这些重叠项，期望分差为零。故后手 B 的胜率为 u/(u+v)，其中 u=L(A,A)−L(A,B)，v=L(B,B)−L(B,A)。枚举可得先手红红红、红红蓝、红蓝红、红蓝蓝时，最强回应依次为蓝红红、蓝红红、红红蓝、红红蓝，胜率为 7/8、3/4、2/3、2/3。其余由换色得到。理性先手只会让后手拿到 2/3。"},
+{"ch":5,"sec":"5.1","page":113,"topic":"多色复制的共识时间","title":"整片海湾同一色","q":"n 枚浮标起初颜色各不相同，n≥2。每轮独立均匀选两个不同浮标，第一枚改成第二枚的颜色。全部同色所需轮数的期望通式是？","hint":"从任意时刻往回追查每枚浮标的颜色来源。两条来源合并时，尚需追查的数量会少一条。","options":["(n−1)²","n(n−1)","n²−1","n−1"],"explain":"固定 t 轮倒放。追踪所有浮标时，若某轮第一枚在追踪中，就把它的来源移到第二枚。还有 k 条不同来源时，仅当选中的两枚都在其中才合并，概率 k(k−1)/[n(n−1)]。初始各色不同，t 轮后同色等价于倒追 t 步内合为一条。选择序列独立同分布，倒追合并时间与正向同色时间同分布。故期望为 n(n−1) 乘上从 k=2 到 n 的 1/[k(k−1)] 之和，裂项得 (n−1)²。"},
+{"ch":5,"sec":"5.1","page":114,"topic":"已知最终颜色的条件转移","title":"预知结局的调色板","q":"6 枚浮标中有 2 枚红色。每轮独立均匀抽两个不同浮标，第一枚改成第二枚的颜色。已知最后全部变红，下一轮红色增到 3 枚的条件概率是多少？","hint":"给每枚浮标的原始颜色单独编号。按对称性判断最终颜色的来源，再用贝叶斯公式。","options":["2/5","4/15","1/3","1/5"],"explain":"给初始颜色各加一个独特编号，并随颜色一起复制。不断让其他浮标复制同一枚有正概率，重复下去几乎必然达成共识。由对称性，每个编号最终获胜的概率为 1/6。有 i 枚红色时全红概率为 i/6。下一轮增为 3 枚的无条件概率为 4×2/(6×5)。已知最终全红时再乘 (3/6)/(2/6)，得 2/5。"},
+{"ch":5,"sec":"5.2","page":116,"topic":"停时与信息边界","title":"潮汐记录能否收笔","q":"灯塔每秒独立等概率闪红或蓝。值班猫只能看到当前及之前的闪光。以下哪个随机时刻是停时，即到每一秒都能判断是否已经结束？","hint":"假设此刻之后的灯光被遮住，仍能立刻决定是否收笔吗？","options":["第一次连续两秒亮红时，取后一秒","首次蓝灯亮起的前一秒","前十秒最后一次亮红的时刻，若无红取第十秒","头两秒同色就取第一秒，否则取第二秒"],"explain":"只要检查截至当下是否已有两红相邻，就能判断第一项是否发生，它也是几乎必然有限的。取蓝灯前一秒需要预知下一秒，找最后一红需确认此后无红，按头两秒决定能否在第一秒结束同样偷看了未来。"},
+{"ch":5,"sec":"5.2","page":116,"topic":"两端吸收与停时定理","title":"先碰灯塔还是礁石","q":"小船从 0 格出发，每分钟独立等概率前进或后退一格，到 +a 格灯塔或 −b 格礁石时停，a、b 为正整数。先到灯塔的概率和平均用时分别是多少？","hint":"在停下时刻 T，用位置 S 和平方减时间这两条鞅分别列方程。","options":["b/(a+b)，ab","a/(a+b)，ab","b/(a+b)，a+b","1/2，(a²+b²)/2"],"explain":"每 a+b 步内都有固定的正概率碰到边界，故 T 的期望有限。位置有界，可先在 T 与 n 的较小者处停下，再令 n 趋于无穷。设先到灯塔的概率为 p，由 E[S(T)]=0 得 ap−b(1−p)=0，故 p=b/(a+b)。再由平方减时间是鞅，得 E[T]=a²p+b²(1−p)=ab 分钟。"},
+{"ch":5,"sec":"5.2","page":117,"topic":"卡特兰数与排队找零","title":"渔市冰块够用吗","q":"冷柜起初为空，n 艘船各送 1 箱冰，另 n 艘船各取 1 箱。所有船均匀随机排队，n≥2。全程都能按顺序办理、无需等冰的概率通式是？","hint":"把送冰记作上行，取冰记作下行。对第一次跌到 −1 后的所有步子反向。","options":["1/(n+1)","1/n","n/(n+1)","1/2ⁿ"],"explain":"所有顺序按送取分为 C(2n,n) 种等可能路径。遇到缺冰的路径，首次到 −1 后把剩余步子反向，终点从 0 变成 −2。反过来，任何到 −2 的路径都要经过 −1，故这是双射。坏路径有 C(2n,n−1) 条，占 n/(n+1)，取补得 1/(n+1)。"},
+{"ch":5,"sec":"5.2","page":118,"topic":"指定终点下的反射原理","title":"潮位曾经见底吗","q":"潮位从第 2 格开始，每拍独立等概率升降一格，到 0 后仍可继续。已知第 8 拍又在第 2 格，期间至少触及过一次 0 的条件概率是多少？","hint":"把第一次触及 0 之前的整段轨迹沿水位 0 上下翻转，终点保持不变。","options":["2/5","1/5","1/2","7/16"],"explain":"回到 2 的路径有 4 次上行，共 C(8,4)=70 种。触及过 0 的路径反射后从 −2 出发至 2，需 6 次上行。每条这样的路径都必过 0，可原路反射还原。共有 C(8,6)=28 种，故概率为 28/70=2/5。"},
+{"ch":5,"sec":"5.2","page":119,"topic":"连续命中的等待通式","title":"凑齐整串绿灯","q":"每分钟独立等概率亮绿或红。从还没亮灯开始，等到连续 n 次绿灯所需分钟数的期望通式是？设 n≥2。","hint":"先等到 n−1 连绿，再多看一次。若最后亮红，以前的进度还剩多少？","options":["2ⁿ⁺¹−2","2ⁿ","2ⁿ⁺¹−1","n(n+1)"],"explain":"记所求为 Eₙ，约定 E₀=0。先凑到 n−1 连绿，再看一盏，有一半概率须从头重来。故 Eₙ=Eₙ₋₁+1+Eₙ/2，即 Eₙ+2=2(Eₙ₋₁+2)。所以 Eₙ=2ⁿ⁺¹−2，三连时为 14，四连时为 30。"},
+{"ch":5,"sec":"5.2","page":120,"topic":"前后缀重合与停时鞅","title":"七闪归港令","q":"每秒独立等概率亮红或蓝。从开灯起，等到首次连续闪出“红红蓝蓝蓝红红”，平均要多少秒？","hint":"检查长度为 1 到 7 的开头片段，哪些也恰好是这串灯语的结尾？每个重合长度 k 贡献 2ᵏ。","options":["134 秒","128 秒","132 秒","142 秒"],"explain":"每秒闪灯前新开一张 1 分预测单，依次猜这串灯语，猜对分数翻倍，猜错清零。总分减已过秒数是鞅。首次完成时仍有分数的单恰好匹配了首尾重合的 1、2、7 拍，总分为 2+4+128=134。停下前活跃单最多 7 张且分数有界，每个独立七拍块都有 1/128 的成功机会，故平均等待有限。由停时取期望得平均等待 134 秒。"},
+{"ch":5,"sec":"5.3","page":121,"topic":"状态的充分性","title":"船舱记账","q":"接下来每小时的油价独立同分布，买卖有固定手续费，不能透支。船舱有容量上限，最后一小时按当时油价清算。已知当前时刻和油价，要让下一步的可行交易与收益不再依赖更早的记录，还需记住什么？","hint":"哪些量限制还能买进多少油、卖出多少油？","options":["余油量和现金余额","只记上小时油价","只记从开航以来的平均价","只记已完成交易次数"],"explain":"余油量决定可卖数量和剩余舱位，余额决定能否支付购油费与手续费。未来价格独立，给定这些状态与当前决策，下一步的分布和现金变化都已确定。"},
+{"ch":5,"sec":"5.3","page":123,"topic":"三轮最优停止的两道门槛","title":"开价的时机","q":"鱼摊可接三次独立报价，每次等概率为 2、4、6、8、10、12 币。拒收后不能回头，第三次必须接受。以期望收入最大为目标，头两轮最低应接受的价格和整局期望依次是多少？","hint":"从最后一轮倒推。第二轮若拒绝，拿到的是最后一轮的均值。","options":["10、8、28/3","8、8、9","10、10、28/3","12、8、17/2"],"explain":"末轮均价 7，第二轮遇到 8 及以上收下。等待第二轮值 (3×7+8+10+12)/6=8.5，所以首轮遇到 10 及以上收下。开局期望为 (4×8.5+10+12)/6=28/3。"},
+{"ch":5,"sec":"5.3","page":124,"topic":"系列赛的动态复制","title":"每一局的筹码","q":"先赢四局即夺冠。若橘队夺冠，目标账户终值 64 币，否则为 0。每局拿出 x 币，胜则净增 x，败则净减 x，无利息。已知胜、败后分别需要 U、D 币，哪个递推给出了本局所需余额和投入，并能在整场复用？","hint":"余额加减同一个数，恰好等于两个下一状态的需求。","options":["余额 (U+D)/2，投入 (U−D)/2","余额 U，投入 D","余额 (U−D)/2，投入 (U+D)/2","余额 (U+D)/2，投入 U−D"],"explain":"令余额为 V，联立 V+x=U 与 V−x=D。以夺冠为 64、落败为 0，按剩余局数倒推到任意比分。开局赢第一场后值 42，输则值 22，故起始 32，首局投入 10。此处无需预测两队实力。"},
+{"ch":5,"sec":"5.3","page":126,"topic":"无限次停止与临界点","title":"偷吃的水獭","q":"每拨一次转盘，等概率出现 1 至 6。前五格给余额加上对应数，第六格会把余额清空并结束。每次拨盘前可结算离场。取使立即结算最优的最小整数余额，在哪一格开始？","hint":"比较再拨一次就结算与立即离场。未清空时余额只会上升。","options":["15","12","16","5"],"explain":"现有 n 币时再拨一次就收手，期望是 (5n+15)/6。当 n＜15 时必值得试。n≥15 后只会进入更高余额或清空，此时每一步期望增量非正，任意次继续都不能改善期望。15 时两种决策持平。用 V(n)=Σᵢ₌₁⁵V(n+i)/6 从 14 倒推到 0，开局约值 6.15 币。"},
+{"ch":5,"sec":"5.3","page":127,"topic":"无放回翻牌的停止边界","title":"箱底的红签","q":"等量红黑签随机排列，翻到红签赚 1 币，黑签亏 1 币，可随时收手。在剩 b 黑、r 红时，F(b,r) 表示最终最优净收益的期望。b,r 均为正，正确递推是哪一个？","hint":"总的红黑数相同，已获得的收益能用剩余数量直接表示。","options":["取 b−r 和 [bF(b−1,r)+rF(b,r−1)]/(b+r) 的较大者","取 r−b 和 [bF(b−1,r)+rF(b,r−1)]/(b+r) 的较大者","只要 b>r 就立刻收手","每次按各半概率平均两个后继值"],"explain":"当前收益等于 b−r。若继续，则按两类剩余签的数量加权。F(0,r)=0，F(b,0)=b。逐格比较即可找出停止区域。每色各 26 张时，算得 F(26,26)≈2.62，等号处两种行动都最优。"},
+{"ch":5,"sec":"5.4","page":129,"topic":"标准布朗运动的定义","title":"真假潮位发生器","q":"过程 B 从 0 出发，路径几乎处处连续。再加哪组条件，就能确定它是标准布朗运动？以下正态分布的第二项是方差。","hint":"分别检查不相交时间段之间的关系和每段波动的大小。","options":["不交区间增量独立，长度 h 的增量服从 N(0,h)","每个时刻 B(t) 都服从 N(0,t) 即可","增量相互独立，长度 h 的增量服从 N(0,2h)","每个时刻的均值都是零即可"],"explain":"独立增量和给定的正态分布配合连续路径与起点就是定义。仅给单时刻分布不够，比如 B(t)=√t·Z 共用一个标准正态变量 Z。对真正的标准布朗运动，Cov(B(s),B(t))=min(s,t)，且它是马尔可夫过程，也是鞅。"},
+{"ch":5,"sec":"5.4","page":129,"topic":"二次鞅与指数鞅","title":"消掉时间漂移","q":"B 是标准布朗运动。要使 B(t)²−at 和 exp(3B(t)−bt) 都是关于自然信息的鞅，应怎样设置 a 和 b？","hint":"在时长 h 上，独立正态增量的方差为 h，三倍增量的指数均值为 exp(9h/2)。","options":["a=1，b=9/2","a=1，b=3","a=2，b=9/2","a=0，b=0"],"explain":"给定当前值，下一时刻的平方均值增加 h，故 a=1。指数项的条件均值多出因子 exp((9/2−b)h)，必须令 b=9/2。两者在任一有限时刻都可积。"},
+{"ch":5,"sec":"5.4","page":132,"topic":"单边首达时间的密度","title":"钟声响在哪一刻","q":"从零出发的标准布朗运动第一次到达 +3 的时间为 T。记 φ 为标准正态密度。t＞0 时，T 的密度是哪一项？","hint":"反射原理给出分布函数 2[1−Φ(3/√t)]，对 t 求导。","options":["3φ(3/√t)/t^(3/2)","φ(3/√t)/√t","6φ(3/√t)/t","3φ(3/√t)/(2t^(3/2))"],"explain":"3t^(−1/2) 的导数为 −(3/2)t^(−3/2)，与外层 −2φ 相乘即得密度。尾端密度按 t^(−3/2) 衰减，所以 T 虽几乎必然有限，均值却发散。"},
+{"ch":5,"sec":"5.4","page":133,"topic":"非对称区间的平均出界时间","title":"长短两条缆绳","q":"潮位为从零出发的标准布朗运动，一碰 +6 或 −2 立即停表。平均要等多久？","hint":"先算上界先到的概率，再用 B(t)²−t 的停时关系。","options":["12","16","4","36"],"explain":"设 T 是出界时间。对 T∧n 停住，潮位始终在区间内，故 E[T∧n]≤36。取极限得到 T 可积且 E[T]=E[B(T)²]。由 E[B(T)]=0 得上界概率 1/4，故 E[T]=36/4+4×3/4=12。"},
+{"ch":5,"sec":"5.4","page":134,"topic":"漂移过程的边值方程","title":"顺风与逆风","q":"X(t)=x+μt+B(t)，B 为标准布朗运动，μ≠0。令 p(x) 为先到 a 而非 −b 的概率，a,b＞0。在区间内部应解哪组条件？","hint":"短时平均增量为 μh，二阶矩为 h 加高阶项，在两端直接确定成败。","options":["p″/2+μp′=0，p(−b)=0，p(a)=1","p″+μp′=0，p(−b)=0，p(a)=1","p″/2−μp′=0，p(−b)=0，p(a)=1","p″/2+μp′=0，p(−b)=1，p(a)=0"],"explain":"对短时条件期望展开，漂移贡献 μp′，波动贡献 p″/2。通解是常数与 exp(−2μx) 的线性组合。代入两端得 p(0)=(1−exp(−2μb))/(1−exp(−2μ(a+b)))，μ 趋零时回到 b/(a+b)。"},
+{"ch":5,"sec":"5.4","page":135,"topic":"时变倍数的均值与方差","title":"随时间变亮的刻度","q":"B 为标准布朗运动，传感器输出 Y(t)=√t·B(t)。t＞0 时它的均值、方差分别是多少？它是鞅吗？","hint":"先在固定时刻看它的分布，再比较两次读数的条件期望。","options":["0、t²，不是鞅","0、t²，是鞅","0、t，是鞅","√t、t²，不是鞅"],"explain":"缩放后均值保持为 0，方差乘 t 得到 t²。给定 s 时刻的全部记录，t＞s＞0 时的预测值为 √t·B(s)，通常不等于 √s·B(s)，故不满足鞅的定义。"},
+{"ch":5,"sec":"5.4","page":136,"topic":"三次过程的鞅修正","title":"给潮声调零","q":"B 为标准布朗运动。B(t)³ 本身是不是鞅？下列哪个过程是鞅？","hint":"由伊藤引理，三次项的漂移为 3B(t)dt。寻找另一项抵消它。","options":["B(t)³−3tB(t)","B(t)³","B(t)³−3t","B(t)³+3tB(t)"],"explain":"B(t)³ 的漂移为 3B(t)dt，本身不是鞅。d(tB(t))=B(t)dt+t dB(t)，相减后只剩 3(B(t)²−t)dB(t)。在有限时间内被积函数平方可积，修正后确为鞅。"},
+{"ch":6,"sec":"6.1","page":137,"topic":"期权价格方向","title":"改一条规则","q":"阿橘用无分红的标准 Black–Scholes（BS）模型给欧式看涨和看跌券报价。现价与行权价均为正，尚未到期。其他参数不变，提高哪个参数会让两张券同时变贵？","hint":"比较标的涨价与涨跌幅放大对两种兑付的影响。","options":["年化波动率","现货价格","行权价格","无风险利率"],"explain":"两种期权的兑付都对现价呈凸形。固定远期均价，波动放大使两边的选择权都更值钱。公式中两者的 Vega 均为正。"},
+{"ch":6,"sec":"6.1","page":138,"topic":"看涨看跌平价","title":"少了一张价签","q":"无分红鱼票现价 52 币。同到期、同行权价的欧式看涨券值 8 币，行权价的现值是 49 币。无套利时，看跌券值多少？","hint":"比较「看涨券加到期可付行权价的存款」和「一张鱼票加看跌券」。","options":["5 币","3 币","11 币","8 币"],"explain":"两种组合到期价值都等于到期鱼价和行权价中的较大者，今天也该同价。8＋49＝52＋看跌券，所以看跌券值 5 币。"},
+{"ch":6,"sec":"6.1","page":139,"topic":"美式与欧式期权","title":"今天就提鱼？","q":"利率为正，鱼票不分红，可自由交易。现价 60，行权价 50，一张美式看涨券尚未到期，行权价的现值为 48。为什么立即行权不划算？","hint":"先求同条件欧式看涨券的价格下界。","options":["券至少值 12，行权只得 10","券至多值 10","持券一定能领到分红","美式券只能到期行权"],"explain":"欧式看涨券由平价关系至少值 60−48＝12。美式券也可以等到期，价值不会更低。现在行权只得 60−50＝10。"},
+{"ch":6,"sec":"6.1","page":141,"topic":"跨行权价套利","title":"两张保底单","q":"同到期的欧式看跌券，行权价 40、60 分别卖 6、8 币。标的非负，可卖空，无费用。哪组交易现在收钱且到期始终不亏？","hint":"把两边最大兑付额配成相同，再对比初始成本。","options":["买 2 张高行权价券，卖 3 张低行权价券","买 3 张低行权价券，卖 2 张高行权价券","买卖各 1 张，做多高行权价券","买卖各 1 张，做多低行权价券"],"explain":"净收 3×6−2×8＝2 币。到期鱼价 S 不超过 40 时净兑付为 S，40 到 60 之间为 2×(60−S)，更高为 0。三个区间均非负。"},
+{"ch":6,"sec":"6.1","page":142,"topic":"BSM 微分方程","title":"删去漂移","q":"无分红标的的 BS 模型中，利率为零。鱼价 S＝50，波动率 σ＝20%，一张仅在到期时按终价结算的欧式期权，其价格对 S 的二阶导数 Γ＝0.04。对日历时间的偏导 Θ 是多少币／年？","hint":"零利率下，局部对冲后时间项正好抵消曲率项。","options":["−2","2","−1","−4"],"explain":"持有期权并卖空 Δ 份现货，随机项抵消。零利率时 Θ＋σ²S²Γ／2＝0。代入得 Θ＝−0.2²×50²×0.04／2＝−2。"},
+{"ch":6,"sec":"6.1","page":143,"topic":"Black–Scholes 公式","title":"两张正态表","q":"无分红欧式看涨券，现价 80，行权价现值 80。模型给出标准正态累积概率 N(d₁)＝0.56、N(d₂)＝0.44。看涨券的近似价格是多少？","hint":"一项是到手标的的现值，另一项是支付行权价的现值。","options":["9.6 币","44.8 币","35.2 币","0 币"],"explain":"在风险中性测度下，行权概率是 N(d₂)，而标的条件兑付用 N(d₁) 加权。价格为 80×0.56−80×0.44＝9.6。"},
+{"ch":6,"sec":"6.1","page":144,"topic":"定价模型的假设","title":"哪段录像穿帮了","q":"阿橘要模拟经典的无分红、常波动率 Black–Scholes 模型。以下哪种机制与这个模型直接冲突？","hint":"想想由布朗运动驱动的价格轨迹是否连续。","options":["随机时刻鱼价瞬间跳升 20%","无交易费","可连续调仓","无风险利率固定"],"explain":"经典模型的价格是几何布朗运动，样本路径几乎必然连续。固定幅度的随机跳跃需要在模型中另加跳跃项。"},
+{"ch":6,"sec":"6.1","page":145,"topic":"风险中性概率","title":"真假天气预报","q":"鱼票现价 20，下期只可能值 30 或 15。无风险存款同期增长 5%，票不分红，船长估上涨概率为 70%。复制定价使用的上涨概率是多少？","hint":"让定价概率下的预期终值等于无风险增长后的现价。","options":["40%","70%","35%","50%"],"explain":"令 30q＋15(1−q)＝20×1.05＝21，得 q＝6／15＝40%。天气预报给的实际概率不决定此处的复制成本。"},
+{"ch":6,"sec":"6.1","page":146,"topic":"热方程变换","title":"把鱼价摊平","q":"BSM 方程里有 S² 乘以价格二阶导。对正鱼价令 x＝ln S，V(S)＝u(x)。那么 S²V″(S) 等于什么？","hint":"先用一次链式法则得 V′＝u′／S，再求导。","options":["u″−u′","u″＋u′","u″","S u″−u′"],"explain":"对 u′／S 求导得到 u″／S²−u′／S²。乘回 S²，系数变成常数，为化成热方程做好准备。"},
+{"ch":6,"sec":"6.1","page":147,"topic":"永久上触支付","title":"灯塔亮一次","q":"零利率、无分红，定价测度下鱼票按正波动率的几何布朗运动运行。现价 6，首次触及 15 时领 5 币，无截止日。券值多少？","hint":"在上界停住价格。它不会超过 15，永远没碰到时长期极限为 0。","options":["2 币","5 币","0.4 币","3 币"],"explain":"停住后的价格是有界鞅，期望始终为 6。原过程的对数价格有负漂移，所以从未触及上界的路径最终几乎必然趋向零价。于是 15×触及概率＝6，支付的现值为 5×6／15＝2。"},
+{"ch":6,"sec":"6.1","page":148,"topic":"倒数支付","title":"反着算的账单","q":"利率为零，鱼价无分红且服从几何布朗运动。现价 10，一年后合约支付 100／终价，已知 exp(σ²×1年)＝1.2。合约现值为多少？","hint":"对数终价服从正态分布，求倒数期望时方差项会再加半份。","options":["12 币","10 币","8.33 币","14.4 币"],"explain":"记 v＝σ²T，Z 为标准正态。终价为 10 exp(−v／2＋√v Z)，倒数期望为 exp(v)／10。故 100 份倒数值 10×1.2＝12。"},
+{"ch":6,"sec":"6.2","page":149,"topic":"Delta","title":"第一笔对冲","q":"每张看涨券对应一张鱼票。阿橘买入 40 张看涨券，单张 Delta 为 0.65。现货原有 5 张。还要怎么交易现货才能达成 Delta 中性？","hint":"把券和已有现货的 Delta 相加，再取反。","options":["卖出 31 张","卖出 26 张","买入 31 张","卖出 21 张"],"explain":"40 张券相当于 26 张现货的一阶价格敞口。加上仓内的 5 张，合计为 31，所以要卖出 31 张，其中 26 张为卖空。"},
+{"ch":6,"sec":"6.2","page":150,"topic":"平值 Delta 极限","title":"最后一声铃","q":"无分红的 BS 模型中，每次都取现价恰等于行权价、波动率固定为正的欧式看涨券。剩余时间趋近于零时，Delta 趋近多少？","hint":"把 ln(S／K)＝0 代入 d₁，注意分母只含时间的平方根。","options":["0.5","0","1","正无穷"],"explain":"此时 d₁＝(r＋σ²／2)√T／σ，趋近 0。Delta＝N(d₁)，故极限是 0.5。到期兑付在折点本身没有普通导数。"},
+{"ch":6,"sec":"6.2","page":151,"topic":"动态对冲","title":"渔船调头","q":"做多 100 张看涨券，每张对应一张鱼票。原先卖空 55 张现货正好中性。价格回落后单张 Delta 降为 0.38，要怎样恢复中性？","hint":"先算新目标空仓，再与旧仓比较。","options":["买回 17 张","再卖空 17 张","买回 38 张","再卖空 38 张"],"explain":"新的券仓 Delta 为 100×0.38＝38。空仓从 55 张缩至 38 张，应当买回 17 张。"},
+{"ch":6,"sec":"6.2","page":152,"topic":"短期平值近似","title":"心算一张券","q":"零利率、无分红，平值欧式看涨券的标的现价为 100 币，年化波动率 20%，还有 3 个月。用短期限 BS 一阶近似估价，哪项最近？","hint":"平值短期价格约为 0.4×现价×波动率×剩余年数的平方根。","options":["4 币","2 币","8 币","10 币"],"explain":"把平值公式中的正态分布函数在 0 附近展开，系数为 1／√(2π)≈0.399。代入得 0.399×100×0.2×√0.25≈3.99。"},
+{"ch":6,"sec":"6.2","page":153,"topic":"Gamma","title":"临期的陡坡","q":"固定正现价和波动率，观察无分红 BS 模型的平值欧式期权。很短的剩余时间又缩至原来的四分之一，Gamma 近似变成几倍？","hint":"正态密度在这里趋于常数，剩下的关键量是 √T。","options":["2 倍","4 倍","0.5 倍","1 倍"],"explain":"Gamma＝φ(d₁)／(Sσ√T)，φ 是标准正态密度。平值临期的 d₁ 趋近 0，分母减半，Gamma 近似翻倍。"},
+{"ch":6,"sec":"6.2","page":155,"topic":"Theta","title":"等一天反而涨价","q":"无分红，利率为正，保持现价与波动率不变。在 BS 模型里，哪种头寸的日历时间 Theta 可能为正？","hint":"接近必然行权时，想想即将收到的行权价现值会如何变化。","options":["深度实值欧式看跌多头","深度实值欧式看涨多头","平值欧式看涨多头","深度虚值欧式看涨多头"],"explain":"深度实值看跌券近似值为行权价现值减现价。时间过去，行权价现值上升，可能压过时间价值损耗。此处看涨多头的 Theta 为负。"},
+{"ch":6,"sec":"6.2","page":156,"topic":"Gamma 与对冲损益","title":"风浪来得太快","q":"券和现货已 Delta 中性，总 Gamma 为 0.8。忽略时间流逝、波动率变化和三阶以上的项，鱼价立刻跌 3 币，组合损益约多少？","hint":"一阶项为零，二阶项按价格变动的平方计算。","options":["赚 3.6 币","亏 3.6 币","赚 7.2 币","不赚不亏"],"explain":"二阶近似为 Γ×(价格变动)²／2＝0.8×9／2＝3.6。瞬间向上波动同样幅度，二阶项也相同。"},
+{"ch":6,"sec":"6.2","page":156,"topic":"Vega","title":"波动率旋钮","q":"阿橘屏幕显示组合 Vega 为 16 币，按波动率绝对变化 1.00 计。波动率从 22% 升到 25%，其余不动，一阶估算组合价格怎样变化？","hint":"先把 3 个百分点换算成 0 到 1 的小数。","options":["涨 0.48 币","涨 48 币","跌 0.48 币","涨 4 币"],"explain":"按题中口径，变化量是 16×(0.25−0.22)＝0.48 币。若报价屏按每个百分点显示 Vega，数值会另缩小 100 倍。"},
+{"ch":6,"sec":"6.2","page":157,"topic":"隐含波动率微笑","title":"一排弯曲的数字","q":"同一标的、同到期的欧式券，依行权价从低到高反解出的 BS 波动率为 31%、21%、30%。这最直接说明什么？","hint":"经典常波动率模型对各行权价使用同一个 σ。","options":["同一个常数波动率无法精确拟合三张券","下周实际波动率必为 21%","一定有无风险套利","三张券价格必然相同"],"explain":"两翼隐含波动率较高，中间较低，构成微笑。它说明单一 σ 拟合有偏差，单凭这三个数不能断言未来波动率或套利机会。"},
+{"ch":6,"sec":"6.2","page":157,"topic":"波动率与凹性","title":"两种天气的均价","q":"零利率、无分红的平值欧式看涨券。把 BS 波动率分别设为 10% 和 30% 后取两次价格均值，与直接用 20% 定价相比如何？期限为正。","hint":"平值时价格为 S[2N(σ√T／2)−1]。观察正半轴上 N 的弯曲方向。","options":["两次价格的均值较低","两次价格的均值较高","两者相等","取决于标的现价大小"],"explain":"正半轴上标准正态密度递减，所以 N 严格凹。平值券价也对正的 σ 严格凹，故两端价格的均值低于中点价格。"},
+{"ch":6,"sec":"6.2","page":158,"topic":"从期权恢复分布","title":"曲线下的潮水","q":"到期鱼价有连续密度。欧式看涨价格对行权价的二阶导数在 60 处为 0.018，确定的贴现因子为 0.9。风险中性密度在 60 处是多少？","hint":"对行权价求导一次得到贴现后的负尾概率，再求一次导数。","options":["0.020","0.0162","0.018","0.980"],"explain":"兑付 max(S−K,0) 对 K 的一阶导在 S 大于 K 时为 −1，S 小于 K 时为 0（折点概率为零）。故价格二阶导＝贴现因子×密度，密度为 0.018／0.9＝0.020。"},
+{"ch":6,"sec":"6.3","page":159,"topic":"牛市价差","title":"有顶的渔网","q":"买 1 张行权价 30 的欧式看涨券，同时卖 1 张同到期行权价 42 的看涨券。贴现因子 0.95。仅由最高兑付额折现得到的价差上界是多少？","hint":"鱼价越过第二道门槛后，两张券的额外兑付正好相抵。","options":["11.4 币","12 币","39.9 币","28.5 币"],"explain":"到期鱼价低于 30 时净兑付为零，30 到 42 间随鱼价增加，42 以上固定为 12。其现值至多为 0.95×12＝11.4。"},
+{"ch":6,"sec":"6.3","page":159,"topic":"跨式组合","title":"暴风夜的保单","q":"阿橘用 7 币买入同到期、行权价均为 50 的一张看涨券和一张看跌券。利率为零。到期鱼价 39 币，净损益是多少？","hint":"两个方向只有一个能行权，最后别忘记扣两张券的总成本。","options":["赚 4 币","赚 11 币","亏 4 币","亏 7 币"],"explain":"总兑付是鱼价与 50 之差的绝对值，即 11。扣去总成本 7，还赚 4 币。到期盈亏平衡点为 43 和 57。"},
+{"ch":6,"sec":"6.3","page":160,"topic":"二元期权","title":"响铃领奖金","q":"鱼价在到期时严格高于 70 即领 8 币，否则为零。风险中性测度下达标概率为 35%，贴现因子固定为 0.95。今天这张券值多少？","hint":"先算未来的平均兑付，再换成今天的价格。","options":["2.66 币","2.8 币","5.2 币","7.6 币"],"explain":"平均兑付为 8×0.35＝2.8 币。折现后是 2.8×0.95＝2.66 币。这张券只看是否达标，不看到底超出多少。"},
+{"ch":6,"sec":"6.3","page":161,"topic":"二元期权近似","title":"门槛正中间","q":"用半份行权价 49 的看涨多头和半份行权价 51 的看涨空头逼近“严格高于 50 付 1 币”的数字券。终价恰为 50 时，两者分别付多少？","hint":"一个组合在门槛附近线性爬坡，另一张券只在越线时支付。","options":["组合 0.5，数字券 0","组合 1，数字券 0","组合 0，数字券 1","两者均为 0.5"],"explain":"组合兑付为 (50−49)／2＝0.5。数字券要求严格超过 50，故兑付为零。若把两端对称缩窄，同时把每条腿的份数调为两行权价之差的倒数，中心点的组合兑付仍为 0.5。"},
+{"ch":6,"sec":"6.3","page":161,"topic":"交换期权","title":"鱼票换船票","q":"一张券到期付 max(A−B,0)，两项资产价格始终为正。若以一张 B 票为计价单位，兑付如何表示？","hint":"先把全部币值除以 B，再化简正部函数。","options":["max(A／B−1,0)","max(B／A−1,0)","max(A−1,0)","max(1−A／B,0)"],"explain":"B 为正，除以 B 不改变差额的正负。以 B 计价，原合约变成以价格比 A／B 为标的、行权价为 1 的看涨券。"},
+{"ch":6,"sec":"6.3","page":162,"topic":"交换期权的相对波动率","title":"同涨同跌的船队","q":"两张票都按几何布朗运动定价，年化波动率均为 30%，瞬时相关系数为 0.5。两者价格比的年化波动率是多少？","hint":"价格比的对数等于两个对数之差，方差中会减去两倍协方差。","options":["30%","60%","15%","0%"],"explain":"相对方差为 0.3²＋0.3²−2×0.5×0.3×0.3＝0.09。开平方得到年化波动率 30%。"},
+{"ch":6,"sec":"6.4","page":163,"topic":"最小方差组合","title":"两处渔场","q":"两处渔场票的预期回报相同，回报不相关，标准差分别为 10% 和 20%。资金全部投在这两处，最小方差组合应将多少比例给第一处？","hint":"设第一处权重为 w，将组合方差写成两个平方项。","options":["80%","20%","50%","约 67%"],"explain":"方差是 0.01w²＋0.04(1−w)²。令导数为零得 0.01w＝0.04(1−w)，所以 w＝0.8。二次项系数为正，确为最小值。"},
+{"ch":6,"sec":"6.4","page":164,"topic":"在险价值 VaR","title":"保险箱有多厚","q":"单日损失只会是 0、5、50 币，概率分别为 90%、7%、3%。按“累计概率首次至少达到 95% 的损失值”计算，95% VaR 是多少？","hint":"按损失从小到大累加概率。","options":["5 币","50 币","0 币","1.85 币"],"explain":"损失不超过 0 的概率是 90%，不超过 5 的概率是 97%。首次达到 95% 的位置是 5 币。即便把 50 提高到 500，这个分位数也不变。"},
+{"ch":6,"sec":"6.4","page":165,"topic":"VaR 的次可加性","title":"合起来反而超标","q":"两艘船独立出航。每艘有 4% 概率损失 10 币，否则无损。以最小 95% 分位数为 VaR。两艘合计的 VaR 比各自 VaR 之和多多少？","hint":"合计无损需要两艘都平安。再算两艘同时出事的概率。","options":["10 币","0 币","20 币","0.8 币"],"explain":"单船无损概率 96%，故各自 VaR 为零。同时无损概率 0.96²＝92.16%，损失不超过 10 的概率为 1−0.04²＝99.84%。合计 VaR 为 10，体现了次可加性可能失效。"},
+{"ch":6,"sec":"6.4","page":165,"topic":"久期与凸性","title":"债券的弧度","q":"债券价格 100 币，修正久期 4，凸性（价格二阶导除以价格）为 20。收益率从 3% 升到 4%，按二阶近似，新价格是多少？","hint":"相对变动约为 −久期×利率变化＋凸性×利率变化²／2。","options":["96.1 币","96 币","95.9 币","104.1 币"],"explain":"利率变化为 0.01，相对变动约为 −4×0.01＋20×0.01²／2＝−0.039。价格约为 100×0.961＝96.1。"},
+{"ch":6,"sec":"6.4","page":166,"topic":"反向浮息债","title":"漂浮的利息","q":"反向浮息债可由做多 3 份固定债、做空 2 份浮息债复制。固定债与浮息债每份的金额久期分别为 350、50。该反向债现价 100，修正久期是多少？","hint":"金额久期可以带符号相加，最后再除以债券价格。","options":["9.5","10.5","11.5","3.5"],"explain":"组合金额久期为 3×350−2×50＝950。修正久期是金额久期与价格之比，即 950／100＝9.5。"},
+{"ch":6,"sec":"6.4","page":167,"topic":"远期与期货","title":"今天结还是到港结","q":"两张合同标的、到期日相同。一张为逐日盯市的标准期货，一张为到期才结算的远期。若无信用风险与交易费用，利率路径完全确定，理论交割报价有何关系？","hint":"确定的利率让各日现金流的融资成本提前可知。","options":["两者相等","期货一定更高","远期一定更高","只有零利率时才相等"],"explain":"确定利率下，两者使用同一确定的资金成本。远期报价中的终值贴现因子可从期望中提出并约掉，结果与期货报价相同。"},
+{"ch":6,"sec":"6.4","page":168,"topic":"随机利率与结算","title":"渔获与利率","q":"在货币市场账户对应的风险中性测度下，期货报价为终价 S 的期望。若到期贴现因子 D 与 S 的协方差为负，远期报价 E[DS]／E[D] 与期货报价相比如何？","hint":"把乘积的期望拆成期望的乘积加协方差。","options":["远期更低","远期更高","两者相等","必须另知 S 的方差"],"explain":"远期报价减期货报价等于 Cov(D,S)／E[D]。贴现因子为正而协方差为负，所以远期报价更低。"},
+{"ch":6,"sec":"6.4","page":168,"topic":"短利率模型","title":"风平浪静的利率","q":"取正的均值回复速度和波动参数。模型要求短利率向长期均值回复，且随机冲击的瞬时标准差系数正比于当前利率的平方根。哪个模型符合？","hint":"分辨常数波动项和随利率水平变化的波动项。","options":["CIR","Vasicek","Ho–Lee","常波动率的单因子 Hull–White"],"explain":"CIR 把回复漂移 a(b−r) 与扩散系数 σ√r 组合起来。利率接近零时冲击也缩小。Vasicek 同样有均值回复，但扩散系数为常数。"},
+{"ch":6,"sec":"6.4","page":169,"topic":"拟合初始利率曲线","title":"给曲线装旋钮","q":"交易所要用常数波动率的单因子高斯短利率模型拟合初始利率曲线，且需要正的均值回复速度。哪种写法同时具备这两个调节机制？","hint":"找随时间变化的漂移函数和负的利率反馈项。","options":["漂移 θ(t)−ar，a 为正","漂移 θ(t)","漂移为常数 b","漂移 θ(t)＋ar，a 为正"],"explain":"Hull–White 模型的 θ(t) 可据初始曲线校准，−ar 使偏离的利率向中心回复。没有反馈项的 Ho–Lee 也能拟合曲线，但缺少均值回复。"},
+{"ch":6,"sec":"6.1","page":137,"topic":"现货、行权价、波动率与利率的方向","title":"调价木牌","q":"标准无摩擦 BS 市场中，其余参数各自固定。对普通欧式和美式券，哪行写对了看涨、看跌的价格变化方向？箭头允许价格不变。","hint":"把行权价看成买鱼要付的钱，或卖鱼能收到的钱。","options":["行权价升，看涨↓、看跌↑","现价升，看涨↓、看跌↑","波动率升，看涨↑、看跌↓","无风险利率升，看涨↓、看跌↑"],"explain":"提高行权价使看涨兑付减少、看跌兑付增加。提高现价或无风险利率时方向相反。提高波动率则因凸性使两者都不降。美式券可以提前行权，某些区域的变化可为零。"},
+{"ch":6,"sec":"6.1","page":137,"topic":"分红与期限的影响","title":"迟到的分红","q":"无摩擦市场中，长期券与短期券条款相同，只延长到期日。哪条判断不依赖中途会不会派息？","hint":"比较两张券允许行权的时刻集合。","options":["美式看涨、看跌的价值均不会下降","欧式看涨一定更贵","欧式看跌一定更贵","分红增加会提高看涨价格"],"explain":"美式长券保留所有原行权时机，故不减值。欧式券只能到期行权。大额除息可能压低长期看涨，正利率可让深实值长期看跌更便宜。在标准模型中，固定现价提高分红率，看涨不升、看跌不降。"},
+{"ch":6,"sec":"6.1","page":138,"topic":"欧式平价、复制与远期","title":"预付鱼箱","q":"同到期的欧式看涨、看跌券共用行权价 K。鱼票现价 48，期间确定分红的现值为 3，K 的现值为 41。买涨券、卖跌券应净付多少？","hint":"把两腿到期的兑付写成一条直线。","options":["4 币","7 币","10 币","−4 币"],"explain":"净兑付恒为终价减 K。买票、剥离分红并借入行权价现值即可复制，故净付 48−3−41＝4。无分红时差价为 S−现值(K)。若 K 恰等于远期价，两券就等价。"},
+{"ch":6,"sec":"6.1","page":138,"topic":"美式平价上下界与欧式价格界","title":"提前兑付的界线","q":"无分红，利率为正，现价 54、行权价 50，行权价现值 46。美式看涨减去同期限美式看跌，必落在哪个区间？","hint":"看跌可提前拿行权价，但看涨没有提前支付行权价的必要。","options":["[4,8]","[8,12]","[−8,−4]","一定等于 8"],"explain":"无分红欧式看涨 c 满足 max(0,S−现值(K))≤c≤S，美式看涨也值 c。美式看跌不少于欧式，所以差额≤54−46。另一方面，看涨加 50 币现金足以在任一看跌行权时覆盖现货加看跌，故差额≥54−50。"},
+{"ch":6,"sec":"6.1","page":139,"topic":"美式看涨提前行权的三种论证","title":"不拆封的鱼券","q":"正利率、无分红且可卖空。设现价 S＞行权价 K＞0，剩余期限 T＞0。保留美式看涨、卖空一份现货，并把 K 存到期。今天提走 S−K 后，仅用终价非负，到期额外所得的最大保证下界是多少？设连续复利率为 r。","hint":"到期若涨就用券买回现货，若跌就按市价买回。","options":["K(exp(rT)−1)","0","S−K","K exp(rT)"],"explain":"到期剩 K exp(rT)−min(终价,K)，下界严格为正。平价也给出欧式看涨至少值 S−K exp(−rT)。或用 Jensen 不等式，将风险中性终价的均值代入凸兑付再折现，得到相同下界。故此时不提前行权。"},
+{"ch":6,"sec":"6.1","page":141,"topic":"看跌提前行权及除息例外","title":"谁能提前拆券","q":"无摩擦市场中利率为正，标的非负。考虑无分红或只有一次确定现金分红的情形。哪种判断正确？","hint":"看跌在鱼价为 0 时的立即兑付是多少？推迟收到这笔钱值不值？","options":["美式看跌可能提前行权","无分红时美式看跌绝不可提前行权","美式看涨除息后应立即行权","美式看涨在任意时刻都必须提前行权"],"explain":"无分红且鱼价跌到零并保持时，看跌立即可得 K，延后只会损失利息。看涨则不同，若只有离散派息，通常只需在除息前一刻考虑提前行权，提前太久只会白付资金成本。"},
+{"ch":6,"sec":"6.1","page":141,"topic":"等比例看跌的零成本套利","title":"两张券同折扣","q":"欧式看跌均基于同一不分红鱼票，同日到期，行权价 30、50 的券分别售 3、5 币。终价非负且落在 (0,50) 有正概率。可自由买卖，哪种零初始成本的持仓能套利？","hint":"让两边数量乘行权价的结果相同。","options":["买 3 张高执行价，卖 5 张低执行价","卖 3 张高执行价，买 5 张低执行价","两张券各买 1 张","两张券各卖 1 张"],"explain":"初始成本 3×5−5×3＝0。终价 x≤30 时净收 2x，30＜x＜50 时收 3(50−x)，其余为零。无负值且有正概率盈利。单用凸性只能得非严格不等式，保证严格获利还要检查终价分布。"},
+{"ch":6,"sec":"6.1","page":142,"topic":"动态复制推出 BSM 方程","title":"对冲后剩下什么","q":"无分红，dS＝μS dt＋σS dW，固定连续利率 r。欧式券 V(t,S) 足够光滑。买一券同时卖空 Δ＝V_S 份现货，令 Γ＝V_SS、Θ＝V_t，正确的无套利等式是哪条？","hint":"对冲后局部无风险，利息应按券与空仓的净值计算。","options":["Θ＋σ²S²Γ/2＝r(V−SΔ)","Θ＋σ²S²Γ/2＝rV","Θ＋μSΔ＝rV","Θ−σ²S²Γ/2＝r(V−SΔ)"],"explain":"伊藤公式给出 dV＝Δ dS＋(Θ＋σ²S²Γ/2)dt。短时间内对冲收益 dV−Δ dS 不含随机项，故漂移等于净值乘 r。移项得 Θ＋rSΔ＋σ²S²Γ/2−rV＝0，到期边界为合约兑付。"},
+{"ch":6,"sec":"6.1","page":143,"topic":"贴现期望与费曼–卡茨公式","title":"带折扣的航标","q":"在定价测度下 dX＝b dt＋a dW。利率 r 为正常数，终值 f(X_T) 的贴现条件期望为 V(t,X)，满足常规光滑和可积条件。哪个过程一定是鞅？","hint":"先把各时刻的价值换算到同一个时点。","options":["exp(−rt)V(t,X_t)","任意 r 下的 V(t,X_t)","exp(rt)V(t,X_t)","任意漂移下的 X_t"],"explain":"折回零时刻后得到 E[exp(−rT)f(X_T)｜当前信息]，是鞅。由伊藤公式消去漂移，V_t＋bV_x＋a²V_xx/2＝rV，终值为 f。取 b＝rS、a＝σS 就是无分红 BSM 方程。"},
+{"ch":6,"sec":"6.1","page":143,"topic":"含连续收益的看涨与看跌公式","title":"外岛兑换券","q":"欧式券剩余 T 年。按连续收益率 q 扣息后的标的值 A＝S exp(−qT)＝48，执行价现值 B＝K exp(−rT)＝50。采用 BS 模型表中的近似值 N(d₁)＝0.46、N(d₂)＝0.38。看跌值多少？","hint":"标准正态满足 N(−x)＝1−N(x)。","options":["5.08 币","3.08 币","2.00 币","6.00 币"],"explain":"看涨为 A N(d₁)−B N(d₂)＝3.08，看跌为 B N(−d₂)−A N(−d₁)＝31−25.92＝5.08。d₁＝[ln(A/B)＋σ²T/2]/(σ√T)，d₂＝d₁−σ√T。外币标的用外币利率作 q，期货报价作标的时取 q＝r。"},
+{"ch":6,"sec":"6.1","page":144,"topic":"原始 BS 假设与可放宽条件","title":"半张鱼票","q":"原始无分红 BS 模型假设已知恒定利率、无套利、连续调仓、无税费、可自由卖空，价格服从常参数几何布朗运动。下列哪项同样是理想化的复制条件？","hint":"若一张券的敞口只有 0.37 份现货，交易员能否刚好配平？","options":["资产可任意拆分且卖空款可用于投资","现货实际回报率必须等于利率","禁止所有借款","期权和现货的波动率必须相同"],"explain":"理论对冲往往要买卖非整数份现货，并按无风险利率借贷。真实漂移不必等于利率，只有切换到定价测度才这样取。已知连续分红率可通过调整持有收益纳入扩展公式。"},
+{"ch":6,"sec":"6.1","page":144,"topic":"风险中性积分推导看涨价格","title":"跨过门槛的两项","q":"无分红 BS 模型中，Z 是标准正态，终价 S_T＝S exp((r−σ²/2)T＋σ√T Z)。令 d₂＝[ln(S/K)＋(r−σ²/2)T]/(σ√T)，d₁＝d₂＋σ√T。欧式看涨的行权概率及收到标的那一腿的期望现值分别是？","hint":"行权条件是 Z＞−d₂，含指数的积分对正态密度配方。","options":["N(d₂)，S N(d₁)","N(d₁)，S N(d₂)","N(d₂)，S N(d₂)","N(−d₂)，S N(−d₁)"],"explain":"行权概率直接是 N(d₂)。对 v＝σ√T，exp(vz−v²/2)φ(z)＝φ(z−v)。标的腿折现后从 −d₂ 积到无穷，平移得到 S N(d₁)。减去执行价腿 K exp(−rT)N(d₂) 就是看涨价。"},
+{"ch":6,"sec":"6.1","page":145,"topic":"把定价方程化为热方程求解","title":"冰库里的看涨券","q":"无分红 BSM 方程中，设剩余时间 τ，x＝ln S＋(r−σ²/2)τ，u(x,τ)＝exp(rτ)V。给定初值 u(x,0)＝max(exp(x)−K,0)，怎样得到时刻 τ 的 u？","hint":"去掉贴现项和一阶导后，只剩热扩散。","options":["让初值与方差 σ²τ 的零均值高斯核卷积","让初值与方差 σ²τ² 的高斯核卷积","直接按 r 折现初值即可","将初值平移 rτ 即可"],"explain":"链式法则把 S²V_SS 化为对数坐标的二阶导减一阶导。平移 x 抵掉一阶项，故 u_τ＝σ²u_xx/2。热核给出 u＝E[max(exp(x＋σ√τ Z)−K,0)]。取 Z 为标准正态，拆两项配方再折现，得到 S N(d₁)−K exp(−rτ)N(d₂)。"},
+{"ch":6,"sec":"6.1","page":148,"topic":"倒数合约在非零利率下的现值","title":"倒影也要贴现","q":"无分红 BS 模型，标的现价 S，利率 r、波动率 σ 均为正。还有 T 年到期的券支付一除以终价。今天的价值是多少？","hint":"既要计算倒数的期望，还要把它从到期日贴回来。","options":["exp((σ²−2r)T)/S","exp((σ²−r)T)/S","exp(−rT)/S","exp((σ²＋2r)T)/S"],"explain":"在风险中性测度下，对 X＝1/S 用伊藤公式，dX＝(σ²−r)X dt−σX dW。终值期望为 exp((σ²−r)T)/S。再乘 exp(−rT)，得到 exp((σ²−2r)T)/S。"},
+{"ch":6,"sec":"6.2","page":149,"topic":"希腊字母的偏导定义","title":"第五根指针","q":"鱼市屏幕将现价、利率、波动率和日历时间分别记为 S、r、σ、t。其他输入不动，哪项刻画欧式券 V 对连续无风险利率的局部敏感度？","hint":"留意 Rho 关注的是哪一个输入。","options":["Rho＝∂V/∂r","Vega＝∂V/∂r","Delta＝∂V/∂t","Gamma＝∂V/∂σ"],"explain":"Rho 对 r 求一阶偏导，Vega 对 σ 求一阶偏导，Theta 对日历时间 t 求一阶偏导。对 S 的一阶和二阶偏导分别是 Delta 与 Gamma。"},
+{"ch":6,"sec":"6.2","page":149,"topic":"由价格公式推导 Delta","title":"消失的两项","q":"无分红 BS 看涨价为 S N(d₁)−B N(d₂)，B 是行权价现值。两个 d 都依赖 S。对 S 求导时，哪条对所有正 S 成立的恒等式使含正态密度 φ 的两项抵消？","hint":"d₁、d₂ 对 S 的导数都等于 1/(Sσ√T)。","options":["S φ(d₁)＝B φ(d₂)","S φ(d₂)＝B φ(d₁)","N(d₁)＝N(d₂)","S N(d₁)＝B N(d₂)"],"explain":"d₁²−d₂²＝2 ln(S/B)，故 φ(d₁)/φ(d₂)＝B/S。乘积求导后只剩 N(d₁)。由平价看跌 Delta 为 N(d₁)−1。若有连续分红率 q，两式改用含息的 d₁ 并乘 exp(−qT)。"},
+{"ch":6,"sec":"6.2","page":150,"topic":"平值 Delta 估计与到期限值","title":"半张票多一点","q":"无分红 BS 模型，连续复利年利率 3%，年波动率 20%，剩一年。现价等于行权价时，欧式看涨 Delta 约多少？已知 N(0.25)≈0.599。","hint":"此时 d₁ 的对数价差项为 0。","options":["0.599","0.500","0.401","0.250"],"explain":"d₁＝(0.03＋0.2²/2)/0.2＝0.25，Delta＝N(d₁)≈0.599。固定现价平值，缩短期限使 d₁ 按 √T 缩至 0，Delta 从上方趋向 1/2。"},
+{"ch":6,"sec":"6.2","page":151,"topic":"动态对冲、现金与上涨后调仓","title":"鱼价突然上扬","q":"无分红 BS 模型，长持一张看涨券。以空现货和现金配成零净值、Delta 中性的仓位。固定剩余期限和其他参数，只将现价调高，按新价格重新构造同样目标的组合，空仓和存款分别怎样变化？","hint":"券价等于 SΔ 减去执行价现值乘 N(d₂)。","options":["多卖空，目标存款增大","少卖空，存款减少","多卖空，存款减少","两者均不变"],"explain":"每张券卖空 Δ 份现货，目标现金 SΔ−C＝K exp(−rT)N(d₂)。鱼价升高使 d₁ 与 d₂ 都升高，所以 Δ 和目标现金均增加。这是重设零净值的金额，自融资调仓还应保留原组合的实际损益。"},
+{"ch":6,"sec":"6.2","page":153,"topic":"看涨看跌 Gamma 与临期形状","title":"折点越磨越尖","q":"无分红 BS 模型，现价、执行价、波动率固定为正。剩余时间 T 趋于 0，欧式看涨与同条款看跌的 Gamma 如何变化？","hint":"先对平价求两次导，再观察正态密度的尾部。","options":["两者相等，平值趋于无穷，非平值趋于零","两者相反，绝对值恒相同","两者相等，所有价位均发散","看涨趋于零，看跌趋于无穷"],"explain":"两券差价对现价是一次函数，故 Gamma 相等，均为 φ(d₁)/(Sσ√T)。平值时分子趋于 φ(0)，分母趋零。固定非平值时 |d₁| 随 1/√T 增长，密度指数衰减得更快。"},
+{"ch":6,"sec":"6.2","page":154,"topic":"时间衰减与平值临期形状","title":"最陡的日历","q":"无分红，固定正利率和正波动率。BS 欧式看涨在临期时，什么位置的日历时间 Theta 会向负无穷发散？","hint":"时间衰减的一项与正态密度除以剩余时间的平方根成正比。","options":["现价等于行权价","固定深度虚值","固定深度实值","任意现价都会"],"explain":"看涨 Θ＝−Sσφ(d₁)/(2√T)−rK exp(−rT)N(d₂)。平值时第一项向负无穷发散。固定虚值时两项均趋零，固定实值时第一项趋零，第二项趋于 −rK。"},
+{"ch":6,"sec":"6.2","page":155,"topic":"正 Theta 的两类情形","title":"分红扳回一局","q":"有连续分红率 q 的深实值欧式看涨，S exp(−qT)＝100，K exp(−rT)＝40，q＝8%、r＝5%。忽略极小的非行权概率及密度项，日历 Theta 约为多少币每年？","hint":"把深实值看涨近似成预付远期减去执行价现值。","options":["＋6","−6","＋10","−10"],"explain":"剩余期限随日历时间减少，所以 Θ≈qS exp(−qT)−rK exp(−rT)＝8−2＝6。高分红下看涨也可能有正 Theta。无分红正利率下，深实值看跌因执行价现值上升也能出现正 Theta。"},
+{"ch":6,"sec":"6.2","page":156,"topic":"中性组合的双向盈利与套利误区","title":"等风也有代价","q":"零利率、无分红的 BS 市场，持有看涨券并用现货调到 Delta 中性，组合 Gamma 为正。仅看瞬时价格变化时，向上和向下小幅波动都能获益。为什么不能认定是套利？","hint":"把同一时间段内的时间衰减也列入损益。","options":["时间衰减可能抵掉曲率收入","现货 Gamma 一定为负","Delta 中性保证所有收益为零","价格上涨会使看涨券价值下降"],"explain":"二阶损益约为 Γ(ΔS)²/2＋ΘΔt。零利率时 Θ＝−σ²S²Γ/2。若价格变化小于波动率所隐含的规模，时间衰减会占上风。Delta 中性只消掉一阶价格敞口。"},
+{"ch":6,"sec":"6.2","page":156,"topic":"看涨看跌 Vega 与期限","title":"风浪仪的灵敏度","q":"无分红 BS 模型，现价 80，剩余 0.25 年，φ(d₁)≈0.39。同条款欧式看涨和看跌的波动率同时提高 1 个百分点，用一阶近似分别增值多少币？","hint":"每单位波动率的 Vega＝S√T φ(d₁)。","options":["均约 0.156","均约 15.6","看涨加 0.156，看跌减 0.156","均约 0.312"],"explain":"平价差不依赖波动率，故两券 Vega 相等。80×0.5×0.39×0.01＝0.156。固定 S 和 T，密度在 d₁＝0 时最大。临期时因密度有界且 √T 收缩，Vega 趋零。"},
+{"ch":6,"sec":"6.2","page":156,"topic":"隐含波动率、微笑与偏斜","title":"反查风速","q":"同一到期日的欧式券，逐档反解得到的隐含波动率随行权价单调下降。以下哪种理解正确？","hint":"想想把哪个量放回 BS 公式能复现成交价。","options":["这是负偏斜，单一常数波动率无法全拟合","说明未来实际波动率必然下降","波动率只由过去收益率算出","这是上下两翼同样抬高的对称微笑"],"explain":"隐含波动率是能使模型价等于市场价的 σ。两翼高中间低常称微笑，单侧倾斜则是偏斜。常数波动率 BS 不能同时拟合这些报价。跳跃或随机波动都可能产生偏离，单凭形状不能唯一识别原因。"},
+{"ch":6,"sec":"6.2","page":157,"topic":"随机波动率与 Volga 的符号","title":"平均风速会骗人","q":"将欧式看涨券的 BS 价格对一个均值为 25% 的随机正波动率取平均。若只知道这个均值，与直接代入 25% 相比能否断定谁贵？","hint":"看价格对波动率的二阶导，别把对现价的凸性直接搬过来。","options":["不能，取决于价格曲率及波动率取值范围","随机波动率必然较贵","常数波动率必然较贵","两者必然相等"],"explain":"Volga＝Vega·d₁d₂/σ。若整个取值区间上 d₁、d₂ 同号，价格凸，平均价不低于均值处。若全程异号，例如远期平值，价格凹，结论反过来。跨越拐点时仅有均值不够。"},
+{"ch":6,"sec":"6.3","page":159,"topic":"牛市价差的两重上界","title":"不止一顶帽子","q":"无分红鱼票现价 24，执行价 30、40 的欧式看涨同日到期。买低卖高各一张，贴现因子 0.9。分别用现金与现货作兑付上界，所得的较紧价格区间是？","hint":"把到期收益与终价的四分之一比较。","options":["0 至 6 币","0 至 9 币","0 至 10 币","6 至 9 币"],"explain":"兑付非负，至多为 10，折现上界 9。终价 x 在 30 与 40 间时 x−30≤x/4，其余区域也有兑付≤x/4。四分之一份现货今天只花 6 币，故更紧的上界是 6。"},
+{"ch":6,"sec":"6.3","page":159,"topic":"跨式组合与方向风险","title":"暴雨不问方向","q":"判断收市鱼价会远离 50，却拿不准方向。哪种欧式组合能把到期毛兑付做成 |终价−50|？各券到期日相同。","hint":"把绝对值拆成两个非负部分。","options":["同时买入执行价 50 的看涨和看跌","买入看涨、卖出同价看跌","卖出同价看涨和看跌","只买入两张看涨"],"explain":"买入同价同期限的看涨与看跌组成多头跨式。涨跌够大才可能覆盖两份权利金。即使初始 Delta 接近零，价格移动后也会出现方向敞口。若只关心实现方差，可研究按实现方差减约定方差结算的方差互换。"},
+{"ch":6,"sec":"6.3","page":160,"topic":"现金数字看涨定价与临期对冲","title":"铃前的最后一秒","q":"无分红 BS 模型，终价严格超过 K 付 1 币。设剩余 T 年、波动率 σ 为正。若始终在 S＝K 比较不同期限，单张多头应卖空多少现货对冲？","hint":"先写出贴现后的越线概率，再对 S 求偏导。","options":["exp(−rT)φ(d₂)/(Sσ√T)","N(d₁)","exp(−rT)N(d₂)","−exp(−rT)φ(d₂)/(Sσ√T)"],"explain":"数字券价是 exp(−rT)N(d₂)。对 S 求导得到正的 Delta，多头卖空等量现货并通过现金账户调仓。平值临期 d₂ 趋零，Delta 却按 1/√T 发散，附近极小价格变动都可能迫使大幅调仓。"},
+{"ch":6,"sec":"6.3","page":161,"topic":"窄价差复制数字券及局限","title":"缩窄兑奖区","q":"用行权价 K−ε 与 K＋ε 的欧式看涨构造牛市价差，逼近越过 K 付 1 币的数字券。要让越过上沿后净兑付为 1，每腿需几份？","hint":"终价超过上沿时，一份价差最多付出两个行权价之差。","options":["1/(2ε)","1/ε","2ε","1/2"],"explain":"买低卖高各 1/(2ε) 份。两端区间之外兑付准确，中间从 0 升到 1，正中始终付一半。缩窄时头寸急剧增加，还受可交易行权价与手续费限制，不能保证逐点精确复制。"},
+{"ch":6,"sec":"6.3","page":161,"topic":"计价单位变换与交换期权闭式价","title":"两条航线的交换权","q":"无分红资产 A、B 满足相关几何布朗运动，现价均为 50。一年后可交 B 换 A，价格比的年化波动率为 40%。给定 N(0.2)≈0.5793，今天交换权值多少？","hint":"以 B 为计价单位，价格比在相应测度下为鞅。","options":["约 7.93 币","约 28.97 币","约 3.97 币","0 币"],"explain":"相对方差 v²＝σA²＋σB²−2ρσAσB。以 B 计价，A/B 相当于零利率下的标的，执行价为 1。换回币值为 A N(d₁)−B N(d₂)，其中 d₁＝[ln(A/B)＋v²T/2]/(v√T)，d₂＝d₁−v√T。代入得 50×(2×0.5793−1)＝7.93。"},
+{"ch":6,"sec":"6.4","page":163,"topic":"相关资产的均值方差配置","title":"风向有些相像","q":"两支船队的预期回报相同，波动率分别为 15% 与 25%，相关系数为 0.2。全部资金投在两支船队，最小方差时第一支占多少？","hint":"别丢掉协方差交叉项。令第二支权重为 1−w。","options":["11/14","3/14","5/8","25/34"],"explain":"协方差 c＝0.15×0.25×0.2＝0.0075。组合方差是 0.0225w²＋0.0625(1−w)²＋2cw(1−w)。令导数为零得 w＝(0.0625−c)/(0.0225＋0.0625−2c)＝11/14。相同预期回报使均值约束自动满足。"},
+{"ch":6,"sec":"6.4","page":165,"topic":"久期、凸性和基点价值","title":"一个基点的代价","q":"某债券市值 2,000 币，修正久期为 4.5。按收益率上升一个基点导致的价格下降额定义 DV01。它约是多少？","hint":"一个基点等于收益率变化 0.0001。","options":["0.90 币","9 币","90 币","0.09 币"],"explain":"金额久期是 −P′＝PD＝9,000，DV01 约为 9,000×0.0001＝0.90。凸性 C＝P″/P 用于二阶修正。各仓位金额久期带方向相加，再除以非零组合价格才是组合修正久期。"},
+{"ch":6,"sec":"6.4","page":166,"topic":"反向浮息债的复制、价格和久期","title":"反着付息的短债","q":"面值 100 的一年期反向浮息债半年付息，票面年利率为 16%−r，r 是期初锁定的半年浮息年率，不设上下限。平坦收益率 8%，半年复利，刚锁定第一期 r＝8%。无信用风险。收益率平移时，该债现价与修正久期约为多少？","hint":"两份 8% 固定债减一份平价浮息债，正好复制全部现金流。","options":["100 币，1.405 年","100 币，0.943 年","100 币，0.481 年","108 币，1.405 年"],"explain":"两种基础债现价都为 100，组合价为 2×100−100＝100。令 z＝1＋y/2，固定债价是 4/z＋104/z²，浮息债因下次重设回到面值，现价为 104/z。分别取负导数除以 100，得 0.9430 和 0.4808。组合久期约为 2×0.9430−0.4808＝1.405 年。"},
+{"ch":6,"sec":"6.4","page":167,"topic":"期货与远期的结算、持有成本","title":"仓租算在谁头上","q":"一张可储存的鱼票现价 S。利率 r、按价值连续计收的仓租率 u、连续收益率 y 都确定并恒定。无摩擦且可复制，T 年交割的理论远期和期货报价是什么？","hint":"今天买票并持有，融资和仓租增加净成本，持有收益抵减成本。","options":["均为 S exp((r＋u−y)T)","均为 S exp((r−u＋y)T)","均为现货价 S","期货必高于远期"],"explain":"远期通常场外约定、到期结算，标准期货在交易所逐日盯市。确定利率下可预先安排结算资金，两者理论报价一致。净持有成本率为 r＋u−y，故价格由现价按此利率累积。"},
+{"ch":6,"sec":"6.4","page":167,"topic":"随机利率下的逐日结算效应","title":"涨潮时利息也高","q":"无摩擦市场，可按短利率借贷，期货连续盯市。一份期货在利率高时常有盯市盈利，利率低时常有亏损。进一步已知以货币市场账户为计价单位的风险中性测度下到期贴现因子与标的终价负相关。哪种报价较高，主要原因是什么？","hint":"盯市盈利可立即投出，亏损则要融资。","options":["期货较高，盈利倾向在较高利率下再投资","远期较高，盈利必须等到期才收到","两者必然相同","期货较低，利率越高越不利于收钱"],"explain":"期货多头常在利率高时收到资金、利率低时补款，结算安排更有利。在此模型中，记贴现因子为 D、标的终价为 S。期货报价是 E[S]，远期报价是 E[DS]/E[D]。因此，远期报价减期货报价等于贴现因子与终价的协方差除以平均贴现因子。题给协方差为负，故期货报价较高。"},
+{"ch":6,"sec":"6.4","page":168,"topic":"短利率、远期曲线与均衡模型","title":"只画一点还是整条线","q":"阿橘想直接描述每个未来到期日对应的瞬时远期利率，令整条曲线共同演化。哪个框架按这种方式建模？","hint":"区分直接模拟当前短端利率和直接模拟远期曲线。","options":["HJM 框架","常参数 Vasicek 短利率模型","CIR 短利率模型","Ho–Lee 短利率模型"],"explain":"HJM 直接描述远期曲线，短利率模型从当前瞬时利率出发。常参数 Vasicek、CIR 都有均值回复，前者用常数扩散，可出现负值。后者用平方根扩散，标准条件下非负。要确保从正值永不到零，还需 2ab≥σ²，其中漂移是 a(b−r)。"},
+{"ch":7,"sec":"7.1","page":171,"topic":"算法复杂度","title":"逐层巡仓","q":"仓库有 n 个箱子，n 是 2 的幂。巡查器分别读取 1、2、4、…、n 个箱子，每轮逐箱串行读取，每读一箱耗时固定。总用时的紧渐近阶是多少？","hint":"先分清轮数和每轮读的箱数，再求等比数列的和。","options":["Θ(n)","Θ(log n)","Θ(n log n)","Θ(n²)"],"explain":"一共 log₂n＋1 轮，但各轮成本不同。总读取次数是 1＋2＋4＋…＋n＝2n−1，所以总用时是线性阶。"},
+{"ch":7,"sec":"7.1","page":172,"topic":"交换两个整数","title":"寄存器换班","q":"两个独立寄存器初始为 x＝5、y＝12。依次执行 x←x⊕y、y←x⊕y、x←x⊕y。⊕ 是按位异或。第 2 步刚做完时，(x,y) 是什么？","hint":"先把两个数写成四位二进制，第二步会抵消旧 y。","options":["(9,5)","(12,5)","(9,12)","(5,9)"],"explain":"0101 与 1100 异或得 1001，即 9。第二步再与 1100 异或，得到原来的 5。最后一步才把 x 变成原来的 12。"},
+{"ch":7,"sec":"7.1","page":173,"topic":"有序数组去重","title":"不重复的鱼码","q":"要从排好序的鱼码 [2,2,4,4,4,9] 中原地保留每种码的第一份。哪个写入条件在任意非空升序数组上都正确？","hint":"相同的码必然连在一起。只需记住已写入区间的末尾。","options":["第一项先写，之后与最后写入值不同时才写","只有与下一项相同才写","每隔一个位置写一次","仅写入只出现一次的码"],"explain":"第一个 2 写入后，后一个 2 跳过。接着只写第一个 4 和 9。读写指针各前进至多 n 步，额外空间为常数。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"霍纳法","title":"引擎里的多项式","q":"港口收费公式为 3x³−2x²＋5x−4。令 x＝2。用霍纳法从最高次系数开始逐项处理，寄存器依次显示什么？","hint":"每次先乘 2，再加下一个系数。","options":["3 → 4 → 13 → 22","3 → 8 → 21 → 38","3 → 4 → 9 → 14","−4 → −3 → −8 → −13"],"explain":"把多项式写成 ((3x−2)x＋5)x−4。逐步得到 3、4、13、22，整个过程只做三次乘法。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"移动平均","title":"滑过一箱鱼","q":"最近 5 笔成交的均价为 12 币。最老一笔 9 币滑出，新成交 19 币滑入。窗口长度不变，新均价是多少？","hint":"从旧总额中减一笔、加一笔，再除以窗口长度。","options":["14 币","16 币","10 币","13 币"],"explain":"原总额为 60，更新后变为 60−9＋19＝70。除以 5 得 14。保留滚动总额和移出的价格，每次更新只需常数次运算。"},
+{"ch":7,"sec":"7.1","page":175,"topic":"插入排序","title":"逆序上架","q":"8 个价格互异的鱼箱已按价格从高到低摆好。用标准插入排序改为升序，按每次把已有元素右移一格算 1 次，共需右移几次？","hint":"每个新箱都会插到已经排好的队伍最前面。","options":["28 次","36 次","8 次","56 次"],"explain":"第 2 个箱子需要原来的 1 个右移，第 3 个需要 2 个右移，以此类推。总计 1＋2＋…＋7＝28。"},
+{"ch":7,"sec":"7.1","page":175,"topic":"归并排序","title":"双线分拣","q":"16 个鱼箱被对半递归拆到单箱，再做归并。每层归并时，每个箱子都恰好写到输出缓冲区一次。所有归并共写入几次？","hint":"从长度 1 到长度 16，要翻倍几轮？","options":["64 次","16 次","32 次","256 次"],"explain":"有 4 层归并，区间长度依次变成 2、4、8、16。每层写 16 次，合计 64。一般规模的写入次数为 Θ(n log n)。"},
+{"ch":7,"sec":"7.1","page":176,"topic":"随机快速排序","title":"谁先当船长","q":"对至少 7 个价格互异的箱子随机快排，每轮均匀选枢轴，并将它与其余箱子逐一比较。按价格排序后第 3 和第 7 个箱子会被直接比较的概率是多少？","hint":"只看排名 3 到 7 中最先成为枢轴的是谁。","options":["2／5","1／5","1／2","2／7"],"explain":"排名 3 到 7 的五个箱子中，若第一个枢轴在两端之一，两端就会直接比较。若在中间，两端会永久分开。因此概率为 2／5。"},
+{"ch":7,"sec":"7.1","page":176,"topic":"均匀随机排列","title":"洗乱提货票","q":"从 5 张不同票开始。每轮从尚未固定的前 i 张中选一张放到第 i 位，再令 i 减一。怎样选才能让 120 种结果等可能？","hint":"尚未固定的最后一张也应该有机会留在原位。","options":["每轮在 1 到 i 中独立均匀选","每轮只在 1 到 i−1 中选","每轮只在前两张中选","每轮固定选第 1 张"],"explain":"任一指定排列的概率是 1／5×1／4×1／3×1／2＝1／120。若每轮不许自换，原本就在末位的票永远无法留在末位。"},
+{"ch":7,"sec":"7.1","page":177,"topic":"蓄水池抽样","title":"码头来信","q":"长度未知的消息流只保留 1 条。第 1 条先留下，第 i 条以 1／i 的概率独立替换。读完第 8 条时，保留的是第 3 条的概率多大？","hint":"第 3 条先要入选，还必须躲过后续五轮替换。","options":["1／8","1／3","3／8","1／24"],"explain":"入选概率为 1／3，后续保留概率为 (3／4)×(4／5)×…×(7／8)＝3／8。相乘得 1／8，对其余位置同理。"},
+{"ch":7,"sec":"7.1","page":177,"topic":"同时查找最大最小值","title":"一网两端","q":"有 16 个重量互异的箱子。先两两比较，较轻者分到 A，较重者分到 B，再从 A 找最轻、B 找最重。总共比较多少次？","hint":"每组 8 个，只找一个极值需比较 7 次。","options":["22 次","30 次","24 次","15 次"],"explain":"首轮 8 次。最轻的一定在 A，最重的一定在 B。各做 7 次，共 8＋7＋7＝22，省去了两次完整扫描中的 8 次比较。"},
+{"ch":7,"sec":"7.1","page":178,"topic":"指数搜索","title":"第一盏亮灯","q":"一条可随机访问的无限灯带从 1 编号，前面全暗，随后全亮。已依次探测 1、2、4、8、16、32、64，只有 64 亮。第一盏亮灯还要最少几次探测才能保证找到？","hint":"第一盏亮灯的位置落在 33 到 64。一次探测只有两种结果。","options":["5 次","6 次","31 次","32 次"],"explain":"还有 32 个候选位置，区分它们至少需 log₂32＝5 次探测。对候选区间反复二分，恰能达到下界。"},
+{"ch":7,"sec":"7.1","page":178,"topic":"有序矩阵搜索","title":"货架的右上角","q":"一张 6×6 的价格表每行向右、每列向下严格递增。从右上角找目标 50，当前数为 63。哪一整行或列可以立即安全排除？","hint":"同一列往下，只会遇到更高的价格。","options":["最右列","第一行","最左列","最后一行"],"explain":"最右列的价格都至少为 63，可移除。若当前数偏小，则去掉当前最上行。每步削去一行或一列，m×n 表至多访问 m＋n−1 格。"},
+{"ch":7,"sec":"7.1","page":179,"topic":"斐波那契递归","title":"重复的呼叫","q":"机房用朴素递归算斐波那契数，每次非基础调用都递归计算前两项，无缓存。很大的 n 下，每次调用本身成本近似相同，算第 n 项耗时 50 秒。下一项大约多久？","hint":"调用总数也满足斐波那契型递推，连续两项的比值趋近黄金比例。","options":["81 秒","51 秒","100 秒","25 秒"],"explain":"调用数 T(n)＝1＋T(n−1)＋T(n−2)，给 T 加 1 就得到标准递推。比值趋于 (1＋√5)／2，故约需 50×1.618≈81 秒。滚动保留两项可降到线性次加法。"},
+{"ch":7,"sec":"7.1","page":180,"topic":"最大连续子数组","title":"最旺的连摊日","q":"小摊连续 7 天的净收益为 −3、5、−2、6、−8、4、2。必须选一个非空连续区间，最大总收益是多少？","hint":"维护“恰好在今天结束”的最优收益，比较重新起算和接着昨天。","options":["9 币","17 币","7 币","6 币"],"explain":"每天结尾的最优值依次是 −3、5、3、9、1、5、7。最大值为 9，取第 2 到 4 天，即 5−2＋6。"},
+{"ch":7,"sec":"7.2","page":182,"topic":"识别二的幂","title":"灯串的暗号","q":"机房要判断非负整数 n 是否为 2 的非负整数次幂，包含 1。哪个测试总正确？","hint":"正整数减一时，最低的 1 会变成 0，右边的 0 全部变成 1。","options":["n 为正，且 n 与 n−1 按位与为 0","n 与 n−1 按位与为 0 即可","n 为正且是偶数","n 为正且二进制最低位是 1"],"explain":"n 与 n−1 按位与会消去最低的 1。结果为零说明原整数至多有一个 1，额外排除 0 后恰好只剩一个 1。"},
+{"ch":7,"sec":"7.2","page":182,"topic":"移位与乘法","title":"七箱一捆","q":"结算器可做移位与加减。非负整数 x 代表一箱的价格，各中间结果都不会溢出。如何恰好算出 7 箱的价格？","hint":"先凑成最接近 7 的2 的幂。","options":["把 x 左移 3 位后减 x","把 x 左移 2 位后加 x","把 x 左移 3 位后加 x","把 x 左移 7 位"],"explain":"左移 3 位使数值乘以 8。去掉一箱价格后就是 8x−x＝7x。"},
+{"ch":7,"sec":"7.2","page":182,"topic":"公平硬币模拟","title":"抽一张金票","q":"用独立公平硬币实现恰好 5／16 的中奖率。每轮必须使用相同的固定抛掷次数，且没有别的随机源。最少要抛几次？","hint":"抛 n 次共有 2ⁿ 条等可能记录。想想分母能否整除记录数。","options":["4 次","3 次","5 次","16 次"],"explain":"5／16 已经约分，2ⁿ 必须是 16 的倍数。抛 4 次，把记录当成 0 到 15 的二进制数，取 0 到 4 中奖即可。"},
+{"ch":7,"sec":"7.2","page":183,"topic":"拒绝法模拟","title":"三选一的船签","q":"每轮抛两枚独立公平硬币。正正中奖，两种一正一反的结果落选，反反则重新开始，轮间独立。最终中奖概率与平均抛币次数分别是多少？","hint":"真正结算时，三个等可能的有效结果中只有一个中奖。再算平均轮数。","options":["1／3，8／3 次","1／4，2 次","1／3，4 次","1／2，8／3 次"],"explain":"重来只会延长等待。中奖概率满足 p＝1／4＋p／4，故 p＝1／3。每轮结算概率是 3／4，平均 4／3 轮，每轮 2 次抛币。"},
+{"ch":7,"sec":"7.2","page":183,"topic":"二进制编码","title":"失灵的航标","q":"700 个电子航标中恰有一个失灵。每个检测器可接入任意一组航标，若组内含故障就亮灯。只能同时检测一轮，最少需要几个检测器？","hint":"把每个航标的编号编码成一组不同的灯光模式。","options":["10 个","9 个","11 个","350 个"],"explain":"9 盏灯只有 512 种模式，10 盏有 1024 种。把编号写成 10 位二进制，第 j 个检测器连接该位为 1 的航标。灯光模式就给出故障编号。"},
+{"ch":7,"sec":"7.3","page":184,"topic":"蒙特卡洛定价","title":"四条平行航线","q":"在风险中性测度下模拟出 4 个到期鱼价 30、37、41、50，行权价为 40。固定贴现因子 0.96。用等权样本估算欧式看涨券现价。","hint":"每条航线分别算兑付，再平均和折现。","options":["2.64 币","2.75 币","0 币","5.28 币"],"explain":"四条路径的兑付分别为 0、0、1、10。样本均值为 11／4＝2.75，折现后为 2.64。先平均价格再算兑付会丢掉期权的非线性。"},
+{"ch":7,"sec":"7.3","page":185,"topic":"正态随机数","title":"潮位生成器","q":"U 在开区间 (0,1) 上均匀分布，Φ 为标准正态分布函数。要模拟均值 12、方差 9 的正态潮位，应该输出什么？","hint":"先用反分布函数生成标准正态，再按标准差缩放。","options":["12＋3Φ⁻¹(U)","12＋9Φ⁻¹(U)","12＋3Φ(U)","9＋12Φ⁻¹(U)"],"explain":"Φ⁻¹(U) 不超过 z 的概率等于 U 不超过 Φ(z) 的概率，即 Φ(z)。因此它服从标准正态。乘以 3 后方差为 9，再加 12 调整均值。"},
+{"ch":7,"sec":"7.3","page":186,"topic":"接受拒绝采样","title":"把白噪声染色","q":"在 0 到 1 上从均匀分布提出候选值 x，目标密度为 f(x)＝2x。用最小的常数包络，候选值恰取 0.7 时，接受概率是多少？","hint":"包络的高度至少为密度的最大值。给定候选值后，用目标密度除以包络高度。","options":["70%","35%","50%","100%"],"explain":"均匀候选密度为 1，最小包络高度是 2。接受率为 2x／2＝x，所以给定 x＝0.7 时接受率为 70%。50% 是对所有候选取平均的结果。"},
+{"ch":7,"sec":"7.3","page":186,"topic":"蒙特卡洛误差","title":"再借几台机","q":"4096 条独立同分布的航线使均值估计的标准误为 0.6。单条航线的方差不变，想把标准误降到 0.2，总共需要多少条独立航线？","hint":"标准误与样本数的平方根成反比。","options":["36,864 条","12,288 条","16,384 条","32,768 条"],"explain":"均值标准误为 σ／√n。新目标是原先的三分之一，需要把总样本数乘以 3²，即 4096×9＝36,864。"},
+{"ch":7,"sec":"7.3","page":187,"topic":"对偶变量","title":"一正一反的风","q":"一对模拟收益 X、Y 的边际方差都为 16，相关系数为 −0.5。用两者的平均值作估计，这个平均值的方差是多少？","hint":"先算协方差，再把和的方差除以 4。","options":["4","8","12","16"],"explain":"协方差为 −0.5×4×4＝−8。平均值方差为 (16＋16−16)／4＝4。若两者独立，平均值方差会是 8。"},
+{"ch":7,"sec":"7.3","page":187,"topic":"矩匹配","title":"重新标定仪表","q":"一批样本的均值是 3，按样本总数作分母算得标准差为 2。要用递增的仿射变换 y＝ax＋b（a＞0）把均值调为 0、标准差调为 1，样本值 7 应变成多少？","hint":"先平移去中心，再按标准差缩放。","options":["2","3.5","4","5"],"explain":"每个值都改成 (x−3)／2，新样本均值为 0，方差为 1。7 对应 (7−3)／2＝2。匹配这两项并不保证样本已经服从正态分布。"},
+{"ch":7,"sec":"7.3","page":187,"topic":"控制变量","title":"借一道已知答案","q":"同批模拟得到目标券均价 13.4 币、参照券均价 9.5 币。参照券理论均价为 10 币。取控制系数 0.8，按“目标减去系数乘参照误差”修正，结果是多少？","hint":"参照误差用模拟值减理论值。参照偏低时，目标应往上修正。","options":["13.8 币","13.0 币","13.9 币","12.9 币"],"explain":"参照误差是 9.5−10＝−0.5，修正为 13.4−0.8×(−0.5)＝13.8。参照误差的期望为零，固定系数下修正不改变估计的期望。"},
+{"ch":7,"sec":"7.3","page":187,"topic":"重要性采样","title":"让罕见风暴常来","q":"某风暴在原模型里概率为 2%，在抽样模型里改为 20%。风暴发生就赔 100 币，其余时候赔零。按是否风暴这两个状态抽样，在求平均之前，一条风暴样本的加权赔款是多少？","hint":"用原概率除以抽样概率，这一权重会抵消过度抽样。","options":["10 币","100 币","2 币","1,000 币"],"explain":"样本权重为 0.02／0.20＝0.1，乘赔款 100 得 10。抽样时 20% 的样本贡献 10，故平均贡献的期望为 2，等于原模型的期望赔款。"},
+{"ch":7,"sec":"7.3","page":188,"topic":"数值估计希腊字母","title":"拨动报价一格","q":"用相同随机数做三次模拟。现货为 48、50、52 时，期权估价分别为 4.2、5.0、6.2。中心差分得到的 Delta 和 Gamma 各是多少？","hint":"一阶差分除以两倍步长，二阶差分除以步长的平方。","options":["0.5 和 0.1","1.0 和 0.2","0.5 和 0.4","0.4 和 0.6"],"explain":"步长 h＝2。Delta≈(6.2−4.2)／4＝0.5，Gamma≈(6.2−2×5.0＋4.2)／4＝0.1。复用随机数通常能让相邻报价的差更稳定。"},
+{"ch":7,"sec":"7.3","page":188,"topic":"蒙特卡洛估算圆周率","title":"海图上的圆","q":"在边长 2 的正方形海图内均匀撒下 2,000 个独立标记，其中 1,566 个落入内切圆。用面积比估计 π。","hint":"圆半径为 1，正方形面积为 4。估计圆占整幅图的比例。","options":["3.132","3.166","0.783","1.566"],"explain":"内切圆面积为 π，落入圆内的概率为 π／4。用 1,566／2,000 近似该概率，乘回 4 得 3.132。"},
+{"ch":7,"sec":"7.3","page":190,"topic":"显式有限差分","title":"冰库传热","q":"一维热方程 uₜ＝uₓₓ，采用前向时间、中心空间差分。旧时间层相邻三点从左到右为 8、12、4，且 Δt／Δx²＝0.25。下一步中间点是多少？","hint":"原中间值加上 0.25 倍的二阶差分。","options":["9","8","10","6"],"explain":"二阶差分的分子是 8−2×12＋4＝−12。新中间点为 12＋0.25×(−12)＝9。左右权重各为 0.25，中心权重为 0.5。"},
+{"ch":7,"sec":"7.3","page":191,"topic":"显式差分稳定性","title":"网格不能只加密一边","q":"一维热方程 uₜ＝uₓₓ 的标准显式格式，原先 Δt／Δx²＝0.4。把空间步长减半，要保持这个比值不变，时间步长应改为原来的多少？","hint":"空间步长位于分母，并且要平方。","options":["四分之一","二分之一","两倍","不变"],"explain":"新空间步长的平方只剩原来的四分之一，所以时间步长也要缩至四分之一。若时间步长不变，比值将升到 1.6，超过稳定界 0.5。"},
+{"ch":7,"sec":"7.3","page":191,"topic":"隐式差分与 Crank–Nicolson","title":"把新旧时间对半分","q":"求解热方程时，把新旧两个时间层的空间二阶差分等权平均，用它更新温度。这个格式叫什么？","hint":"全用旧层是显式欧拉，全用新层是隐式欧拉，题中各取一半。","options":["Crank–Nicolson 格式","前向欧拉格式","后向欧拉格式","只在空间做一次线性插值"],"explain":"Crank–Nicolson 对时间区间两端的空间算子取平均，因此含未知的新层数值，需要联立求解。对光滑解，其时间离散误差为二阶。"},
+{"ch":7,"sec":"7.1","page":171,"topic":"渐近上界、下界与紧界","title":"航线复杂度贴纸","q":"船务程序的运行时间满足 3n²≤T(n)≤7n²，对所有足够大的 n 成立。哪一项精确给出其渐近紧界？","hint":"把大 O 的上界条件和大 Ω 的下界条件同时使用。","options":["Θ(n²)","Θ(n)","Θ(n² log n)","Θ(n³)"],"explain":"T 既是 O(n²)，也是 Ω(n²)，两者合起来正是 Θ(n²)。虽然它也有 O(n³) 这样的宽松上界，但 n³ 不是紧界。"},
+{"ch":7,"sec":"7.1","page":172,"topic":"平均时间与最坏时间","title":"只丢一张鱼票","q":"n 张鱼票依次摆放，目标恰好出现一次，位置均匀随机。从第一张开始逐张检查，找到就停。最坏和平均检查次数分别是多少？","hint":"最坏在末尾，平均要把每种可能的位置都算进去。","options":["n 和 (n＋1)/2","n 和 n/2","n−1 和 (n−1)/2","n 和 log₂n"],"explain":"目标在第 i 张就检查 i 次。因此最坏是 n，平均是 (1＋…＋n)/n＝(n＋1)/2。两者都是线性阶，但精确次数不同。"},
+{"ch":7,"sec":"7.1","page":172,"topic":"主定理的三种增长情形","title":"拆箱与装箱","q":"对 n 为 2 的幂，T(n)＝2T(n/2)＋f(n)，T(1)＝1。把合并成本 f 依次改为 1、n、n²，三个总成本的紧界依次是什么？","hint":"分治树每深入一层子问题数量翻倍，规模减半。","options":["Θ(n)、Θ(n log n)、Θ(n²)","Θ(log n)、Θ(n)、Θ(n²)","Θ(n)、Θ(n²)、Θ(n³)","三个都是 Θ(n log n)"],"explain":"叶子共有 n 个。三种情形下，第 i 层合并成本分别为 2ⁱ、n、n²/2ⁱ。累加到 log₂n 层，分别由叶层、全部同量级的层、根层决定。"},
+{"ch":7,"sec":"7.1","page":172,"topic":"二分查找的递推分析","title":"一次只追半船","q":"在有序且可随机访问的 n 个船号中二分查找。每次读中点，再决定是否进入某一半。最坏情况下的递推和紧界是哪一组？","hint":"左右两半只需继续查一半。","options":["T(n)＝T(⌊n/2⌋)＋Θ(1)，Θ(log n)","T(n)＝2T(⌊n/2⌋)＋Θ(1)，Θ(n)","T(n)＝T(n−1)＋Θ(1)，Θ(n)","T(n)＝T(⌊n/2⌋)＋Θ(n)，Θ(n)"],"explain":"最坏候选数每次约减半，读中点和比较只需常数成本。连续二分约 log₂n 次便缩到一个位置，因此最坏时间为 Θ(log n)。"},
+{"ch":7,"sec":"7.1","page":172,"topic":"不用额外寄存器交换整数","title":"只有两个空位","q":"两个不同寄存器存整数 x 和 y，运算不会溢出。先执行 x←x＋y，再执行 y←x−y。最后哪一步能完成交换？","hint":"记原值为 a、b，追踪第二步后寄存器里还有什么。","options":["x←x−y","x←y−x","y←x−y","x←x＋y"],"explain":"前两步后 x＝a＋b，y＝a。再令 x←x−y 就有 x＝b。若加法可能溢出，应避免这个写法。两个独立整数寄存器也可用三次按位异或完成交换。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"霍纳法及乘法次数","title":"最短的计价链","q":"对一般 n 次稠密多项式，阿橘用霍纳法从最高次系数开始，依次读到常数项。按标准写法，需要多少次乘法和多少个累加寄存器？","hint":"把当前已算好的高次部分整体乘以 x，再加下一个系数。","options":["n 次乘法、1 个累加寄存器","n＋1 次乘法、n 个累加寄存器","n(n＋1)/2 次乘法、1 个累加寄存器","log₂n 次乘法、2 个累加寄存器"],"explain":"起始值 b＝aₙ。i 从 n−1 降到 0，每次执行 b←bx＋aᵢ，共 n 步，每步恰有一次乘法。于是时间为 Θ(n)，额外空间为 Θ(1)。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"整列移动平均与窗口复用","title":"还没凑齐一窗","q":"有 m 条连续报价，可随机访问，窗宽 n 满足 1≤n≤m。只在窗口完整时输出均值。需要输出几个数，如何在线性时间完成？","hint":"先填满一窗，之后每次只换一进一出。","options":["m−n＋1 个，首窗求和后滚动加减","m−n 个，丢掉首窗","m 个，不足处补零","n 个，只看首尾两窗"],"explain":"完整窗口从第 n 条结束到第 m 条结束，共 m−n＋1 个。首窗求和花 n 步，后续每步减掉出窗值、加上入窗值，再除以 n。总时间 Θ(m)，不计输入输出只需常数额外空间。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"插入排序的平均与最坏成本","title":"鱼箱的逆序对","q":"n 个价格互异的鱼箱均匀随机排列。用标准插入排序，每次将已有元素右移一格记一步。平均及最坏移动次数分别是多少？","hint":"右移相当于消掉一个逆序对。","options":["n(n−1)/4 和 n(n−1)/2","n(n−1)/2 和 n(n−1)","n/2 和 n","n log₂n 和 n²"],"explain":"每对元素有一半概率逆序，按期望线性性，平均逆序数为 n(n−1)/4。全逆序达到最大值 n(n−1)/2。故平均、最坏时间均为 Θ(n²)，已排好序时只需线性扫描。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"归并排序的平均与最坏成本","title":"两条有序传送带","q":"把 n 个不同船号对半递归拆分，每次将两个有序段线性归并，不跳过已排序的段。平均与最坏时间的紧界分别是多少？","hint":"每层要把全部船号归并一遍。","options":["均为 Θ(n log n)","平均 Θ(n)，最坏 Θ(n²)","均为 Θ(n²)","平均 Θ(n log n)，最坏 Θ(n²)"],"explain":"每次比较两段最前面的船号，将较小者移到输出带，直至一段耗尽后复制余项。每层 Θ(n)，共 Θ(log n) 层。次序会改变具体比较数，但不改变渐近阶。"},
+{"ch":7,"sec":"7.1","page":174,"topic":"快速排序的期望与最坏成本","title":"最偏的一刀","q":"对 n 个互异数快排，每个子数组独立均匀选枢轴，与该段其余元素逐一比较。期望比较次数与最坏比较次数分别是什么量级？","hint":"比较两个排名相隔 d 的元素，先看它们被直接比较的概率。","options":["Θ(n log n) 和 Θ(n²)","Θ(n) 和 Θ(n log n)","均为 Θ(n log n)","均为 Θ(n²)"],"explain":"排名相隔 d 的一对会直接比较，当且仅当区间中先选到的枢轴是两端之一，概率 2/(d＋1)。有 n−d 对，求和得 Θ(n log n)。若每次恰选极值，一侧总是空的，比较总数为 n(n−1)/2。"},
+{"ch":7,"sec":"7.1","page":176,"topic":"随机键排序与线性洗牌","title":"随机签的代价","q":"给 n 张不同鱼票各发一个从 (0,1) 独立均匀抽出的随机数，以此为键做归并排序。与每轮从剩下的票中等概率交换一张到定位处相比，哪种说法正确？","hint":"连续独立的随机键几乎必然没有并列。","options":["均匀性相同，归并需 Θ(n log n)，交换需 Θ(n)","按随机键排序会偏爱最初在前的票","交换法必须用 Θ(n²) 次操作","两种方法都只能生成偶排列"],"explain":"随机键的联合分布在任意重排下不变，所以每种顺序概率都是 1/n!。逐位交换也给出 1/n×1/(n−1)×…×1＝1/n!，且只用线性步数。有限精度的随机键若常并列，须额外处理。"},
+{"ch":7,"sec":"7.1","page":177,"topic":"同时找最大最小及奇数情形","title":"最后多出一箱","q":"17 个重量互异的箱子。先把一箱同时设为当前最重和最轻，余下两两一组。每组先内部比较，再分别挑战两项纪录。共比较几次？","hint":"每对只让轻的挑战最轻，让重的挑战最重。","options":["24 次","23 次","25 次","32 次"],"explain":"剩 8 对，每对比较 3 次，共 24 次。一般奇数 n 需 3(n−1)/2 次。偶数 n 可先比较前两箱建立纪录，再处理余下各对，共 3n/2−2 次，都不超过 3n/2。"},
+{"ch":7,"sec":"7.1","page":178,"topic":"未知边界的指数定位与二分","title":"雾里的第一盏灯","q":"灯带从 1 开始，先全灭再全亮，第一盏亮灯在未知位置 k，可按编号直接查询。如何使任意 k 所需查询次数都是 O(log(k＋1))？","hint":"在没有上界时，先把搜索半径成倍增加。","options":["依次查 1、2、4、8…，首次见亮后在上个暗点与亮点之间二分","逐个查到见亮","只查编号为平方数的灯，再逐个回退","先假定第 100 盏一定亮"],"explain":"若第 1 盏亮就结束。否则首次亮点编号小于 2k，翻倍定位花 O(log k) 次。余下区间长度至多 k，再二分也只需 O(log k) 次。若是有限数组，还需把越界信号当成右边界并验证答案。"},
+{"ch":7,"sec":"7.1","page":179,"topic":"斐波那契的线性递推与快速幂","title":"最后一对船号","q":"F₀＝0、F₁＝1，后续每项为前两项之和。若只按整数算术操作计成本，希望用 O(log n) 次操作求 Fₙ，哪条策略能做到？","hint":"把相邻两项打包成向量，找一步递推所用的固定矩阵。","options":["对两行分别为 (1,1)、(1,0) 的矩阵做二进制快速幂","展开无缓存的二叉递归","从 0 到 n 逐项滚动相加","递归并缓存每个较小的下标"],"explain":"该矩阵把 (Fₖ₊₁,Fₖ) 变成 (Fₖ₊₂,Fₖ₊₁)。求其 n 次幂乘 (1,0)，第二项即 Fₙ。指数减半取整，只递归一次再平方，奇数时补乘原矩阵，乘法次数为 O(log n)。若按位计成本，整数增长也要计入。"},
+{"ch":7,"sec":"7.1","page":180,"topic":"最大非空连续区间与端点","title":"收益最高的起止日","q":"按第 1 至第 6 日排列，净收益是 4、−7、6、−2、5、−10。前缀和从第 0 日的 0 开始。一次扫描应返回哪个最大收益区间及其总和？","hint":"以今天为右端点，应减掉此前最小的前缀和，别把今天也算进去。","options":["第 3 至 5 日，9","第 1 至 5 日，6","第 3 至 3 日，6","第 3 至 5 日，11"],"explain":"前缀和依次为 0、4、−3、3、1、6、−4。第 5 日的 6 减去第 2 日的 −3，得到最大值 9。每次先用旧最小值更新答案并同时保存两端，再更新最小值及其位置。这样全负输入也不会误选空段。"},
+{"ch":7,"sec":"7.2","page":182,"topic":"逐位比较实现任意给定中奖率","title":"不必等到最后一位","q":"已知目标概率 p 在 0 与 1 之间，可逐位查询其二进制小数。每抛一次独立公平硬币产生一个随机位，拼成 U 的小数位。哪种方法对任意这样的 p 都能几乎必然在有限步内给出恰好 p 的中奖率？","hint":"均匀随机数 U 小于 p 的概率恰为 p。","options":["逐位比较，首个差异处 U 的位较小就赢，较大就输","只要任一位相同就赢","固定抛 10 次并截断任意 p","一出现 1 就赢"],"explain":"公平位生成的 U 在单位区间均匀。前 k 位都相同的概率为 2 的负 k 次方，故几乎必然终止，平均比较 2 位。若 p 有有限展开，可在末位仍相等时直接判输。固定抛 n 次只适合分母能整除 2ⁿ 的概率。"},
+{"ch":7,"sec":"7.2","page":183,"topic":"一次并行检测与编号解码","title":"哪盏航标坏了","q":"512 个航标编号 1 到 512，每个编号写成 10 位二进制。有且仅有一个故障。第 j 盏检测灯在故障编号从右数第 j 位为 1 时发亮。仅第 1、4、7、9 盏亮，故障编号是？","hint":"从右数第一位权重为 1，每向左一位权重翻倍。","options":["329","328","337","265"],"explain":"把亮灯位相加得到 2⁰＋2³＋2⁶＋2⁸＝1＋8＋64＋256＝329。每盏灯可同时检测对应位为 1 的整组航标，所以只需一轮。若改用 0 到 511 编号，9 盏灯就足够。"},
+{"ch":7,"sec":"7.3","page":184,"topic":"蒙特卡洛生成终价与看涨定价","title":"先造一条航线","q":"无分红 BS 模型，年利率 r，年化波动率 σ。只需为 T 年后的欧式看涨估价，抽得标准正态 Z。哪项是风险中性测度下对任意正期限都适用的终价抽样式？","hint":"对数价格的漂移比价格增长率少半个方差率。","options":["S₀ exp((r−σ²/2)T＋σ√T Z)","S₀ exp(rT＋σ√T Z)","S₀ exp((r−σ²/2)T＋σT Z)","S₀＋rT＋σ√T Z"],"explain":"对数终价的方差为 σ²T，均值为 ln S₀＋(r−σ²/2)T。每条路径算 max(终价−K,0)，取均值再贴现。普通欧式券只需一次步进。路径依赖券需模拟中间状态，提前行权还需估计继续持有的价值。"},
+{"ch":7,"sec":"7.3","page":186,"topic":"指数候选拒绝采样生成标准正态","title":"给半个钟形补一边","q":"只用独立均匀数生成标准正态。令 U 在 (0,1) 上均匀，先取 X＝−ln U，X 的密度是 exp(−x)，x≥0。以 exp(−(X−1)²/2) 的概率接受，否则重抽。接受后的数还应怎么处理？","hint":"把候选密度与接受概率相乘，看看所得形状和支持区间。","options":["独立公平地决定正负号","直接用正值作为标准正态","减去 1 就是标准正态","平方后作为标准正态"],"explain":"接受后的密度正比于 exp(−x)exp(−(x−1)²/2)，即半轴上的 exp(−x²/2)。这是标准正态的绝对值。补上独立等概率的正负号才得到标准正态 Z，再取 μ＋σZ 可生成所需均值与方差。"},
+{"ch":7,"sec":"7.3","page":186,"topic":"独立样本均值的方差与标准误","title":"误差条分两层","q":"每次模拟的收益方差为 25。对 100 条独立同分布的路径取平均，样本均值的方差和标准误分别是多少？","hint":"方差除以样本量，标准误再开方。","options":["0.25 和 0.5","0.5 和 0.25","2.5 和 0.5","0.05 和 0.25"],"explain":"总和的方差为 100×25。平均值要再除以 100，方差就除以 100²，因此得到 25/100＝0.25。标准误是均值的标准差，为 0.5。不要混用 σ²/M 和 σ/√M。"},
+{"ch":7,"sec":"7.3","page":187,"topic":"对偶路径与负协方差","title":"同一阵风倒着吹","q":"给定一整条由独立标准正态冲击生成的路径，阿橘想构造对偶路径并将两条收益取平均。哪种做法保持单条路径的冲击分布，并有机会借负相关降方差？","hint":"标准正态关于 0 对称。","options":["把同一组冲击逐项取相反数","每个冲击都改成绝对值","只保留第一条的盈利样本","把每个冲击都放大两倍"],"explain":"Z 与 −Z 同分布，逐项取反保持整条路径所需的正态联合分布。若两条收益的协方差为负，平均值的方差小于两条独立路径均值的方差。非单调兑付未必满足负相关。"},
+{"ch":7,"sec":"7.3","page":188,"topic":"低差异序列与准蒙特卡洛","title":"让采样点铺满海面","q":"同样只算 1,024 条路径，阿橘打算用 Sobol 低差异点替代独立均匀数。对一般被积函数，哪条说法准确？","hint":"区分空间覆盖的均匀程度与抽样独立性。","options":["改善覆盖可降低积分误差，但不能直接套独立样本标准误","任何被积函数都保证误差恰为 1/1024","低差异点天然独立同分布","必须把每个点的收益改成相反数"],"explain":"低差异点通过更均匀地覆盖积分区域来减少空隙和聚集。在适当光滑性与维度下，误差可能优于普通随机抽样。确定性点没有独立样本假设，可用多次独立随机化后的整体估计量来评估误差。"},
+{"ch":7,"sec":"7.3","page":189,"topic":"价格与时间网格及边界条件","title":"逆着日历报价","q":"把欧式券定价方程变成热方程，用剩余时间 τ 作时间坐标。已给到期兑付和截断价格区间两端的边界值。网格上应该先填哪一层？","hint":"日历到期日对应的剩余时间为零。","options":["τ＝0 先填变换后的到期兑付","从今天的未知价格开始填","所有内部格子都填行权价","只填终点，不需要两端边界"],"explain":"有限差分用网格近似连续导数。到期条件在剩余时间坐标下是初值。每层结合空间两端给定的边界条件，沿 τ 增大的方向推进到今天，再还原原坐标和价格。"},
+{"ch":7,"sec":"7.3","page":191,"topic":"隐式后向欧拉格式","title":"冰库里只剩一格","q":"热方程 uₜ＝uₓₓ 的网格只有一个内部点，两端恒为 0，内部旧值 12，Δt/Δx²＝1。采用后向欧拉和中心空间差分，内部新值是多少？","hint":"把空间二阶差分写在新时间层，未知量会出现在等式两侧。","options":["4","−12","0","6"],"explain":"写新值为 v。隐式更新满足 v−12＝0−2v＋0，因此 v＝4。多个内部点时，邻点的新值也未知，需要联立解三对角线性方程组。此热方程的后向欧拉法无条件稳定，但仍有离散误差。"},
+{"ch":7,"sec":"7.3","page":191,"topic":"显式差分的时空步数与稳定条件","title":"时间格还是空间格","q":"一维热方程 uₜ＝uₓₓ 采用标准显式差分，原有 Δt/Δx²＝0.3。时间与空间的总区间不变。哪项调节会使它违反常用稳定条件？","hint":"时间步数翻倍会让 Δt 减半，空间步数翻倍会让 Δx² 缩至四分之一。","options":["仅把空间步数翻倍","仅把时间步数翻倍","空间步数翻倍且时间步数变四倍","仅把时间步数变四倍"],"explain":"显式更新三点权重是 α、1−2α、α，其中 α＝Δt/Δx²，通常要求 α≤1/2。单独加密空间使 α＝1.2，可能放大高频误差。另三项分别为 0.15、0.3 和 0.075，均满足条件。"}
+]</script>
+<script>
+(() => {
+'use strict';
+const $=s=>document.querySelector(s),root=$('#root');
+const stations=[
+ ['入职大厅','面试沟通与建模假设','🎓','#307972'],
+ ['海盗码头','逻辑、对称与证明','🏴‍☠️','#89442a'],
+ ['星盘学院','微积分与线性代数','🔭','#493576'],
+ ['概率鱼市','条件概率、分布与期望','🐠','#1d7793'],
+ ['潮汐灯塔','随机过程与随机微积分','⛵','#304f8f'],
+ ['期权交易所','定价、希腊字母与风险','📈','#167462'],
+ ['算法机房','算法、模拟与数值方法','💻','#774370']
+];
+const missions=[
+ ['契','招聘官白爪','你说两艘船都能准时？先告诉我，哪几条假设是你自己加的。','白爪把船员证推过来。「以后船长再说“显然”，记得问他凭什么。」'],
+ ['灯','海盗船长','这盏灯只能照亮两只猫。给你一张空海图，找条让大伙儿都过得去的路。','船长在桅杆上挂起了灯。「知道哪条路能走，还能证明没有更快的。服了！」'],
+ ['星','观星师阿七','风把星盘的刻度磨掉了。帮我算出误差最小的位置，把航线重新画上去。','阿七给星盘刻下最后一道线。「看，北边那颗星正好落在你的刻度上。」'],
+ ['鱼','摊主小满','收摊前还有一箱鱼。先算清楚开箱的机会，再决定愿意出多少钱。','小满把算盘拨回零。「今天亏一箱也没事，我知道一百箱的账怎么算了。」'],
+ ['潮','守塔员灰尾','船每拍都随浪漂一格。先到外海还是先回港？替我把这个问题写进值班簿。','灰尾在海图两端画了圈。「先写清边界，中间的潮水才有了方向。」'],
+ ['衡','交易员可可','我答应按约定的价格卖鱼。明天无论涨跌，今天该备多少鱼、留多少现金？','可可对了两遍账。「涨也能交货，跌也能交货。今晚终于能睡个好觉。」'],
+ ['算','机房长卷毛','开市前要把整条航线算完。省下每一次多余的遍历，也别让模拟误差悄悄溜进报价。','卷毛按下回车，新报价抢在开市铃前亮了。「来，第一班岗交给你了。」']
+];
+const seal=c=>'<span class="stamp" aria-label="港口印章">'+missions[c-1][0]+'</span>';
+function dialogue(c,done){
+ const [,cat,before,after]=missions[c-1];
+ return '<div class="cast">'+(done?seal(c)+after:'<strong>'+cat+'</strong>「'+before+'」')+'</div>';
+}
+const bank=JSON.parse($('#bank').textContent);
+const bookMap=[[1,1,"建立跨学科基础","1-1"],[1,1,"模拟面试与复述","1-2"],[1,2,"倾听并澄清题意","1-3"],[1,2,"讲清分析过程","1-4"],[1,2,"建立并说明合理假设","1-5"],[2,3,"逆向归纳与投票分配","2-1,2-38"],[2,4,"捕食转化与人数奇偶","2-2"],[2,5,"限载过桥与返程最优","2-3"],[2,5,"基于公开发言反推日期","2-4"],[2,6,"双色配对的分差与游戏定价","2-5,2-41"],[2,7,"不均匀计时物的双端燃烧","2-6"],[2,7,"异重物的三次称量与轻重判定","2-7,2-39"],[2,9,"阶乘末尾的零","2-8"],[2,9,"限赛道选出前三与场次下界","2-9,2-40"],[2,10,"无限幂塔的不动点","2-10"],[2,10,"三维装填的分块染色","2-42"],[2,10,"去同色角格的铺砖障碍","2-11"],[2,11,"双立方体日历的数字配置","2-12"],[2,12,"一次问答区分真假守卫","2-13"],[2,13,"双锁交接的最少往返","2-14"],[2,13,"异色替换后最后一枚的颜色（偶数初值）","2-51"],[2,13,"异色替换后最后一枚的颜色（奇数初值）","2-15,2-51"],[2,14,"用亮灭和余温区分四个开关","2-16,2-43"],[2,15,"匿名汇总与平均数","2-17,2-44"],[2,15,"盲分硬币和翻面对称","2-18"],[2,16,"三筐错签与最少抽样","2-19,2-52"],[2,17,"用一位共享状态记录全员到访","2-20"],[2,17,"首尾配对求整数和","2-21"],[2,18,"连续平方和与差分验证","2-54"],[2,18,"圆盘的三块等和切割","2-45"],[2,18,"由和与平方和恢复两枚缺号","2-22"],[2,19,"单次称量定位一袋异常币","2-23"],[2,19,"双易碎物找阈值的最坏次数","2-24"],[2,21,"黑箱取物的最坏保证","2-25"],[2,21,"握手图的重复度数","2-26,2-46"],[2,21,"六点两色边的同色三角形","2-27"],[2,22,"方形区域内三点的圆形覆盖","2-28,2-47"],[2,22,"五袋多重币的平衡三进制编码","2-29,2-48"],[2,24,"顺序发言的双色帽策略","2-30,2-49"],[2,24,"顺序发言的三色帽策略","2-49"],[2,25,"模九与十进制数字和","2-31"],[2,25,"模十一与交错数字和","2-53"],[2,26,"三色转化的模三不变量","2-32"],[2,27,"拆币总分及其不变性","2-33"],[2,28,"矩形分割的总次数","2-34"],[2,29,"空油箱环游的起点存在性","2-35,2-50"],[2,31,"平方根的无理性反证","2-36"],[2,31,"同时猜多色帽的余数策略","2-37"],[3,33,"从差商极限得到导数","3-59"],[3,33,"乘积、商与复合幂的求导法则","3-60"],[3,34,"底数与指数同时为对数的求导","3-1,3-31"],[3,35,"利用对数函数的单调性比较互换底数与指数的幂","3-2"],[3,36,"指数与幂函数在无穷远的比值","3-32"],[3,36,"零点附近幂与对数的乘积极限","3-33"],[3,37,"对数函数的原函数","3-34"],[3,37,"正割函数的定积分","3-35"],[3,38,"等半径正交圆柱的重合体积","3-36,3-7"],[3,39,"匀速堆积下由相邻路程反推时间","3-37,3-8"],[3,40,"标准正态变量为正时的条件均值","3-9"],[3,40,"多变量函数沿轨迹的链式求导","3-10"],[3,41,"平方后用极坐标计算半轴高斯积分","3-38,3-12"],[3,42,"麦克劳林展开与截断误差","3-13,3-14"],[3,42,"由欧拉公式计算虚数的虚数次幂","3-39"],[3,43,"用泰勒余项证明伯努利不等式","3-40"],[3,44,"牛顿法估算平方根并核验精度","3-41,3-15"],[3,45,"求根方法对照及二分与割线的更新","3-42"],[3,46,"约束最优化求原点到平面的距离","3-43"],[3,47,"直接分离变量求变系数初值问题","3-44"],[3,47,"先代换再分离变量求隐式通解","3-45"],[3,48,"乘积分因子解一阶线性初值问题","3-46"],[3,49,"二阶齐次方程的特征根与实通解","3-47,3-19"],[3,50,"常数项驱动的二阶非齐次方程","3-48"],[3,50,"一次多项式驱动的二阶非齐次方程","3-49"],[3,51,"以向量投影求未知相关系数双边界","3-50"],[3,52,"从最小二乘目标推导正规方程并用 QR 回代","3-51,3-23,3-24"],[3,53,"线性回归估计最优的假设","3-52"],[3,54,"二阶和三阶行列式的展开","3-53,3-25"],[3,55,"求矩阵的全部特征值和对应特征方向","3-54,3-26"],[3,56,"用相关矩阵半正定性求双边界","3-55"],[3,57,"用 LU 做消元及用三角因子还原协方差","3-29,3-30"],[3,57,"构造给定相关系数的两个标准正态变量","3-56"],[3,57,"通过三角分解合成指定均值和协方差的多元正态","3-57"],[3,58,"利用奇异值分解合成多元正态","3-58"],[4,59,"集合事件的并与补","4-1"],[4,60,"等可能样本、集合交并与指示变量","4-51"],[4,61,"多一次独立尝试的胜率","4-2"],[4,61,"无放回比点数与平局判负","4-3"],[4,62,"随机错座后的末位归属","4-4"],[4,63,"圆周样本的半圆覆盖","4-5,4-52"],[4,64,"任意不超过半周的短弧覆盖","4-52"],[4,65,"五张牌中四张同值","4-8"],[4,65,"五张牌中三张同值另两张成对","4-7"],[4,65,"五张牌中两对与异值散牌","4-6,4-53"],[4,66,"走一阶或两阶的路径计数","4-9,4-54"],[4,67,"满足多数覆盖的最少项目数","4-10,4-55"],[4,67,"最优覆盖方案中每人的项目数","4-55"],[4,68,"逐轮淘汰中最强两人决赛相遇","4-11,4-56"],[4,69,"容斥求全体错配概率","4-12"],[4,71,"生日碰撞概率首次过半的人数","4-13,4-57"],[4,71,"共轭幂配对锁定远端小数位","4-14"],[4,72,"立方末两位的模运算与计数","4-15"],[4,73,"至少有一个符合的条件概率","4-16"],[4,73,"独立抽看一个后得到的条件概率","4-58"],[4,74,"等到首次成功才停止的群体比例","4-17"],[4,74,"连续命中后的类型后验概率","4-18"],[4,75,"未知偏向的二元信号去偏","4-19"],[4,75,"第三次投掷的条件排名","4-20"],[4,76,"新一次投掷刷新历史最佳的概率","4-59"],[4,76,"首次撞号最可能出现的位置","4-21"],[4,78,"三次离散抽样严格递增","4-22"],[4,78,"知情者揭晓空箱后的选择策略","4-23"],[4,78,"换箱的胜率","4-23"],[4,79,"多分支消亡概率与不动点选择","4-24,4-60"],[4,79,"指定颜色最先耗尽且另两色仍有余量","4-25,4-61"],[4,80,"轮流产生相邻双色信号的先手胜率","4-26"],[4,81,"单个目标不重抽时的顺序选择和输率","4-27,4-62"],[4,81,"每轮重抽时的顺序选择和输率","4-27,4-62"],[4,81,"双目标随机分布时的重抽决策","4-28,4-63"],[4,82,"双目标相邻时的重抽决策","4-29,4-63"],[4,82,"不放回均分使各组各得一件指定物","4-30"],[4,83,"两端吸收的公平与有偏游走","4-31,4-64"],[4,84,"强化抽样的指定命中次数与一般分布","4-32,4-65"],[4,85,"分段独立条件下的到达概率","4-33"],[4,86,"离散分布与二项计数","4-34"],[4,87,"离散均匀分布的均值与方差","4-77"],[4,87,"泊松计数的概率与方差","4-78"],[4,87,"几何分布与首次成功","4-79"],[4,87,"负二项分布与第 r 次成功","4-80"],[4,88,"两次独立到达能否相遇","4-35"],[4,88,"连续均匀分布的密度与方差","4-81"],[4,88,"正态分布的标准化与密度","4-82"],[4,88,"指数等待与 Gamma 分布的参数","4-83"],[4,88,"Beta 分布的形状与矩","4-84"],[4,89,"随机两刀切分后能否围成三角形","4-36"],[4,90,"泊松到达的前向等待时间","4-37,4-66"],[4,90,"回望上一班的时间与长间隔偏差","4-66"],[4,91,"标准正态一至四阶矩与矩母函数","4-38,4-67"],[4,92,"线性组合方差及协方差","4-39"],[4,93,"随机打结后闭环数的期望","4-40"],[4,94,"最小方差对冲比率","4-41,4-68"],[4,94,"触发续局奖励的总期望","4-42"],[4,95,"翻到第一张指定牌的期望位置","4-43"],[4,95,"任意个均匀变量之和不超过一的概率","4-44,4-69"],[4,97,"等概率收集全部品种的平均次数","4-45"],[4,97,"固定次数后不同品种数的期望","4-46"],[4,98,"等概率投放后的空箱数期望","4-70"],[4,98,"至少一次违约的概率范围","4-71"],[4,98,"违约指标的可行相关区间","4-47,4-72"],[4,99,"最大值的分布函数、密度和期望","4-48,4-73"],[4,99,"最小值的分布函数、密度和期望","4-48,4-74"],[4,100,"已知最大值上界后最小值的条件概率","4-75"],[4,100,"最大值与最小值的相关系数","4-49,4-76"],[4,101,"利用反射说明两个极值方差相等","4-49,4-76"],[4,102,"等速迎面碰撞后全部离开的时间","4-50"],[5,105,"转移矩阵与两步路径概率","5-1"],[5,106,"状态可达性、暂态和吸收态","5-2"],[5,107,"有偏两端游走的吸收概率","5-3"],[5,108,"单次特定点数与连续两次目标点数的竞赛","5-4,5-33"],[5,109,"三次同面连续出现的期望时间","5-34"],[5,109,"无重叠三拍串的期望时间与重叠对照","5-5,5-6,5-34"],[5,110,"三连同面抢先于异面开头的三拍串","5-7"],[5,111,"给定先手三拍串的最优回应","5-8,5-35"],[5,111,"双方最优时的选串顺序","5-36"],[5,111,"最优后手的保底胜率","5-36"],[5,113,"任意数量异色对象的共识时间","5-9,5-37"],[5,114,"给定最终获胜颜色时的单步转移","5-38"],[5,115,"对称游走及其平方补偿鞅","5-10"],[5,116,"停时不能依赖未来观测","5-39"],[5,116,"从桥中间先到指定一端的概率","5-40"],[5,116,"首次到达任一端点的期望时间","5-11,5-40"],[5,117,"按低点数收工时的瓦尔德等式","5-12"],[5,117,"随机队列全程顺利找零的概率","5-13,5-41"],[5,118,"指定终点路径中过零的数量","5-42"],[5,119,"等待任意次连续命中的通式","5-14,5-43"],[5,120,"通过停时鞅求任意模式的等待时间","5-15,5-44"],[5,120,"同时有多处首尾重合的长模式","5-44"],[5,121,"决策过程中的状态与扰动","5-45"],[5,122,"可加成本与最优性原理","5-16"],[5,123,"有限次选择的最优策略","5-46"],[5,123,"有限次选择的起始价值","5-17,5-46"],[5,123,"整场目标的首局复制","5-18"],[5,124,"系列赛中各比分的复制额与调仓","5-47"],[5,126,"累积奖励被清空时的停止阈值","5-19,5-48"],[5,126,"停止策略确定后的开局期望","5-20,5-48"],[5,127,"无放回红黑牌的停止策略","5-49"],[5,127,"红黑牌的价值递推与开局估价","5-21,5-49"],[5,129,"标准布朗运动的定义、协方差与条件分布","5-22,5-50"],[5,129,"平方鞅与指数鞅的补偿项","5-51"],[5,130,"布朗运动与其平方的相关性","5-23"],[5,130,"两个时刻取异号的联合概率","5-24"],[5,131,"对称双边停止的期望时间","5-25"],[5,132,"反射原理求单边首达分布与密度","5-26,5-52"],[5,132,"单边首达时间的期望与尾部","5-27"],[5,133,"无漂移的非对称双边吸收概率和时间","5-28,5-53"],[5,133,"有漂移的上界先达概率","5-29,5-54"],[5,134,"首达概率的边值方程与指数鞅","5-54,5-30"],[5,134,"逆漂移到达单界的概率","5-30"],[5,135,"随时间缩放的均值、方差和鞅性","5-31,5-55"],[5,135,"伊藤展开与三次过程的鞅判定","5-32,5-56"],[6,137,"现货、行权价、波动率与利率的方向","6-1,6-38"],[6,137,"分红与期限的影响","6-39"],[6,138,"欧式平价、复制与远期","6-2,6-40"],[6,138,"美式平价上下界与欧式价格界","6-41"],[6,139,"美式看涨提前行权的三种论证","6-3,6-42"],[6,141,"看跌提前行权及除息例外","6-43"],[6,141,"等比例看跌的零成本套利","6-4,6-44"],[6,142,"动态复制推出 BSM 方程","6-5,6-45"],[6,143,"贴现期望与费曼–卡茨公式","6-46"],[6,143,"含连续收益的看涨与看跌公式","6-6,6-47"],[6,144,"原始 BS 假设与可放宽条件","6-7,6-48"],[6,144,"风险中性积分推导看涨价格","6-6,6-49"],[6,145,"把定价方程化为热方程求解","6-9,6-50"],[6,147,"首次触及上界的无期限支付","6-10"],[6,148,"倒数合约在非零利率下的现值","6-11,6-51"],[6,149,"希腊字母的偏导定义","6-52"],[6,149,"由价格公式推导 Delta","6-53"],[6,150,"平值 Delta 估计与到期限值","6-13,6-54"],[6,151,"动态对冲、现金与上涨后调仓","6-12,6-14,6-55"],[6,152,"短期平值券的心算估值","6-15"],[6,153,"看涨看跌 Gamma 与临期形状","6-16,6-56"],[6,154,"时间衰减与平值临期形状","6-57"],[6,155,"正 Theta 的两类情形","6-17,6-58"],[6,156,"中性组合的双向盈利与套利误区","6-18,6-59"],[6,156,"看涨看跌 Vega 与期限","6-19,6-60"],[6,156,"隐含波动率、微笑与偏斜","6-20,6-61"],[6,157,"随机波动率与 Volga 的符号","6-21,6-62"],[6,158,"由连续执行价反求风险中性密度","6-22"],[6,159,"牛市价差的两重上界","6-23,6-63"],[6,159,"跨式组合与方向风险","6-24,6-64"],[6,160,"现金数字看涨定价与临期对冲","6-25,6-65"],[6,161,"窄价差复制数字券及局限","6-26,6-66"],[6,161,"计价单位变换与交换期权闭式价","6-27,6-28,6-67"],[6,163,"相关资产的均值方差配置","6-29,6-68"],[6,164,"VaR 分位数与尾部盲点","6-30"],[6,165,"独立损失下的次可加性反例","6-31"],[6,165,"久期、凸性和基点价值","6-32,6-69"],[6,166,"反向浮息债的复制、价格和久期","6-33,6-70"],[6,167,"期货与远期的结算、持有成本","6-34,6-71"],[6,167,"随机利率下的逐日结算效应","6-35,6-72"],[6,168,"短利率、远期曲线与均衡模型","6-36,6-73"],[6,169,"无套利短利率模型的校准与均值回复","6-37"],[7,171,"渐近上界、下界与紧界","7-1,7-34"],[7,172,"平均时间与最坏时间","7-35"],[7,172,"主定理的三种增长情形","7-36"],[7,172,"二分查找的递推分析","7-37"],[7,172,"不用额外寄存器交换整数","7-2,7-38"],[7,173,"非降序数组原地去重","7-3"],[7,174,"霍纳法及乘法次数","7-4,7-39"],[7,174,"整列移动平均与窗口复用","7-5,7-40"],[7,174,"插入排序的平均与最坏成本","7-6,7-41"],[7,174,"归并排序的平均与最坏成本","7-7,7-42"],[7,174,"快速排序的期望与最坏成本","7-8,7-43"],[7,176,"随机键排序与线性洗牌","7-9,7-44"],[7,177,"未知长度流中的等概率抽样","7-10"],[7,177,"同时找最大最小及奇数情形","7-11,7-45"],[7,178,"未知边界的指数定位与二分","7-12,7-46"],[7,178,"行列递增矩阵的阶梯查找","7-13"],[7,179,"朴素斐波那契递归的耗时比","7-14"],[7,179,"斐波那契的线性递推与快速幂","7-47"],[7,180,"最大非空连续区间与端点","7-15,7-48"],[7,182,"二进制识别二的非负次幂","7-16"],[7,182,"移位减法代替乘七","7-17"],[7,182,"逐位比较实现任意给定中奖率","7-18,7-19,7-49"],[7,183,"一次并行检测与编号解码","7-20,7-50"],[7,184,"蒙特卡洛生成终价与看涨定价","7-21,7-51"],[7,185,"逆分布法生成任意正态变量","7-22"],[7,186,"指数候选拒绝采样生成标准正态","7-23,7-52"],[7,186,"独立样本均值的方差与标准误","7-24,7-53"],[7,187,"对偶路径与负协方差","7-25,7-54"],[7,187,"矩匹配与样本标准化","7-26"],[7,187,"控制变量的无偏修正","7-27"],[7,187,"重要性抽样与概率权重","7-28"],[7,188,"低差异序列与准蒙特卡洛","7-55"],[7,188,"同源随机数与估算 Delta、Gamma","7-29"],[7,188,"圆域面积比估算圆周率","7-30"],[7,189,"价格与时间网格及边界条件","7-56"],[7,190,"前向时间和中心空间的显式格式","7-31"],[7,191,"隐式后向欧拉格式","7-57"],[7,191,"新旧层平均的 Crank–Nicolson 格式","7-33"],[7,191,"显式差分的时空步数与稳定条件","7-32,7-58"]];
+const totals={};
+const byId=new Map();
+bank.forEach((q,i)=>{
+ const number=totals[q.ch]=(totals[q.ch]||0)+1;
+ q.key=q.ch+'-'+number;q.n=number;q.index=i;
+ byId.set(q.key,q);
+});
+const key='quant-cat.routes.v1';
+let state={labs:[],won:[],wrong:[],last:'',notes:{}};
+try{
+ const o=JSON.parse(localStorage.getItem(key));
+ if(o&&Array.isArray(o.won)&&Array.isArray(o.wrong)){
+   if(Array.isArray(o.labs))state.labs=Array.from(new Set(o.labs.filter(c=>Number.isInteger(c)&&c>=2&&c<=7)));
+   state.won=[...new Set(o.won.filter(k=>byId.has(k)))];
+   state.wrong=[...new Set(o.wrong.filter(k=>byId.has(k)))];
+   state.last=byId.has(o.last)?o.last:'';
+   if(o.notes&&typeof o.notes==='object'&&!Array.isArray(o.notes))state.notes=o.notes;
+ }
+}catch{$('#warning').hidden=false;}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{$('#warning').hidden=false;}}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pad=x=>String(x).padStart(2,'0');
+const won=q=>state.won.includes(q.key),missed=q=>state.wrong.includes(q.key);
+const chapter=c=>bank.filter(q=>q.ch===c);
+const art={};
+function preload(k,url){
+ const img=new Image();img.onload=()=>{art[k]=true;document.querySelectorAll('.art.'+k).forEach(n=>n.classList.add('ok'));};img.src=url;
+}
+const inRepo=true;
+if(inRepo){$('.lab').hidden=false;preload('scenes','assets/scenes.png');preload('harbor','assets/harbor.png');}
+else document.querySelectorAll('.lab').forEach(n=>n.hidden=true);
+// Small procedural scenes for offline play without the full illustration pack.
+function pixel(c){
+ const [sky,horizon,far,water,lamp,cloth]=[
+ ['#67bddb','#fdd397','#49868f','#237997','#ffd87f','#22668c'],
+ ['#ef825a','#ffda87','#b05452','#2f6579','#ffcb62','#923843'],
+ ['#302766','#cf80a0','#503879','#3c3260','#ffd691','#493d89'],
+ ['#4caecf','#ffc26f','#656184','#267996','#ffbb56','#224674'],
+ ['#5473b3','#ffbb9b','#4c628a','#257c9e','#ffd16f','#e78b24'],
+ ['#173859','#389a90','#156074','#15354c','#5bffd1','#1a525f'],
+ ['#583884','#cc6bb2','#473578','#292d5b','#6cf0fe','#b44e5a']
+ ][c-1];
+ const black='#09182f',white='#fff3c8',orange='#ff9937';
+ let s='<svg class="pixel" viewBox="0 0 160 72" shape-rendering="crispEdges" aria-hidden="true">';
+ const r=(x,y,w,h,f)=>s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>';
+ const path=(d,f)=>s+='<path d="'+d+'" fill="'+f+'"/>';
+ const line=(d,f,w=1)=>s+='<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+w+'"/>';
+ const star=(x,y,f)=>{r(x-1,y,3,1,f);r(x,y-1,1,3,f)};
+ r(0,0,160,72,sky);r(0,23,160,20,horizon);r(0,42,160,30,water);
+ for(let j=0;j<16;j++){let x=(j*47)%160;r(x,19+(j*11)%6,4+j%13,5,horizon);star(x,4+(j*19)%17,white)}
+ if(c<6){
+  r(104,13,13,19,white);r(101,16,19,13,white);r(103,14,15,17,white);
+  for(let j=0;j<23;j++){let x=j*8,y=25+(j*j*3+4*c)%13;r(x,y,8,42-y,far);if(j%2)r(x+2,y+2,3,3,lamp)}
+  for(let j=0;j<22;j++){r((j*17+6)%160,44+j*5%23,3+j%11,1,j%2?sky:lamp)}
+ }else{
+  for(let x=4;x<160;x+=40){r(x,6,37,43,black);r(x+2,8,33,39,far);r(x+4,10,29,33,water)}
+  for(let j=0;j<36;j++){const x=9+Math.floor(j/9)*40+(j%9)*3,y=34-((j*j+7)%21);r(x,y,2,6,j%3?lamp:'#ff876a');r(x+1,y-2,1,10,j%3?lamp:'#ff876a')}
+ }
+ if(c===1||c===4){path('M0 0H160V5H151V9H138V5H124V9H111V5H98V9H85V5H72V9H59V5H46V9H33V5H20V9H7V5H0Z',black);for(let j=0;j<13;j++)r(j*13,0,12,j%2?7:4,j%2?white:'#e3654b');r(9,3,4,61,black);r(147,3,4,61,black)}
+ if(c===2){r(110,5,3,46,black);path('M108 11L88 39H108ZM115 14L129 37H115Z',white);path('M86 41H135L128 49H93Z',black);r(113,5,17,9,black);r(118,7,6,5,white);r(119,8,1,2,black);r(122,8,1,2,black)}
+ if(c===3){r(110,13,8,19,sky);r(110,13,11,6,sky);for(let j=0;j<9;j++)star(80+(j*7)%75,6+(j*j*13)%20,lamp);line('M89 59L103 36L117 59',black,3);line('M85 45L125 25',black,11);line('M85 45L125 25',lamp,7);line('M121 21L128 33',black,4)}
+ if(c===5){path('M111 43H151V40H143V36H138V16H126V36H119V39H111Z',black);r(128,15,8,23,white);r(128,23,8,5,'#eb553d');r(125,12,14,8,black);r(127,14,10,4,lamp);path('M124 12L132 6L140 12Z','#c63f3e');r(129,33,4,6,black)}
+ r(0,59,160,13,black);r(0,61,160,4,c===7?far:'#be7244');r(0,62,160,1,c===7?'#ff9bf4':lamp);r(0,67,160,5,'#57344a');
+ s+='<g transform="translate(31 15)">';
+ path('M5 2H10V5H14V8H27V5H31V2H36V13H39V18H41V29H38V32H34V44H6V32H2V29H0V18H2V13H5Z',black);
+ path('M7 4H9V7H13V10H28V7H32V4H34V15H37V20H39V27H36V30H32V33H9V30H5V27H2V20H4V15H7Z',orange);
+ r(8,10,3,5,'#f66c5d');r(30,10,3,5,'#f66c5d');for(let i=0;i<3;i++)r(14+5*i,10,3,i===1?6:4,'#db5e23');
+ r(4,21,4,2,'#d9531f');r(33,21,4,2,'#d9531f');r(9,26,23,5,white);r(14,24,13,9,white);
+ for(const x of [10,26]){r(x,18,5,7,black);r(x+1,18,4,1,black);r(x+1,19,2,2,white);r(x-2,25,6,2,'#ff8061')}
+ r(19,24,3,2,'#993633');r(18,26,5,1,black);r(19,27,3,2,'#e55453');
+ r(8,34,24,9,cloth);r(18,34,5,6,white);r(19,34,3,8,'#f55e40');
+ for(const x of [4,27]){r(x,39,10,8,black);r(x+1,40,8,5,white);r(x+3,44,1,2,'#bf8155')}
+ if(c===2||c===3||c===5){path('M0 9H5V6H11V1H15V-3H25V0H30V5H35V9H41V13H0Z',c===2?black:cloth);r(2,10,37,2,lamp);star(20,4,white)}
+ if(c===7){r(-1,15,5,11,lamp);r(37,15,5,11,lamp);r(6,7,29,3,black);r(2,10,4,9,black);r(35,10,4,9,black)}
+ s+='</g>';
+ if(c===1||c===3||c===4){path('M83 57L102 54L110 57L127 54L132 63L113 66L105 63L87 66Z',white);line('M106 57L110 64M89 59L101 57M115 59L125 57','#95604f')}
+ if(c===2||c===4||c===6)for(const [x,k] of [[127,3],[137,5],[146,2]])for(let n=0;n<k;n++){const y=60-n*3;r(x,y,9,3,'#c65e1d');r(x,y,8,2,'#ffcf48');r(x+1,y,2,2,white)}
+ if(c===7||c===6){r(94,32,42,29,black);r(97,35,36,22,far);r(99,37,32,18,black);line('M100 50L106 47L111 51L118 43L122 45L129 39',lamp,2);r(102,62,41,2,sky)}
+ return s+'</svg>';
+}
+function picture(c,num=''){
+ const [, ,glyph,tone]=stations[c-1],i=[0,1,2,-1,3,4,5][c-1];
+ const k=i===-1?'harbor':'scenes';
+ const pos=i===-1?'center / cover':((i%2)?'99.7%':'0.3%')+' '+['.2%','49.7%','99.5%'][Math.floor(i/2)]+' / 201% 303%';
+ return '<div class="picture" style="--tone:'+tone+'">'+pixel(c)+'<div class="art '+k+(art[k]?' ok':'')+'" style="'+(inRepo?'background:url(assets/'+k+'.png) '+pos+' no-repeat':'')+'"></div>'+(num?'<span class="number">'+esc(num)+'</span>':'')+'</div>';
+}
+const bar=(n,m)=>'<div class="line"><div class="bar"><i style="width:'+Math.round(100*n/m)+'%"></i></div>'+n+' / '+m+'</div>';
+let current,chosen,choices,context=0,filter='',marked=false,hide=false,history=[];
+function render(s){root.innerHTML=s;window.scrollTo(0,0);}
+// The printed page and the PDF spread have different numbers.
+// File input remains session-only. Nothing is sent to a server or copied to storage.
+const pageNotes={"8":["三次称量的决策树与轻重对称性","2-39"],"20":["双球测临界楼层的递减步长与抽屉原理","2-24,2-25"],"23":["称量编码的三进制权重与取余","2-29,2-48,2-49"],"30":["环形加油站的合并归纳法与起点选择","2-50"],"32":["同时猜帽时如何分配各个余数","2-37"],"70":["错排概率的容斥展开","4-12"],"77":["首次生日相同的队位与相邻概率之比","4-21"],"96":["均匀变量和的单纯形体积与归纳证明","4-44,4-69"],"103":["碰撞等价于穿过与最大值期望","4-50"],"112":["三拍模式的两两胜率表与最优后手","5-35,5-36"],"125":["七局四胜制的二叉树与逐局调仓","5-47"],"128":["红黑牌最优停止策略的价值表","5-21,5-49"],"136":["布朗运动三次项的伊藤展开和鞅补偿","5-32,5-56"],"140":["美式看涨的提前行权与现金流比较","6-3,6-42"],"146":["从期权定价方程到热方程的坐标变换","6-9,6-50"],"162":["以资产为计价单位的交换期权定价","6-27,6-28,6-67"],"175":["插入排序、归并排序及快速排序的成本","7-6,7-41,7-7,7-42,7-8,7-43"],"181":["用最小前缀和找最大非空子数组的端点","7-15,7-48"]};
+const byBookKey=new Map();
+for(const [,p,,keys] of bookMap)for(const k of keys.split(',')){
+ if(!byBookKey.has(k))byBookKey.set(k,new Set());
+ byBookKey.get(k).add(p);
+}
+const bookOrder=[...byBookKey.keys()];
+const bookPending=()=>bookOrder.filter(id=>!won(byId.get(id)));
+const spread=p=>Math.floor(p/2)+1;
+const pageLabel=q=>byBookKey.has(q.key)?'原书第 '+[...byBookKey.get(q.key)].join('、')+' 页':'拓展练习';
+let localBook='',bookChapter=1,bookPage=0,bookSearch='',bookQueue=[];
+let bookAnchor='';
+function openSource(p){
+ if(!localBook)return '';
+ return '<a class="btn" href="'+esc(localBook)+'#page='+spread(p)+'" target="_blank" rel="noopener noreferrer">打开 PDF 第 '+spread(p)+' 屏 ↗</a>';
+}
+function indexRows(){
+ const term=bookSearch.trim().toLowerCase();
+ const matches=bookMap.filter(([ch,p,title,ids])=>{
+   if(/^[1-7]-[0-9]+$/.test(term))return ids.split(',').includes(term);
+   if(term)return (title+' '+ids+' '+ids.split(',').map(k=>{const q=byId.get(k);return q.title+' '+q.topic+' '+q.sec;}).join(' ')).toLowerCase().includes(term);
+   if(bookPage)return p===bookPage;
+   return ch===bookChapter;
+ });
+ if(bookPage&&!term&&pageNotes[bookPage]){
+   const [topic,keys]=pageNotes[bookPage];
+   matches.push([Number(keys[0]),bookPage,'接续复习 · '+topic,keys]);
+ }
+ const list=matches.map(([ch,p,t,ids])=>{
+   const qs=ids.split(',').map(k=>byId.get(k));
+   return '<article class="linkRow"><div><small>第 '+ch+' 章　·　书页 '+p+'　·　PDF '+spread(p)+'</small><h2>'+esc(t)+'</h2></div><div class="tags">'+qs.map(q=>'<button class="bookQ '+(won(q)?'done':'')+'" data-bq="'+q.key+'">'+(won(q)?'✓ ':'')+q.key+'　'+esc(q.title)+'</button>').join('')+'</div></article>';
+ }).join('');
+ bookQueue=Array.from(new Set(matches.flatMap(r=>r[3].split(','))));
+ let empty='没有匹配的考点或关卡，请换一个关键词。';
+ if(bookPage&&!term){
+   const prev=bookMap.filter(r=>r[1]<bookPage).at(-1),nextRow=bookMap.find(r=>r[1]>bookPage);
+   empty=([104,170].includes(bookPage)?'本页为空白过渡页。':'本页没有新登记的题目，内容可能接续前页。')+'<div class="tags">'+[prev,nextRow].filter(Boolean).map(r=>'<button class="bookQ" data-page="'+r[1]+'">第 '+r[1]+' 页 · '+esc(r[2])+'</button>').join('')+'</div>';
+ }
+ const done=matches.filter(r=>r[3].split(',').every(k=>won(byId.get(k)))).length;
+ const focusPage=bookPage||matches[0]?.[1];
+ const pager=bookPage?'<div class="tags">'+(bookPage>1?'<button class="bookQ" data-page="'+(bookPage-1)+'">← 上一页</button>':'')+(bookPage<191?'<button class="bookQ" data-page="'+(bookPage+1)+'">下一页 →</button>':'')+'</div>':'';
+ $('#bookSummary').innerHTML='<span>'+(term?'全书搜索':bookPage?'书页 '+bookPage:'第 '+bookChapter+' 章')+(bookPage&&!matches.length?'　·　空白页':(pageNotes[bookPage]?'　·　接续复习':'　·　已完成 '+done+' / '+matches.length+' 项'))+'</span>'+(focusPage?openSource(focusPage):'')+pager;
+ $('#bookRows').innerHTML=list||'<div class="empty">'+empty+'</div>';
+}
+function bookIndex(c=bookChapter,page=bookPage,term=bookSearch){
+ bookChapter=c;bookPage=page;bookSearch=term;context=-2;filter='';
+ const pending=bookPending();
+ const total=bookMap.filter(r=>r[3].split(',').every(k=>won(byId.get(k)))).length;
+ render('<div class="route"><button data-action="home">← 全书地图</button></div><section class="panel shelf bookShelf"><div class="spread"><h1>原书对照</h1><span class="gold">已完成 '+total+' / '+bookMap.length+' 项</span></div>'+
+ '<p class="muted">按考点、分问或印刷页码查找关卡。每项关联的题全部答对才算完成，接续页不重复计数。</p>'+
+ '<div class="spread"><span class="gold">对照练习 '+(bookOrder.length-pending.length)+' / '+bookOrder.length+' 题</span>'+(pending.length?'<button class="cta" data-action="readThrough">按书序补漏 →</button>':'<strong>绿皮书全书通关！</strong>')+'</div>'+
+ '<div class="toolbar tabs">'+stations.map(([name],i)=>'<button class="tab '+(!page&&!term&&c===i+1?'active':'')+'" data-book="'+(i+1)+'">'+(i+1)+' · '+name+'</button>').join('')+'</div>'+
+ '<form id="bookFind"><input type="search" id="bookTerm" aria-label="搜索全书" maxlength="60" placeholder="搜全书考点、关卡或题号" value="'+esc(term)+'"><label>书页 <input id="bookNum" type="number" aria-label="印刷页码" min="1" max="191" placeholder="1–191" value="'+(page||'')+'"></label><button type="submit" class="btn">定位</button></form>'+
+ '<details><summary>对照自己的 PDF</summary><p>选择本机 96 张双页的绿皮书。原文件只在本次打开期间使用。浏览器支持 PDF 时，可从这里或关卡里跳转。印刷页 1 在第 1 屏，2、3 在第 2 屏，依此类推。</p><label class="btn bindPDF">'+(localBook?'更换本机 PDF':'选择本机 PDF')+'<input type="file" accept=".pdf,application/pdf" id="bookFile"></label><span id="pdfInfo" role="status">'+(localBook?' 已关联':'')+'</span></details>'+
+ '<div id="bookSummary" class="spread" aria-live="polite"></div><div id="bookRows"></div></section>');
+ indexRows();
+ $('#bookFind').addEventListener('submit',e=>{
+   e.preventDefault();
+   const page=Number($('#bookNum').value);
+   if(page)bookIndex(bookMap.findLast(r=>r[1]<=page)?.[0]||1,page,'');
+   else bookIndex(bookChapter,0,$('#bookTerm').value);
+ });
+ $('#bookTerm').addEventListener('input',e=>{
+   bookSearch=e.target.value;bookPage=0;$('#bookNum').value='';
+   document.querySelectorAll('[data-book]').forEach(b=>b.classList.toggle('active',!bookSearch.trim()&&+b.dataset.book===bookChapter));
+   indexRows();
+ });
+ $('#bookNum').addEventListener('input',()=>{$('#bookTerm').value='';});
+ $('#bookFile').addEventListener('change',async e=>{
+   const file=e.target.files[0];if(!file)return;
+   const status=$('#pdfInfo');
+   try{
+     const header=await file.slice(0,5).text();
+     if(header!=='%PDF-'){status.textContent=' 请选择有效的 PDF。';return;}
+     const url=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));
+     if(localBook)URL.revokeObjectURL(localBook);
+     localBook=url;status.textContent=' 已关联本机 PDF';indexRows();
+   }catch{status.textContent=' 当前浏览器无法读取此文件。';}
+ });
+ if(bookAnchor){
+   const focus=[...document.querySelectorAll('[data-bq]')].find(b=>b.dataset.bq===bookAnchor);
+   if(focus)focus.scrollIntoView({block:'center'});
+   bookAnchor='';
+ }
+}
+function returnToList(){
+ if(context===-2){bookAnchor=current?.key||'';if(!bookPage&&!bookSearch)bookChapter=current.ch;bookIndex();}else list(context,filter);
+}
+function readThrough(){
+ bookQueue=bookPending();
+ if(!bookQueue.length)return bookIndex();
+ context=-2;bookPage=0;bookSearch='';
+ question(bookQueue[0]);
+}
+function nextBookKey(){return bookQueue[bookQueue.indexOf(current.key)+1];}
+
+function home(){
+ context=0;filter='';
+ const resume=byId.get(state.last);
+ const target=resume&&!won(resume)?resume:(resume&&bank.slice(resume.index+1).find(q=>!won(q)))||bank.find(q=>!won(q));
+ const cards=stations.map(([name,subject],i)=>{
+   const c=i+1,qs=chapter(c),n=qs.filter(won).length;
+   return '<button data-ch="'+c+'" class="panel place '+(n===qs.length?'passed':'')+'">'+picture(c,(n===qs.length?'✓ ':'')+'第 '+c+' 章')+'<div class="info"><h2>'+(n===qs.length?seal(c):'')+name+'</h2><p>'+subject+'</p>'+bar(n,qs.length)+'</div></button>';
+ }).join('');
+ const all=state.won.length===bank.length;
+ const cleared=bookPending().length===0;
+ const earned=stations.filter((_,i)=>chapter(i+1).every(won)).length;
+ render('<section class="panel intro"><div><div class="eyebrow">七站航线　·　已收集 '+earned+' / 7 枚港口印章</div><h1>'+(all?'全书通关，橘港量化大师！':cleared?'绿皮书全书通关！':'跟阿橘一起闯绿皮书')+'</h1><p>已通过 '+state.won.length+' / '+bank.length+' 题　·　实验 '+state.labs.length+' / 6</p></div><div class="toolbar"><button class="btn" data-action="book">原书对照</button><button class="btn" data-action="random">随机一题</button>'+
+ (target?'<button class="cta" data-q="'+target.key+'">'+(state.last?'继续闯关':'开始第一题')+'　→</button>':'<button class="cta" data-action="review">回顾错题</button>')+'</div></section><section class="grid">'+cards+
+ '<button class="panel place" data-action="review"><div class="picture logbook" style="--tone:#775343"><div class="dusk"></div><svg class="book" viewBox="0 0 60 48" aria-hidden="true" shape-rendering="crispEdges"><path fill="#191631" d="M1 8h6V5h18v2h10V5h18v3h6v34H35v3H25v-3H1z"/><path fill="#ad4635" d="M3 11h54v29H33v2h-6v-2H3z"/><path fill="#e89747" d="M5 10h50v27H35v2H25v-2H5z"/><path fill="#ffefb7" d="M7 7h17v2h5v26h-4v-2H7zm24 2h5V7h17v26H36v2h-5z"/><path stroke="#b47353" stroke-width="2" d="M11 14h12m-12 5h13m-13 5h8m17 3h12"/><path fill="#d65d43" d="M37 17h3v3h2v-3h2v-3h2v-3h3v5h-2v3h-2v3h-2v2h-3v-2h-2v-2h-1z"/><path fill="#24b7b3" d="M13 29h5v13h-2v-2h-1v2h-2z"/></svg><span class="number">复习</span></div><div class="info"><h2>错题本</h2><p>再独立答对一次，划掉错题</p><div class="line">待复习 '+state.wrong.length+' 题　→</div></div></button></section>'+
+ '<details><summary>航线说明与题目出处</summary><p>题目以 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews 为线索，按书中章节编排，使用原创情境、参数与解答。「原书对照」标出每个考点在书里的起始页和配套练习，按原书抽取考点和独立分问，改编题与原题并非一一对应。拓展练习另计。第 1 章的编号表示五条面试原则。</p><p>可以隐藏选项，在草稿区写下推导后再作答。选错后可以继续试，第一次选错会进入错题本。重新进入题目并一次答对，才会从错题本移除。所有题目和提示都能随时打开。</p></details>');
+}
+function list(c,sec=''){
+ context=c;filter=sec;
+ const full=c===-1?bank.filter(missed):chapter(c);
+ const s=c===-1?'错题本':stations[c-1][0];
+ const sections=Array.from(new Set(full.map(q=>q.sec)));
+ const tabs=c===-1?'':'<div class="toolbar tabs">'+(c>=2?'<button class="tab active" data-lab="'+(c-2)+'">动手实验</button>':'')+['',...sections].map(x=>'<button class="tab '+(x===sec?'active':'')+'" data-sec="'+esc(x)+'">'+(x?'§ '+esc(x):'全部')+'</button>').join('')+'</div>';
+ const qs=full.filter(q=>!sec||q.sec===sec);
+ const target=qs.find(q=>!won(q)||missed(q))||qs[0];
+ const items=qs.map(q=>'<button class="item" data-q="'+q.key+'"><span>'+pad(q.n)+'</span><span>'+esc(q.title)+'<small>§ '+esc(q.sec)+'　'+esc(q.topic)+'</small></span><i class="'+(missed(q)?'mistake':'')+'">'+(missed(q)?'复习':won(q)?'✓':'→')+'</i></button>').join('');
+ render('<div class="route"><button data-action="home">← 全书地图</button></div><section class="panel shelf"><div class="spread"><div><h1>'+s+'</h1><small>'+(c===-1?'待复习 '+full.length+' 题':'第 '+c+' 章 · 已通过 '+full.filter(won).length+' / '+full.length+' 题')+'</small></div>'+(target?'<button class="cta" data-q="'+target.key+'">'+(c===-1?'开始复习':'从这里继续')+' →</button>':'')+'</div>'+(c>0?dialogue(c,full.every(won)):'')+tabs+'<div class="lists">'+(items||'<div class="empty">这页很干净！答错的题会自动记在这里。</div>')+'</div></section>');
+}
+function shuffled(){
+ const a=[0,1,2,3];
+ for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function question(id){
+ const q=byId.get(id);if(!q)return home();
+ current=q;chosen=null;choices=shuffled();marked=false;history=[];
+ if(context===0){context=q.ch;filter='';}
+ state.last=q.key;save();
+ const back=context===-2?'原书对照':context===-1?'错题本':stations[q.ch-1][0];
+ render('<div class="route"><button data-action="back">← '+back+'</button><span class="muted">/　'+pad(q.n)+' · '+totals[q.ch]+'</span><button class="gold right" data-action="random">随机一题</button></div>'+
+ '<section class="panel task"><aside class="sidebar">'+picture(q.ch,'第 '+q.ch+' 章')+'<div class="info"><span class="label">'+esc(q.topic)+'</span><h2>'+esc(q.title)+'</h2><p>绿皮书 § '+esc(q.sec)+'　·　'+pageLabel(q)+'</p>'+(byBookKey.has(q.key)?openSource(context===-2&&bookPage?bookPage:[...byBookKey.get(q.key)][0]):'')+
+ '<details><summary>阿橘的提示</summary><p>'+esc(q.hint)+'</p></details>'+
+ '<details><summary>我的草稿'+(state.notes[q.key]?' · 已保存':'')+'</summary><textarea maxlength="3000" aria-label="我的草稿" placeholder="先写下假设和关键步骤…" rows="4">'+esc(state.notes[q.key]||'')+'</textarea></details></div></aside>'+
+ '<div class="mainq"><div class="question">'+esc(q.q)+'</div>'+
+ '<div id="options" class="choices '+(q.options.some(s=>s.length>11)?'long':'')+'" '+(hide?'hidden':'')+'>'+choices.map((k,j)=>'<button class="choice" aria-pressed="false" data-choice="'+j+'"><b>'+'ABCD'[j]+'</b><span>'+esc(q.options[k])+'</span></button>').join('')+'</div>'+
+ '<div id="response" aria-live="polite" hidden></div><div class="spread" id="controls"><button class="btn" data-action="hide">'+(hide?'显示选项':'隐藏选项')+'</button><button class="cta" data-action="check" disabled>提交答案　→</button></div></div></section>');
+ $('textarea').addEventListener('input',e=>{state.notes[q.key]=e.target.value;save();});
+}
+function pick(n){
+ if(marked||history.includes(n))return;
+ chosen=n;
+ document.querySelectorAll('.choice').forEach((b,j)=>{b.classList.toggle('selected',n===j);b.setAttribute('aria-pressed',n===j?'true':'false');});
+ $('[data-action=check]').disabled=false;
+}
+function check(){
+ if(chosen===null||marked||hide)return;
+ const q=current,k=q.key,r=$('#response');
+ const bs=document.querySelectorAll('.choice');r.hidden=false;
+ if(choices[chosen]!==0){
+   history.push(chosen);bs[chosen].className='choice wrong';bs[chosen].disabled=true;
+   bs[chosen].setAttribute('aria-pressed','false');chosen=null;
+   $('[data-action=check]').disabled=true;
+   if(!missed(q))state.wrong.push(k);
+   r.className='feedback';r.textContent='已记入错题本。'+q.hint;
+ }else{
+   marked=true;
+   const first=!won(q);if(first)state.won.push(k);
+   if(!history.length) state.wrong=state.wrong.filter(id=>id!==k);
+   bs.forEach((b,i)=>{b.disabled=true;if(i===chosen)b.className='choice correct';});
+   const stamp=first&&chapter(q.ch).every(won);
+   const cleared=first&&byBookKey.has(k)&&bookPending().length===0;
+   r.className='explanation';r.innerHTML='<b>'+(state.won.length===bank.length?'全书通关！':cleared?'绿皮书全书通关！':stamp?'拿到「'+stations[q.ch-1][0]+'」印章！':'答对了！')+'</b>'+esc(q.explain)+(stamp?dialogue(q.ch,true):'')+(history.length?'<p class="note">下次独立答对，就能从错题本划掉这题。</p>':'');
+   $('#controls').innerHTML='<button class="btn" data-action="back">返回目录</button><button class="cta" data-action="next">'+(context===-2?(nextBookKey()?'下一道对照题':'返回对照'):context===-1?'继续复习':!bank[q.index+1]?'全书地图':filter&&!chapter(context).some(t=>t.sec===filter&&t.n>q.n)?'本节完成':bank[q.index+1].ch!==q.ch?'下一站':'下一题')+'　→</button>';
+ }
+ save();r.scrollIntoView({block:'nearest'});
+}
+function next(){
+ if(context===-2){const k=nextBookKey();return k?question(k):returnToList();}
+ if(context===-1){const t=bank.find(q=>missed(q)&&q.key!==current.key);return t?question(t.key):list(-1);}
+ if(filter){
+   const t=chapter(context).find(q=>q.sec===filter&&q.n>current.n);
+   return t?question(t.key):list(context);
+ }
+ const t=bank[current.index+1];
+ if(!t)return home();
+ context=t.ch;question(t.key);
+}
+function random(){
+ const all=bank.filter(q=>q!==current),pool=all.filter(q=>!won(q)),pick=pool.length?pool:all;
+ context=0;filter='';question(pick[Math.floor(Math.random()*pick.length)].key);
+}
+const labInfo=[
+ [2,'月下栈桥','从此岸运四只猫到对岸，一次一到两只。灯要随船，来回一样慢。耗时等于同行最慢那只，试试 22 分钟内过完。','先让最快的两只送灯，再让最慢的两只一起走。','3、1、12、3、3 分钟，合计 22。灯要带回，每次返程至少一只。净送走四只至少需要三次双猫去程和两次返程。若两慢猫从未同过，用时至少 12＋8＋3＋1＋1＝25。若同过，去程至少 12＋3＋3＝18。慢猫返程必超时。若只让快猫返灯，慢猫同过前要有一只快猫带灯回来，之后要由留在对岸的另一只带灯回来，至少再花 1＋3＝4 分钟。'],
+ [3,'校准星盘','用宽为 x、高为 y 的长方形做星盘，边框总长恰好 24。调整宽度让面积最大。','周长固定，长宽之和就是 12。把乘积配方。','面积 x(12−x) = 36−(x−6)²，因此正方形给出唯一最大值 36。'],
+ [4,'鱼箱报价','每箱必有一条鱼。沙丁鱼、红鲷鱼、黄金鱼的售价分别为 2、6、16 币，概率依次是 50%、40%、10%。报出长期平均利润为零的收购价。','把每条鱼的价格乘以出现概率，再将三项相加。','均价为 2 × 0.5 + 6 × 0.4 + 16 × 0.1 = 5 币。模拟样本的均价会波动，理论期望由分布决定。'],
+ [5,'潮汐赛跑','船从第 2 格出发，每拍独立等概率上移或下移 1 格。先到第 5 格就赢，先到第 0 格就输。没有时间限制，估计获胜概率。','每个中间点的胜率是相邻两点胜率的平均数。','胜率 f 满足 f(0)=0，f(5)=1，且 2f(i)=f(i−1)+f(i+1)。五段差值相等，所以 f(2)=2/5。'],
+ [6,'零息对冲台','鱼价今天 10 币，明天只可能是 14 或 6。复制一份执行价 10 的看涨券，让组合在涨时值 4、跌时值 0。允许拆箱和借贷，零利率、零成本交易。','两边同时减去现金，找出多少箱鱼的价格变化正好是 4 币。','一箱鱼在两种行情下相差 8 币，而目标相差 4 币，所以买 0.5 箱。跌时价值为 3 币，必须借 3 币。现货和现金合计 0.5 × 10 − 3 = 2 币，这就是无套利价。'],
+ [7,'最旺的连摊日','摊位只允许连续租一段时间。按顺序点选开始日和结束日，找出净赚最多的一段。可以只租一天。','从左到右扫描，累积利润一旦小于零，就不应带进下一段。','第 3 至第 6 天能得 5−2+4+3 = 10。以每一天为终点的最佳利润为当天利润加上前一天最佳值和 0 中较大者，全程只需扫描一次。']
+];
+let labId=0,S;
+function labs(){
+ const a=labInfo.map(([c,t,desc],i)=>'<button class="item" data-lab="'+i+'"><span>'+pad(c)+'</span><span>'+t+'<small>'+stations[c-1][0]+'</small></span><i>'+(state.labs.includes(c)?'✓':'→')+'</i></button>').join('');
+ render('<div class="route"><button data-action="home">← 全书地图</button></div><section class="panel shelf"><div class="spread"><h1>动手实验室</h1><span>已完成 '+state.labs.length+' / 6</span></div><p class="muted" style="margin:12px 0">从第 2 章开始，每章都有一项实操挑战。随时可以重试。</p><div class="lists">'+a+'</div></section>');
+}
+function lab(i){
+ labId=i;
+ const [c,t,q,hint]=labInfo[i];
+ S={a:[0,5,4,50,0,-1][i],b:[0,0,0,0,0,-1][i],lit:0,spent:0,picked:[],n:0,total:0,closed:false,route:[],message:''};
+ render('<div class="route"><button data-action="labs">← 动手实验室</button></div><section class="panel task"><aside class="sidebar">'+picture(c,'第 '+c+' 章')+'<div class="info"><h2>'+t+'</h2><p>'+stations[c-1][0]+'</p><details><summary>阿橘的提示</summary><p>'+hint+'</p></details></div></aside><div class="mainq"><p class="question">'+q+'</p><div id="play"></div><div id="result" aria-live="polite"></div><div id="labControls" class="spread"></div></div></section>');
+ paint();
+}
+const num=n=>Math.round(n*1000)/1000;
+const team=[1,3,8,12],profit=[-4,-2,5,-2,4,3,-9,6];
+function controls(l,min,max,step,v){
+ return '<label class="meter">'+l+'<strong id="num'+v+'">'+S[v]+'</strong><input type="range" data-meter="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+S[v]+'"></label>';
+}
+function metrics(){
+ const {a,b,n,total}=S;
+ return ['用时 '+S.spent+' 分钟 · 灯在'+(S.lit?'对岸':'此岸'),
+ '宽 '+a+'　高 '+(12-a)+'　面积 '+num(a*(12-a)),
+ n?'已开 '+n+' 箱，均值 '+num(total/n)+' 币，平均利润 '+num(total/n-a)+' 币':'拖动滑杆调整收购价',
+ n?'出航 '+n+' 次，胜 '+total+' 次，样本胜率 '+num(total/n*100)+'%':'拖动滑杆选择胜率',
+ '涨时 '+num(14*a+b)+' / 4　跌时 '+num(6*a+b)+' / 0　成本 '+num(10*a+b),
+ a<0?'先选开始日':b<0?'从第 '+(a+1)+' 天起，选结束日':'共赚 '+profit.slice(a,b+1).reduce((sum,v)=>sum+v,0)+' 币'][labId];
+}
+function update(){
+ $('#metrics').textContent=metrics();
+ if(labId===1){$('#rect').style.width=S.a*8+'%';$('#rect').style.height=(12-S.a)*8+'%';}
+}
+function paint(){
+ let html='';
+ if(labId===0){
+  html=[0,1].map(side=>'<div class="shore">'+(side?'对岸':'此岸')+(side===S.lit?' 🏮':'')+team.map((t,i)=>(S.a>>i&1)===side?'<button class="btn '+(S.picked.includes(i)?'active':'')+'" data-cat="'+i+'" '+(side===S.lit?'':'disabled')+'>'+t+' 分</button>':'').join('')+'</div>').join('')+'<p class="muted">'+S.route.join(' → ')+'</p>';
+ }else if(labId===1){
+  html='<div class="gridpad"><div id="rect"></div></div>'+controls('宽度',1,11,.5,'a');
+ }else if(labId===2||labId===3){
+  html=controls(labId===2?'收购价（币）':'胜率（%）',0,labId===2?16:100,labId===2 ? .1 : 1,'a')+'<div class="toolbar"><button class="btn" data-sim="1">试一次</button><button class="btn" data-sim="100">模拟 100 次</button></div><p class="muted">'+S.route.join(' → ')+'</p>';
+ }else if(labId===4){
+  html=controls('现货（箱）',-1,1,.25,'a')+controls('现金（币）',-10,10,.5,'b');
+ }else{
+  html='<div class="days">'+profit.map((v,i)=>'<button class="btn '+(i>=S.a&&i<=Math.max(S.a,S.b)?'active':'')+'" data-day="'+i+'"><small>第 '+(i+1)+' 天</small><strong>'+(v>0?'+':'')+v+'</strong></button>').join('')+'</div>';
+ }
+ $('#play').innerHTML=html+'<div id="metrics"></div>';
+ update();
+ $('#result').textContent=S.message;
+ $('#labControls').innerHTML='<button class="btn" data-lab="'+labId+'">重新开始</button><button class="cta" data-action="judge">'+(labId===0?'带灯过桥':'验证方案')+' →</button>';
+}
+function sim(n){
+ if(S.closed)return;
+ for(let i=0;i<n;i++){
+  S.n++;
+  if(labId===2){const u=Math.random(),v=u<.5?2:u<.9?6:16;S.total+=v;S.route=['最近一箱 '+v+' 币'];}
+  else{
+   let x=2,path=[x];
+   for(let j=0;j<500&&x>0&&x<5;j++){x+=Math.random()<.5?1:-1;path.push(x);}
+   const win=x===5||x>0&&Math.random()<x/5;S.total+=Number(win);
+   S.route=path.slice(0,14);if(path.length>14)S.route.push('…');S.route.push(win?'抵港':'搁浅');
+  }
+ }
+ S.message='';paint();
+}
+function judge(){
+ if(S.closed)return;
+ let {a,b}=S;
+ if(labId===0){
+   if(!S.picked.length){S.message='先选一到两只带灯的猫。';return paint();}
+   const mins=Math.max(...S.picked.map(i=>team[i]));
+   for(const i of S.picked)S.a^=1<<i;
+   S.lit^=1;S.spent+=mins;S.picked=[];S.route.push(mins);
+   S.message=S.spent>=22&&S.a!==15?'时间不够了，重新安排一下。':'';
+   if(S.a!==15)return paint();
+ }
+ const ok=[S.a===15&&S.spent===22,a===6,a===5,a===40,14*a+b===4&&6*a+b===0,a===2&&b===5][labId];
+ if(!ok){
+  S.message=['全员过桥了，再试着节省几分钟。','面积还能更大。',a>5?'收购价偏高。':'收购价偏低。',a>40?'估高了。':'估低了。',a===.5?'现货合适，调一下现金。':'先让两种状态的市值相差 4。','换一段连续日期试试。'][labId];
+  return paint();
+ }
+ paint();S.closed=true;const [c,,,,explain]=labInfo[labId];
+ if(!state.labs.includes(c))state.labs.push(c);save();
+ document.querySelectorAll('#play input,#play button').forEach(b=>b.disabled=true);
+ $('#result').innerHTML='<div class="explanation"><b>实验通过！</b>'+esc(explain)+'</div>';
+ $('#labControls').innerHTML='<button class="btn" data-ch="'+c+'">回到本章</button><button class="cta" '+(labId<5?'data-lab="'+(labId+1)+'"':'data-action="labs"')+'>继续 →</button>';
+ $('#result').scrollIntoView({block:'nearest'});
+}
+document.addEventListener('input',e=>{
+ const v=e.target.dataset.meter;if(!v||S.closed)return;
+ S[v]=Number(e.target.value);$('#num'+v).textContent=S[v];$('#result').textContent='';update();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const d=b.dataset;
+ if(d.lab!==undefined)lab(Number(d.lab));
+ else if(d.cat!==undefined){
+  const i=Number(d.cat);S.message='';
+  if(S.picked.includes(i))S.picked=S.picked.filter(j=>j!==i);
+  else if(S.picked.length<2)S.picked.push(i);else S.message='最多两只一起走，点已选的猫可以取消。';
+  paint();
+ }else if(d.day!==undefined){
+  const i=Number(d.day);S.message='';
+  if(S.a<0||S.b>=0||i<S.a){S.a=i;S.b=-1;}else S.b=i;
+  paint();
+ }else if(d.sim)sim(Number(d.sim));
+});
+
+const action={labs,judge,home,review:()=>list(-1),back:returnToList,book:()=>bookIndex(),readThrough,check,next,random,
+ hide(){hide=!hide;$('#options').hidden=hide;$('[data-action=hide]').textContent=hide?'显示选项':'隐藏选项';$('[data-action=check]').disabled=hide||chosen===null;}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const d=b.dataset;
+ if(d.action)action[d.action]();
+ else if(d.book)bookIndex(+d.book,0,'');
+ else if(d.page)bookIndex(bookMap.findLast(r=>r[1]<=+d.page)[0],+d.page,'');
+ else if(d.bq){context=-2;question(d.bq);}
+ else if(d.ch)list(Number(d.ch));
+ else if(d.sec!==undefined)list(context,d.sec);
+ else if(d.q)question(d.q);
+ else if(d.choice!==undefined)pick(Number(d.choice));
+});
+home();
+})();
+</script>
+</body></html>
