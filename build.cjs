@@ -6,15 +6,19 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const data=file=>'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,file)).toString('base64');
 const dist=path.join(__dirname,'dist');
 fs.mkdirSync(dist,{recursive:true});
-const art='.art.scenes{background-image:url('+data('assets/scenes.png')+')!important}.art.harbor,.sceneArt,.logbook .dusk{background-image:url('+data('assets/harbor.png')+')!important}';
-const main=read('index.html')
+const art='.mate{background-image:url('+data('crew.png')+')!important}'+'.art.scenes{background-image:url('+data('assets/scenes.png')+')!important}.art.harbor,.sceneArt,.logbook .dusk{background-image:url('+data('assets/harbor.png')+')!important}';
+function study(html){
+ return html.replace('<link rel="stylesheet" href="study.css">',()=>'<style>'+read('study.css').replace('url(crew.png)','none')+'</style>')
+ .replace('<script src="study.js"></script>',()=>'<script type="text/javascript">'+read('study.js')+'</script>');
+}
+const main=study(read('index.html'))
  .replace('<link rel="stylesheet" href="voyage.css">',()=>'<style>'+read('voyage.css').replace('url(atlas.png)','url('+data('atlas.png')+')')+'</style>')
  .replace('<script src="js/sprites.js"></script>',()=>'<script type="text/javascript">'+read('js/sprites.js')+'</script>')
  .replace('url(assets/harbor.png)','none')
  .replace('href="lab.html"','href="#lab"')
  .replace("preload('scenes','assets/scenes.png');preload('harbor','assets/harbor.png');","art.scenes=true;art.harbor=true;")
  .replace("background:url(assets/'+k+'.png) ","background:none ");
-const local=read('lab.html')
+const local=study(read('lab.html'))
  .replace('href="index.html"','href="#map"')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css').replace('url("assets/harbor.png")','none')+'</style>')
  .replace(/<script src="(js\/[a-z]+\.js)"><\/script>/g,(_,name)=>'<script>'+read(name)+'</script>');
