@@ -18,8 +18,9 @@ const portrait = (n,label='') => '<span class="mate mate'+n+'" '+(label?'role="i
 function pop(title,kind,body){
  const d=document.createElement('dialog');
  d.className='study '+kind;
- d.setAttribute('aria-labelledby','studyTitle');
- d.innerHTML='<div class="studyHeading">'+glyph('cat')+'<h2 id="studyTitle">'+html(title)+'</h2><button autofocus class="shut" aria-label="关闭">'+svg('close')+'</button></div>'+body;
+ const hid='studyTitle'+(document.querySelectorAll('dialog.study[open]').length||'');
+ d.setAttribute('aria-labelledby',hid);
+ d.innerHTML='<div class="studyHeading">'+glyph('cat')+'<h2 id="'+hid+'">'+html(title)+'</h2><button autofocus class="shut" aria-label="关闭">'+svg('close')+'</button></div>'+body;
  document.body.append(d);
  d.querySelector('.shut').onclick=()=>d.close();
  d.addEventListener('close',()=>d.remove(),{once:true});
@@ -401,11 +402,12 @@ function lesson(q,last){
    if(b&&!b.disabled&&b.textContent!=='回到题目')record();
   },true);
  }
+ window.CatManga?.bind(d,q);
  d.querySelector('.returnQ').onclick=()=>d.close();
 }
 function buttons(q){
- const pirate=pirates.has(q.key),label=pirate?'看猫猫漫画':visuals[q.key]||window.CatFigures?.data.has(q.key)?'互动讲解':'看详细讲解';
- return '<div class="studyTools"><button data-draw>'+svg('pen')+'画草稿</button><button data-learn class="'+(pirate?'pirateBtn':'')+'">'+(pirate?portrait(0):svg('book'))+label+'</button></div>';
+ const manga=window.CatEpisodes?.[q.key]&&window.CatManga,pirate=pirates.has(q.key),label=manga||pirate?'看猫猫漫画':visuals[q.key]||window.CatFigures?.data.has(q.key)?'互动讲解':'看详细讲解';
+ return '<div class="studyTools"><button data-draw>'+svg('pen')+'画草稿</button><button data-learn class="'+(manga?'withComic':pirate?'pirateBtn':'')+'">'+(manga?manga.cover(q):pirate?portrait(0):svg('book'))+label+'</button></div>';
 }
 window.CatStudy={draw,lesson,buttons,allocations,pop};
 })();

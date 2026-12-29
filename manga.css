@@ -1,0 +1,122 @@
+/* Picture tiles are cropped purely in CSS. The surrounding text stays selectable. */
+.inkTile{display:block;aspect-ratio:1;flex:none;width:100%;background-repeat:no-repeat;background-size:400% 400%;background-position:var(--mx) var(--my)}
+.sheet-harbor{background-image:url(manga-harbor.webp)}
+.sheet-islands{background-image:url(manga-islands.webp)}
+.sheet-props{background-image:url(manga-props.webp)}
+.inkToken{display:block;width:42px;flex:none;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2px #ffe4a3}
+.inkToken .inkTile,.inkActor .inkTile,.inkCutaway .inkTile{transform:scale(1.055)}
+.studyTools .withComic{background:#514057;color:#ffedb6;border-color:#ac8660;gap:8px;padding:3px 12px 3px 4px;min-height:41px}
+.withComic .inkTile{width:32px;height:32px;border-radius:6px}
+.hasEpisode{--cream:#fff5d9;--teal:#8debd1;--midnight:#0b1d38}
+.hasEpisode .studyHeading{flex-wrap:wrap;gap:6px 9px;padding-bottom:8px;box-shadow:0 3px 7px #06122245}
+.hasEpisode .readBody{padding-top:10px}
+.hasEpisode .promptBox{margin-bottom:10px}
+.storyNav,.storyOptions,.inkLinks,.inkTurn,.inkChalk,.albumTools,.postcardTop,.albumPages{display:flex;align-items:center;gap:8px}
+.storyNav{width:100%;gap:5px;background:var(--midnight);border-radius:10px;padding:4px}
+dialog.study .storyNav button{flex:1;min-width:0;padding:4px;color:#c1d4eb;border:0;background:transparent;min-height:31px;font-size:15px;line-height:1.25}
+.storyNav small{font:800 13px Consolas,monospace;color:#81c7d9}
+dialog.study .storyNav button[aria-pressed=true]{color:#1a3046;background:var(--teal);box-shadow:0 2px 0 #3c9b94;border-radius:7px}
+.storyNav [aria-pressed=true] small{color:#295260}
+.inkStory{--accent:#ffe198;--accentB:#9bf4e5;margin-bottom:17px;overflow-anchor:none}
+.inkStory.ch2,.inkStory.ch6{--accentB:#ffcf93}
+.inkStory.ch3{--accentB:#ddc9ff}.inkStory.ch5{--accentB:#bde8ff}.inkStory.ch7{--accentB:#a6f2d3}
+.inkSpread{position:relative;display:grid;gap:6px;padding:5px;background:#071934;border:2px solid #7892b8;border-radius:13px;box-shadow:0 3px 0 #0b1930}
+.inkPanel{display:flex;position:relative;align-items:center;gap:18px;isolation:isolate;background:radial-gradient(#ffe6b72b 1.2px,transparent 1.4px) 0 0/8px 8px,linear-gradient(112deg,#365574 24%,#305775 55%,#1d3858);border-radius:7px;min-width:0;overflow:hidden}
+.inkPanel::before{content:"";position:absolute;inset:0 auto 0 76px;width:150px;z-index:-1;background:repeating-conic-gradient(at 0 55%,#94daff35 0 3deg,transparent 4deg 11deg);mask-image:linear-gradient(to right,black,transparent)}
+.inkActor{position:relative;width:124px;flex:none;overflow:hidden;align-self:stretch;display:flex;align-items:center;background:#101c34;box-shadow:3px 0 0 #081831}
+.inkActor b{position:absolute;left:3px;bottom:2px;padding:1px 8px;border-radius:5px;border:1px solid #fff1cfaa;color:#fff0bd;background:#0b213eeb;font-size:13px;line-height:1.55;box-shadow:0 2px 0 #162338}
+.inkPanel .inkBalloon{background:var(--cream);border:2px solid #112438;box-shadow:0 3px 0 #08183680,inset 0 -3px #e7c594;color:#2c2744;position:relative;padding:12px 17px 14px;border-radius:18px;flex:1;min-width:0;font-size:17px;line-height:1.58;font-weight:660;letter-spacing:.15px;overflow-wrap:anywhere;text-wrap:pretty;margin:8px 14px 9px 0}
+.inkBalloon::before,.inkBalloon::after{content:"";position:absolute;top:43%;left:-15px;width:15px;height:17px;background:#112438;clip-path:polygon(0 0,100% 0,100% 100%)}
+.inkBalloon::after{left:-11px;top:calc(43% + 2px);width:12px;height:13px;background:var(--cream)}
+.firstFrame{padding-right:114px}
+.inkCutaway{position:absolute;right:17px;top:14px;width:98px;height:98px;overflow:hidden;transform:rotate(4deg);z-index:1;box-shadow:0 0 0 3px #0d1e35,0 4px 0 3px #0d1e3580;border:3px solid #fff5d8;border-radius:6px;background:#623748}
+.nextFrame{flex-direction:row-reverse;background:radial-gradient(#fff9da25 1.2px,transparent 1.4px) 0 0/8px 8px,linear-gradient(110deg,#413c60,#4d3c58 75%,#806250)}
+.nextFrame::before{inset:0 92px 0 auto;transform:scaleX(-1)}
+.nextFrame .inkActor{box-shadow:-3px 0 0 #081831}
+.nextFrame .inkActor b{right:3px;left:auto}
+.nextFrame .inkBalloon{color:#1a2b43;background:#f8fcff;box-shadow:0 3px 0 #08183680,inset 0 -3px #c6dbe3;margin:8px 0 9px 14px}
+.nextFrame .inkBalloon::before,.nextFrame .inkBalloon::after{left:auto;right:-15px;transform:scaleX(-1)}
+.nextFrame .inkBalloon::after{right:-11px;background:#f8fcff}
+.inkTurn{justify-content:space-between;margin:12px 0 6px;font-size:15px;color:var(--accent)}
+.inkTurn small{font-size:13px;color:#bad3ed}
+.storyOptions{align-items:stretch}
+dialog.study .storyOptions button{padding:9px 12px;flex:1;min-width:0;font-size:16px;min-height:51px;text-align:left;justify-content:flex-start;border:2px solid #506d92;box-shadow:0 3px 0 #0e203c;line-height:1.45;overflow-wrap:anywhere}
+.storyOptions button span{display:grid;place-items:center;border-radius:6px;background:#132642;min-width:25px;height:26px;color:#abc9e6;font:800 16px system-ui}
+dialog.study .storyOptions .isRight{background:#194d52;color:#b5ffe9;border-color:#70e3bb}
+dialog.study .storyOptions .isTrap{background:#5a374b;color:#ffddbd;border-color:#fbad8e}
+.isRight span{color:#72f3c4!important}.isTrap span{color:#ffbba0!important}
+.inkReply{margin-top:11px}
+.inkReply .lastFrame{border:3px solid #0a1a33;box-shadow:0 1px 0 1px var(--accentB);border-radius:10px}
+.inkReply.agree .lastFrame{background:radial-gradient(#daf5d32e 1.2px,transparent 1.4px) 0 0/8px 8px,#22615d}
+.inkReply.rethink .lastFrame{background:radial-gradient(#fccead29 1.2px,transparent 1.4px) 0 0/8px 8px,#704657}
+.inkReply .inkActor{width:115px}.inkReply .inkBalloon{font-size:16px}
+.inkChalk{position:relative;justify-content:center;padding:10px 15px;gap:12px;background:repeating-linear-gradient(#164d4d 0 25px,#1d5752 25px 26px);border:3px solid #d5a465;box-shadow:0 2px #744129,inset 0 0 0 2px #0c313c;margin:9px 0;border-radius:8px;font-size:17px;color:#fff4cc;line-height:1.5}
+.inkChalk::after{content:"";background:#fff6db;border-radius:2px;position:absolute;bottom:0;right:10px;width:20px;height:5px}
+.inkChalk strong{overflow-wrap:anywhere}.inkChalk .inkToken{width:34px}
+.inkLinks{margin-top:11px;justify-content:space-between}
+dialog.study .inkLinks button{font-size:14px}
+dialog.study button.albumDoor{margin:10px 0 0;width:100%;background:linear-gradient(120deg,#4e3851,#2d354f);padding:9px 13px;gap:12px;border:1px solid #94645e;color:#ffedb4;font-size:15px}
+.albumDoor .inkToken{width:34px}
+.albumDoor span:not(.inkToken,.inkTile){color:#d2dfef;font-size:14px}
+.albumDoor strong{margin-left:auto;font-size:14px}
+dialog.study.pocketAlbum{width:min(530px,95vw);background:#172c49}
+.albumBody{padding:15px 19px 20px}
+.albumTools,.albumPages{justify-content:space-between;margin-bottom:12px}
+.albumTools label{color:#9df2d2;font-size:15px;font-weight:700}
+.albumTools select{font:inherit;background:#203c5f;color:#dff5ff;border:1px solid #5880a5;padding:7px 8px;border-radius:9px;min-width:0;max-width:58%;cursor:pointer;font-size:14px}
+dialog.study button.postcard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-height:320px;gap:14px;border:3px solid #ffe6a7;color:#273348;background:radial-gradient(#bc75311a 1px,transparent 1.5px) 0 0/7px 7px,#fff6dc;box-shadow:0 4px #b77c51,inset 0 0 0 2px #d5b780;border-radius:16px;padding:17px;line-height:1.65;font-size:17px;overflow-wrap:anywhere}
+.postcard .cardFace,.emptyAlbum .inkTile{width:116px;overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px #a5764b,0 5px #d9ad75}
+.postcard .cardFace .inkTile{transform:scale(1.05)}
+.postcardTop{width:100%;text-align:left;font-size:16px;line-height:1.4}.postcardTop .inkToken{width:35px}
+.postcardTop b{flex:1}.postcard small{font-size:14px;color:#765131}
+.postcard>small{margin-top:auto}.cardLine{font-size:15px;font-weight:550}
+dialog.study button.backCard{color:#f4fff4;border-color:#deb883;background:repeating-linear-gradient(#18504f 0 31px,#1d5752 31px 32px);box-shadow:0 4px #815033,inset 0 0 0 2px #102f39}
+.backCard strong,.backCard small{color:#fff3ac}.backCard .cardLine{text-align:left}
+.albumPages{margin:16px 0;font-size:16px}.emptyAlbum{text-align:center;margin:10px auto 20px}
+.emptyAlbum .inkTile{margin:12px auto 17px}
+@media(hover:hover){.storyOptions button:enabled:hover,.inkLinks button:hover{filter:brightness(1.14)}}
+@media(prefers-reduced-motion:no-preference){
+ .inkReply .lastFrame,.postcard{animation:turnInk .2s ease-out}
+ .inkChalk{animation:turnInk .27s ease-out}
+ @keyframes turnInk{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media(max-width:640px){
+ .hasEpisode .studyHeading{padding:5px 8px 7px;gap:6px}
+ .hasEpisode .readBody{padding:7px 7px 12px}.hasEpisode .promptBox{margin-bottom:7px}
+ .storyNav{padding:3px;gap:3px}dialog.study .storyNav button{font-size:14px;gap:4px;min-height:31px}.storyNav small{font-size:11px}
+ .inkSpread{gap:5px;padding:4px}
+ .inkPanel{gap:11px}.inkActor,.inkReply .inkActor{width:93px}
+ .inkActor b{font-size:11px;padding:1px 6px}
+ .inkPanel .inkBalloon{padding:9px 11px 11px;border-radius:12px;font-size:15px;margin:6px 6px 7px 0;line-height:1.5;letter-spacing:0}
+ .nextFrame .inkBalloon{margin:6px 0 7px 6px}
+ .firstFrame{padding-right:0}
+ .inkCutaway{width:43px;height:43px;top:4px;right:auto;left:65px;border-width:2px;transform:rotate(-6deg);border-radius:50%;box-shadow:0 0 0 2px #0d1e35}
+ .inkTurn{font-size:14px;margin-top:10px}.inkTurn small{font-size:12px}
+ .storyOptions{gap:6px}dialog.study .storyOptions button{font-size:14px;padding:7px;gap:5px}
+ .storyOptions button span{min-width:20px;height:24px;font-size:14px}
+ .inkChalk{font-size:15px;gap:9px;padding:9px 10px 12px}
+ .inkChalk .inkToken{width:27px}
+ dialog.study .inkLinks button{padding:6px 8px;font-size:14px}
+ .inkStory{margin-bottom:13px}
+ .albumBody{padding:10px 12px 15px}
+ dialog.study button.albumDoor{font-size:14px;gap:8px;padding:9px}
+ .albumDoor strong,.albumDoor span:not(.inkToken,.inkTile){font-size:12px}
+}
+@media(max-width:363px){
+ .inkActor,.inkReply .inkActor{width:78px}.inkCutaway{width:33px;height:33px;left:54px}
+ .inkPanel .inkBalloon{font-size:14px;padding:8px 7px 10px}
+ .inkStory .inkPanel{gap:10px}.storyNav small{display:none}
+ .studyTools .withComic{padding:3px 8px 3px 4px;gap:5px;font-size:14px}
+ dialog.study .storyOptions button{padding:5px;line-height:1.35}
+ .storyOptions button span{min-width:17px;font-size:12px}
+ .inkTurn small{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){.hasEpisode .studyHeading{position:relative}.inkActor,.inkReply .inkActor{width:85px}.inkCutaway{width:68px;height:68px}.firstFrame{padding-right:90px}}
+
+.albumBody .albumPrompt{margin:0 0 11px;font-size:14px}
+.albumBody .albumPrompt p{line-height:1.7;overflow-wrap:anywhere}
+.pickCard{position:relative;border-radius:7px;padding:7px;color:#ffedb9;font-size:14px;background:#112541;min-width:0}
+.pickCard:focus-within{outline:2px solid #8debd1}
+.pickCard select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:360px){.albumPages{gap:4px}.pickCard{font-size:12px;padding:6px 4px}.albumPages button{padding:6px 8px}}
+@media(max-height:520px) and (orientation:landscape) and (max-width:640px){.inkCutaway{left:auto;right:14px;top:10px}}

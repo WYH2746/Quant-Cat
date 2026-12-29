@@ -4,6 +4,12 @@
 
 一款可以离线玩的中文数学闯关游戏。解压后用浏览器打开 `index.html`，或直接打开离线单文件 `Quant-Cat.html`。游玩无需安装依赖、注册或联网。游戏使用虚构游戏币。
 
+## 跟猫猫一起破题
+
+每道题都有一段可以参与的漫画。点「看猫猫漫画」，听阿橘和岛上的伙伴聊聊这道题，再替它选一个回答。猜错了，伙伴会指出刚才的想法卡在哪一步。猜对了，阿橘会亮出这题的要点卡。想先做实验或看完整推导，可以随时点顶部的「动手试」或「看推导」。海盗分金题的实验入口叫「分金币」。
+
+从「成就」打开「口袋卡册」，按章节选卡，点卡片翻面核对思路。七座岛最多能集齐 464 张卡，同一道题只收录一次。卡册保存在当前浏览器的 `quant-cat.cards.v1`，和正式答题记录分开。漫画里的尝试只算探索，答错不会记入错题本，答对也不会替你通关。
+
 ## 互动图解与成就
 
 七章 464 道题都能在题目下方打开互动讲解。探索时可以点图、调参数、选择下一步或比较不同情形。完整推导和原题答案保留在图下方。更改实验参数只影响图示，不会改写原题或自动通关。
@@ -96,6 +102,7 @@ node build.cjs
 第一条命令从游戏内容重新生成三张对照表。构建产物为 `dist/Quant-Cat.html`，内含两种模式、题库、脚本及图像。使用已安装的 Chrome 和 Playwright 可继续运行浏览器回归。
 
 ```sh
+node check-manga.cjs dist/Quant-Cat.html
 node check-atlas.cjs dist/Quant-Cat.html
 node check-study.cjs dist/Quant-Cat.html
 node tests/browser-treasure.cjs dist/Quant-Cat.html
@@ -104,6 +111,6 @@ node tests/browser-voyage.cjs dist/Quant-Cat.html
 node tests/browser-lab.cjs dist/Quant-Cat.html --offline
 ```
 
-新增题目时在 `figures.js` 中按题号注册可调函数 `r` 或多情形图 `g`，绘制逻辑在 `atlas-ui.js` 中。11 个定制互动沿用 `study.js`。
+新增题目时在 `figures.js` 中按题号注册可调函数 `r` 或多情形图 `g`，绘制逻辑在 `atlas-ui.js` 中。11 个定制互动沿用 `study.js`。`manga.js` 按题号收录道具、开场、提问、正确与错误选项、两种反馈、板书和标题。立绘、表情和道具使用三张 `manga-*.webp` 图集。
 
 测试核对页面、题号、关联方向、通关、提示、错题、存档与模拟逻辑。通过测试能确认关联完整、流程可走通，数学解答仍可按题号单独复核。

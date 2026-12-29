@@ -622,6 +622,7 @@ function gallery(){
     return '<i class="'+(v===a.length?'allLit':v?'someLit':'')+'" title="第 '+(i+1)+' 章 · '+v+' / '+a.length+'">'+(i+1)+'</i>';
    }).join('')}</div></div>
    ${still.length?'<button data-try>探索新题 →</button>':'<strong>全图鉴完成！</strong>'}</div>
+   ${window.CatManga?.cardButton()||''}
    <div class="pinFilters">${[['all','全部'],['lit','已点亮'],['off','待解锁']].map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(filter===id)+'">'+name+'</button>').join('')}</div>
    <div class="pinGrid">${shown.map(i=>`<button data-pin="${i}" class="${known[i]?'':'dimmed'}" aria-pressed="${i===selected}" aria-label="${medals[i][0]}，${known[i]?'已获得':'未解锁'}">${badge(i)}<b>${medals[i][0]}</b><span>${i===equipped?'★ 佩戴中':known[i]?'✓ 已获得':Math.min(counts[i][0],counts[i][1])+' / '+counts[i][1]}</span></button>`).join('')}</div>
    ${shown.length?'':'<p class="pinHelp">'+(filter==='lit'?'先答对一题，拿到第一枚徽章吧。':'16 枚徽章已经集齐！')+'</p>'}
@@ -629,6 +630,7 @@ function gallery(){
  }
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-open-album')){window.CatManga?.album();return;}
   if(b.hasAttribute('data-try')){
    const fresh=bank.filter(q=>!explored.has(q.key));
    const touched=new Set([...explored].map(k=>Number(k.split('-')[0])));
