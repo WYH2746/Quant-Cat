@@ -53,13 +53,23 @@ function transaction(conn,mode,key,val){
  });
 }
 const prefix='quant-cat.sketch.v1.';
+// Reject broken canvas dimensions and skip malformed strokes individually.
+function validInk(data){
+ if(!data||!Array.isArray(data.strokes))return null;
+ const ratio=Number.isFinite(data.ratio)&&data.ratio>=.5&&data.ratio<=3?data.ratio:1.82;
+ const strokes=data.strokes.filter(s=>s&&['pen','line','erase'].includes(s.tool)&&
+  typeof s.color==='string'&&/^#[0-9a-f]{6}$/i.test(s.color)&&
+  Number.isFinite(s.width)&&s.width>0&&s.width<=1600&&Array.isArray(s.pts)&&
+  s.pts.length>=2&&s.pts.length%2===0&&s.pts.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6));
+ return data.strokes.length&&!strokes.length?null:{ratio,strokes};
+}
 async function readInk(key){
- if(cache.has(key))return cache.get(key);
+ if(cache.has(key))return validInk(cache.get(key));
  let local;
- try {local=JSON.parse(localStorage.getItem(prefix+key));}catch{}
+ try {local=validInk(JSON.parse(localStorage.getItem(prefix+key)));}catch{}
  try{
   const saved=await transaction(await db(),'readonly',key);
-  return local||saved||null;
+  return local||validInk(saved);
  }catch{return local||null}
 }
 async function writeInk(key,data){
@@ -67,13 +77,38 @@ async function writeInk(key,data){
  try{
   await transaction(await db(),'readwrite',key,data);
   try{localStorage.removeItem(prefix+key)}catch{}
-  return true;
  }catch{
   try{
-   if(data.strokes.length)localStorage.setItem(prefix+key,JSON.stringify(data));
-   else localStorage.removeItem(prefix+key);
-   return true;
+   // Keep a cleared page empty even if an older IndexedDB copy comes back.
+   localStorage.setItem(prefix+key,JSON.stringify(data));
   }catch{return false}
+ }
+ // Keep only unsaved or in-flight work. Another tab may edit this page next.
+ if(cache.get(key)===data)cache.delete(key);
+ return true;
+}
+// Queue only editors of this question. Release after the last stroke commits.
+async function reserveInk(key,d,status){
+ const unlocked=()=>{};
+ let locks;
+ try{locks=window.navigator?.locks}catch{return unlocked}
+ if(!locks)return unlocked;
+ const stop=new AbortController();
+ const cancel=()=>stop.abort();
+ const leave=()=>{cancel();d.close()};
+ d.addEventListener('close',cancel,{once:true});
+ window.addEventListener('pagehide',leave,{once:true});
+ const timer=setTimeout(()=>{status.textContent='另一页正在画这道题。等那边关掉草稿，这里就会自动打开。'},350);
+ try{
+  return await new Promise(resolve=>{
+   locks.request(prefix+key,{signal:stop.signal},()=>
+    new Promise(release=>resolve(release))
+   ).catch(()=>resolve(unlocked));
+  });
+ }catch{return unlocked}
+ finally{
+  clearTimeout(timer);d.removeEventListener('close',cancel);
+  window.removeEventListener('pagehide',leave);
  }
 }
 const colors=['#23375a','#c7453e','#107968','#6745b1','#b0640b'];
@@ -92,10 +127,24 @@ async function draw(q){
  const canvas=$('canvas'),ctx=canvas.getContext('2d'),status=$('.inkFoot [role=status]'),ops=$('.inkBar');
  const key=q.key;
  $('.studyGo').onclick=()=>d.close();
- ops.inert=true;
+ canvas.inert=ops.inert=true;
+ const release=await reserveInk(key,d,status);
+ if(!d.open){release();return}
+ status.textContent='正在翻开草稿…';
+ let pending=Promise.resolve();
+ const closeInk=()=>{
+  finish();
+  d.removeEventListener('close',closeInk);
+  window.removeEventListener('pagehide',hideInk);
+  pending.finally(release);
+ };
+ const hideInk=()=>{d.close();closeInk()};
+ window.addEventListener('pagehide',hideInk);
+ d.addEventListener('close',closeInk,{once:true});
+ let active=null,pointer=null;
  const saved=await readInk(key);
  if(!d.open)return;
- let strokes=Array.isArray(saved?.strokes)?saved.strokes:[],future=[],active=null,pointer=null;
+ let strokes=saved?.strokes||[],future=[];
  let ratio=saved?.ratio|| (window.innerWidth<600?1.03:1.82);
  const paper=$('.paper');
  paper.parentElement.style.setProperty('--ratio',ratio);
@@ -132,7 +181,8 @@ async function draw(q){
   status.textContent='保存中…';
   // Undo/redo remains available in this session, including after clearing the page.
   const start=strokes.findLastIndex(s=>s.tool==='clean')+1;
-  const ok=await writeInk(key,{ratio,strokes:strokes.slice(start)});
+  pending=writeInk(key,{ratio,strokes:strokes.slice(start)});
+  const ok=await pending;
   if(id!==revision)return;
   status.textContent=ok?(start===strokes.length?'画布已清空，可以撤销':'已保存到本机 · '+q.key):'仅本次有效，请导出图片';
  }
@@ -198,10 +248,7 @@ async function draw(q){
   if(!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase()))return;
   e.preventDefault();action(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');
  };
- const flush=()=>finish();
- window.addEventListener('pagehide',flush);
- d.addEventListener('close',()=>{flush();window.removeEventListener('pagehide',flush)},{once:true});
- restore();update();ops.inert=false;
+ restore();update();canvas.inert=ops.inert=false;
  status.textContent=strokes.length?'已打开这道题的草稿':'落笔就能画，松手自动保存';
 }
 

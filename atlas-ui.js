@@ -23,7 +23,12 @@ function graph(points,{discrete=false,chart=false,bar=false}={}){
  const left=76,w=322,top=18,h=125,n=points.length;
  const X=j=>left+(j+(bar?.5:0))*w/(bar?n:n-1),Y=v=>top+(hi-v)/(hi-lo)*h;
  const coords=ys.map((v,j)=>[fmt(X(j)),fmt(Y(v))]);
- const grid=[lo,(hi+lo)/2,hi].map(v=>line(left,Y(v),left+w,Y(v),'#335177',1,'4 4')+label(left-8,Y(v)+5,num(v,4),'end','#b4cde9',13)).join('');
+ // Keep nonzero tails visible, including the negative limit in 3-33.
+ const tick=v=>{
+  const text=num(v,4);
+  return text.length<=7?text:v.toExponential(2).replace('e+','e');
+ };
+ const grid=[lo,(hi+lo)/2,hi].map(v=>line(left,Y(v),left+w,Y(v),'#335177',1,'4 4')+label(left-8,Y(v)+5,tick(v),'end','#b4cde9',tick(v).length>7?11:13)).join('');
  let back=grid+line(left,top,left,top+h);
  if(lo<=0&&hi>=0)back+=line(left,Y(0),left+w,Y(0),'#81a1bb',1.6);
  if(!chart&&points[0].x<0&&points[n-1].x>0){
@@ -541,7 +546,7 @@ const badge=i=>`<i class="pinArt" style="--bx:${(i%4)*100/3}%;--by:${Math.floor(
 function load(){
  try{
   const raw=JSON.parse(localStorage.getItem(storageKey))||{};
-  drawn=raw.drawn===true;repaired=raw.repaired===true;
+  drawn=drawn||raw.drawn===true;repaired=repaired||raw.repaired===true;
   if(Number.isInteger(raw.equipped))equipped=raw.equipped;
   if(Array.isArray(raw.explored)){
    const allowed=new Set(bank.map(q=>q.key));
@@ -551,6 +556,10 @@ function load(){
 }
 function save(){
  try{
+  // Do not discard a second tab's badges or explored questions.
+  const choice=equipped;
+  load();
+  equipped=choice;
   localStorage.setItem(storageKey,JSON.stringify({drawn,repaired,equipped,explored:[...explored]}));
   persisted=true;
  }catch{persisted=false}
@@ -597,6 +606,9 @@ function event(kind,key){
  else return;
  save();update();
 }
+window.addEventListener?.('storage',e=>{
+ if(e.key===storageKey&&bank){load();update(true)}
+});
 function gallery(){
  const d=showDialog('橘港成就馆','trophyRoom','<div class="caseContents"></div>');
  const body=d.querySelector('.caseContents');
@@ -626,7 +638,7 @@ function gallery(){
    <div class="pinFilters">${[['all','全部'],['lit','已点亮'],['off','待解锁']].map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(filter===id)+'">'+name+'</button>').join('')}</div>
    <div class="pinGrid">${shown.map(i=>`<button data-pin="${i}" class="${known[i]?'':'dimmed'}" aria-pressed="${i===selected}" aria-label="${medals[i][0]}，${known[i]?'已获得':'未解锁'}">${badge(i)}<b>${medals[i][0]}</b><span>${i===equipped?'★ 佩戴中':known[i]?'✓ 已获得':Math.min(counts[i][0],counts[i][1])+' / '+counts[i][1]}</span></button>`).join('')}</div>
    ${shown.length?'':'<p class="pinHelp">'+(filter==='lit'?'先答对一题，拿到第一枚徽章吧。':'16 枚徽章已经集齐！')+'</p>'}
-   <p class="pinHelp">点徽章看条件。操作图表、切换情境或给海盗猫分金币，就会留下这道题的足迹。${persisted?'进度保存在当前浏览器。':'当前浏览器无法保存新成就。'}</p>`;
+   <p class="pinHelp">点徽章看条件。参与漫画问答、操作图表或给海盗猫分金币，就会留下这道题的足迹。${persisted?'进度保存在当前浏览器。':'当前浏览器无法保存新成就。'}</p>`;
  }
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;

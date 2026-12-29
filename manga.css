@@ -120,3 +120,149 @@ dialog.study button.backCard{color:#f4fff4;border-color:#deb883;background:repea
 .pickCard select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:360px){.albumPages{gap:4px}.pickCard{font-size:12px;padding:6px 4px}.albumPages button{padding:6px 8px}}
 @media(max-height:520px) and (orientation:landscape) and (max-width:640px){.inkCutaway{left:auto;right:14px;top:10px}}
+
+/* Cat post office. Stamp illustrations are an atlas, all maths stays real text. */
+.mailFrame{display:block;flex:none;width:64px;aspect-ratio:1;background:#fff6d5;padding:4px;transform:rotate(-5deg);box-shadow:0 2px 3px #431d2950;outline:1px dashed #fff6d5;outline-offset:1px;border-radius:2px;overflow:hidden}
+.mailArt{display:block;width:100%;height:100%;background-image:url(postmarks.webp);background-size:400% 200%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;transform:scale(1.025)}
+.mailPaw{width:20px;height:20px;flex:none;vertical-align:middle}
+.mailDoor,dialog.study button.mailInvite{width:100%;display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:14px;background:linear-gradient(112deg,#3e3754,#233c57 67%,#254765);border:2px solid #857289;box-shadow:0 3px 0 #0a1930;text-align:left;color:#ffdf90;line-height:1.42;cursor:pointer}
+.mailDoor{margin:14px 0 18px;position:relative;overflow:hidden;isolation:isolate}
+.mailDoor:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#fff1d016 1px,transparent 1.4px) 0 0/8px 8px}
+.mailDoor:after{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:7px;background:repeating-linear-gradient(40deg,#70bcde 0 9px,#fff0c7 9px 18px,#db7a6d 18px 27px,#fff0c7 27px 36px)}
+.mailDoor b,.mailInvite b{display:block;font-size:18px}
+.mailDoor small,.mailInvite small{display:block;font-weight:500;color:#d1e4fa;font-size:14px;margin-top:3px}
+.mailDoor strong,.mailInvite strong,.mailTotal b,.mailSeal{display:inline-flex;align-items:center;gap:6px}
+.mailDoor strong,.mailInvite strong{margin-left:auto;color:#aef5db;font-size:16px;white-space:nowrap}
+.mailDoor i{background:#ffe197;border:2px solid #ffedc2;box-shadow:0 3px 0 #ac6b41;border-radius:8px;color:#432d3f;padding:6px 13px;font-size:16px;white-space:nowrap;font-weight:800;font-style:normal}
+.mailDoor:hover,.study button.mailInvite:hover{border-color:#ffe09c}
+dialog.study button.mailInvite{margin-top:14px;padding:11px 15px}
+.mailInvite .mailFrame{width:51px}
+.inAlbum .mailFrame{width:35px;padding:2px}
+dialog.study button.mailInvite.inAlbum{margin:8px 0 13px;padding:7px 13px;gap:12px}
+.mailInvite b,.mailInvite strong,.mailInvite.inAlbum b{font-size:15px}
+dialog.study button[data-post-tab]{position:relative;background:#433848;color:#ffdb9b;gap:3px}
+dialog.study button[data-post-tab] .mailPaw{width:16px;height:16px}
+dialog.study button[data-post-tab].signed{color:#9ff5d6;background:#184c50}
+dialog.study.mailDesk{width:min(590px,96vw);background:linear-gradient(110deg,#202e4d,#132d4c);scrollbar-gutter:stable}
+.mailBody{padding:13px 18px 17px;overflow-anchor:none}
+.mailFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:6px;margin-bottom:10px}
+.mailFilters select{min-width:0;width:100%;padding:7px 6px;font-size:14px;font-family:inherit;color:#eaf2fa;background:#283e62;border:1px solid #7490b4;cursor:pointer;border-radius:7px;text-overflow:ellipsis}
+.mailTotal,.mailActions,.mailTools{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.mailTotal{margin:0 1px 10px;color:#97ead7}
+.mailTotal span{font-size:13px;color:#c6d6eb}
+.mailPaper{position:relative;isolation:isolate;overflow:hidden;background:#fff5da;color:#272540;box-shadow:0 3px #ce9c65,0 7px #0f1b35;border-radius:12px;padding:20px 21px 16px}
+dialog.study .mailPaper:focus{outline:none}
+.mailPaper:before{content:'';position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(-45deg,#538bbd 0 12px,#fffee5 12px 24px,#d96e60 24px 36px,#fffee5 36px 48px)}
+.mailPaper:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#9d632211 1px,transparent 1.6px) 0 0/6px 6px}
+.mailBy{display:flex;align-items:center;gap:12px;justify-content:space-between;position:relative}
+.mailBy div{min-width:0;flex:1}
+.mailBy b{display:block;color:#462742;font-size:20px;line-height:1.42}
+.mailBy span:not(.mailArt,.mailFrame){font-size:13px;letter-spacing:.4px;color:#835129;font-weight:700}
+.mailBy small{font-size:14px;color:#674c49}
+.mailBy .mailFrame{outline:3px dotted #fffefa;width:95px;background:#fffefa;box-shadow:1px 2px 4px #7a4c3090;transform:rotate(5deg);margin-right:6px}
+.mailPrompt{font-size:18px;font-weight:650;line-height:1.75;overflow-wrap:anywhere;margin-top:14px;padding:10px 0 4px;border-top:1px dashed #a88460}
+.mailSeal{padding:1px 9px;border:2px solid currentColor;border-radius:30px;line-height:1.6;transform:rotate(-4deg);font-size:13px;color:#91705b;font-weight:800}
+.mailSeal.received{color:#ba4436;background:#ffead1}
+.mailSeal .mailPaw{width:16px;height:16px}
+.mailActions{margin:17px 0 8px;color:#ffe395}
+dialog.study .mailActions button{font-size:14px;min-height:34px;padding:6px 12px;color:#b9edff}
+.letterOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+dialog.study .letterOptions button{padding:10px;justify-content:flex-start;text-align:left;min-width:0;color:#fffcf2;font-size:16px;border-width:2px;overflow-wrap:anywhere;min-height:52px}
+.letterOptions b{border-radius:6px;min-width:23px;background:#102341;padding:2px;text-align:center;color:#95d6eb}
+dialog.study .letterOptions button:disabled{opacity:.8}
+dialog.study .letterOptions .letterYes:disabled{opacity:1;background:#19494e;border-color:#64efca;color:#bdffe8}
+dialog.study .letterOptions .letterNo:disabled{opacity:1;background:#653b45;border-color:#ffa98b;color:#ffe7c2}
+.mailExplain{border:1px solid #d18f77;border-radius:12px;background:#473550;margin-top:12px;padding:13px 14px;display:flex;align-items:flex-start;gap:13px;font-size:16px;line-height:1.65}
+.mailExplain.mailYes{background:#15464c;border-color:#56afa3}
+.mailExplain b{display:block;color:#ffe5a7;margin-bottom:4px}
+.mailExplain .mailFrame{margin:4px 0 3px;width:62px;padding:3px}
+.mailExplain [data-mail-retry]{margin-top:8px}
+.mailTools{margin-top:12px;gap:8px}
+.mailDone{text-align:center;padding:26px 5px}
+.mailDone .mailFrame{margin:0 auto 18px;width:112px}
+.mailDone .studyGo{margin-top:16px}
+@media(prefers-reduced-motion:no-preference){
+ .mailSeal.stamped{animation:hitSeal .34s ease-out}
+ .mailPaper,.mailExplain{animation:turnInk .2s ease-out}
+ @keyframes hitSeal{0%{opacity:.18;transform:scale(2) rotate(-16deg)}65%{opacity:1;transform:scale(.92) rotate(-4deg)}}
+}
+@media(max-width:640px){
+ .mailDoor{gap:11px;padding:10px 13px 10px 10px;display:grid;grid-template-columns:auto 1fr auto}
+ .mailDoor>.mailFrame{width:54px;grid-row:span 2;padding:3px}
+ .mailDoor strong{grid-column:2;margin:-4px 0 0;font-size:13px}
+ .mailDoor i{grid-row:1/3;grid-column:3;padding:5px 7px;font-size:14px}
+ .mailDoor b{font-size:16px}.mailDoor small{font-size:12px}
+ .mailInvite small{font-size:12px}.mailInvite b,.mailInvite strong{font-size:14px}
+ dialog.study button.mailInvite{gap:10px;padding:10px}
+ .mailInvite .mailFrame{width:41px;padding:2px}
+ .mailInvite.inAlbum .mailFrame{width:30px}
+ .mailBody{padding:10px}
+ .mailTotal{font-size:13px;margin-bottom:8px}.mailTotal span{font-size:12px}
+ .mailFilters{grid-template-columns:1fr 1fr}.mailFilters [data-letter]{grid-column:1/-1}
+ .mailBy .mailFrame{width:75px;margin-right:4px}
+ .mailBy b{font-size:17px}.mailBy small{font-size:13px}
+ .mailPaper{padding:17px 13px 12px}.mailPrompt{font-size:16px;margin-top:10px;padding-top:8px;line-height:1.65}
+ .mailActions{margin:13px 0 7px;font-size:14px}
+ dialog.study .letterOptions button{padding:7px;gap:5px;font-size:15px}
+ .mailExplain{padding:10px;gap:9px;font-size:15px}
+ .mailExplain .mailFrame{width:47px}
+ .hasEpisode .storyNav small,dialog.study button[data-post-tab] .mailPaw{display:none}
+ .hasEpisode .studyHeading .storyNav button{min-height:36px;font-size:14px;padding:3px 1px}
+}
+@media(max-width:365px){
+ .hasEpisode .studyHeading .storyNav button{font-size:13px}
+ .mailDoor small{display:none}.mailDoor>.mailFrame{width:45px}
+ .mailTotal{gap:3px;font-size:12px}.mailTotal span{font-size:11px}
+ .mailTotal .mailPaw{display:none}
+ .mailFrame+.mailPaw{display:none}
+ .mailInvite .mailPaw{display:none}
+ .mailBy .mailFrame{width:62px}.mailBy b{font-size:16px}
+ .letterOptions b{min-width:17px}
+ dialog.study .letterOptions button{font-size:14px;padding:6px 5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .hasEpisode .studyHeading{position:sticky;top:-50px}
+ .mailDesk .studyHeading{position:relative}
+ .mailBy .mailFrame{width:64px}
+ .mailBy div{line-height:1.45}
+ .mailPaper{padding:13px}
+ .mailPrompt{font-size:16px;margin-top:8px;padding:5px 0}
+}
+
+
+.mailActions b{margin-right:auto}
+.mailTotal .mailSave{margin-left:auto}
+dialog.study .mailTotal [data-stamp-book]{font-size:14px;padding:5px 9px;background:#4c3d54;color:#ffe7ad;border-color:#a48380;min-height:34px}
+dialog.study.stampBook{width:min(96vw,590px);background:#142742}
+.stampPages{padding:16px}
+.stampLead{display:flex;align-items:center;gap:14px;padding:4px 6px 16px;font-size:15px}
+.stampLead b{color:#ffdd88;font-size:17px}
+.stampLead p{color:#cee2fc;line-height:1.6;margin-top:4px}
+.stampGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px;border:3px double #c39867;border-radius:10px;background:radial-gradient(#bfa07025 1px,transparent 1px) 0 0/7px 7px,#fff4d9}
+dialog.study .stampGrid button{display:flex;position:relative;align-items:center;flex-direction:column;gap:2px;padding:10px 2px 5px;background:transparent;color:#443243;border:1px dashed #bf9569;line-height:1.5;box-shadow:none;min-width:0}
+dialog.study .stampGrid button:hover,dialog.study .stampGrid button:focus-visible{background:#ffdf9a;border-color:#865123}
+.stampGrid .mailFrame{width:72%;box-shadow:1px 2px 1px #46203155;margin-bottom:6px}
+.stampGrid button:nth-child(even) .mailFrame{transform:rotate(5deg)}
+.stampGrid .waiting .mailFrame{filter:grayscale(1);opacity:.54}
+.stampGrid b{font-size:15px}
+.stampGrid small{color:#855334;font-size:13px}
+dialog.study .stampGrid .full{background:#ffe09f}
+.stampGrid .full:after{content:"★";position:absolute;right:1px;top:-5px;color:#ffb624;-webkit-text-stroke:1.5px #884319;font-size:32px;text-shadow:1px 2px #fff}
+.stampPages>.studyGo{width:100%;margin-top:14px}
+.mailExplain>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:510px){
+ .stampGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}
+ .stampPages{padding:10px}.stampGrid b{font-size:13px}.stampGrid small{font-size:12px}
+ .stampLead{font-size:14px;gap:9px}.stampLead b{font-size:15px}.stampLead .mailFrame{width:50px}
+ .mailActions{gap:6px}.mailTotal{flex-wrap:wrap;gap:5px}
+ dialog.study .mailActions button,dialog.study .mailTotal [data-stamp-book]{padding:5px 7px;font-size:13px}
+}
+@media(max-width:380px){
+ .mailTotal:has([data-stamp-book]) .mailSave{order:2;margin:0}
+ .mailActions b{font-size:13px}
+ .mailActions{flex-wrap:wrap}
+}
+
+.stampTally{display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:center;gap:3px;transform:rotate(-6deg);border:3px double #b56347;border-radius:50%;padding:12px 0;color:#b04f35;font-weight:bold;font-size:16px}
+.stampTally small{color:inherit}
+@media(max-width:510px){.stampTally{grid-column:span 2;width:84%;margin:auto}}

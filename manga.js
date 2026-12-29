@@ -479,11 +479,15 @@ let saved=true;
 function restore(){
  try{
   const ids=JSON.parse(localStorage.getItem(bookKey));
-  if(Array.isArray(ids))for(const id of ids)if(Object.hasOwn(episodes,id))cards.add(id);
+  if(Array.isArray(ids))for(const id of ids)if(typeof id==='string'&&Object.hasOwn(episodes,id))cards.add(id);
  }catch{}
 }
 restore();
-window.addEventListener('storage',e=>{if(e.key===bookKey)restore()});
+window.addEventListener('storage',e=>{if(e.key===bookKey){
+ restore();
+ const door=document.querySelector('[data-open-album]');
+ if(door)door.querySelector(':scope > span:last-of-type').textContent=cards.size+' / '+Object.keys(episodes).length;
+}});
 function pocket(id){
  restore();
  cards.add(id);
@@ -530,12 +534,19 @@ function bind(d,q){
  const nav=document.createElement('div');nav.className='storyNav';
  const links=['猫猫漫画',name,'看推导'];
  nav.innerHTML=links.map((title,n)=>'<button data-strip="'+n+'" aria-pressed="'+(n===0)+'"><small>0'+(n+1)+'</small>'+title+'</button>').join('');
+ if(window.CatLetters?.[q.key]&&!document.querySelector('.mailDesk[open]')){
+  nav.insertAdjacentHTML('beforeend','<button data-post-tab data-post="'+q.key+'" class="'+(window.CatMail.stamped(q.key)?'signed':'')+'"><small>04</small>换个条件</button>');
+  text.insertAdjacentHTML('afterend',window.CatMail.invite(q.key));
+ }
  lead.append(nav);
  d.classList.add('hasEpisode');
- const buttons=[...nav.querySelectorAll('button')];
+ const buttons=[...nav.querySelectorAll('[data-strip]')];
  const sections=[card,lab,text];
  let pinned=null;
- const guideBottom=()=>getComputedStyle(lead).position==='sticky'?lead.getBoundingClientRect().bottom:d.getBoundingClientRect().top;
+ const guideBottom=()=>{
+  const style=getComputedStyle(lead);
+  return d.getBoundingClientRect().top+d.clientTop+(style.position==='sticky'?lead.offsetHeight+(parseFloat(style.top)||0):0);
+ };
  function sync(){
   const above=guideBottom()+16;
   if(pinned&&Math.abs(d.scrollTop-pinned.pos)>1)pinned=null;
@@ -612,6 +623,7 @@ function album(focus){
  }
  function render(){
   const list=rows(),id=list[index],ch=chapter(id);
+  if(flipped)document.dispatchEvent(new CustomEvent('quant-card-open',{detail:id}));
   const [item,opening,guess,yes,,insight,,rule,title]=episodes[id];
   body.innerHTML=`<div class="albumTools">
    <label>${saved?'已收藏':'仅本次'} ${keys.length} / ${Object.keys(episodes).length}</label>
@@ -627,6 +639,7 @@ function album(focus){
     <small>↻　${flipped?'翻回问题':'翻开看要点'}</small>
    </button>
    <div class="albumPages"><button data-shift="-1" ${index===0?'disabled':''}>上一张</button><label class="pickCard"><span>${index+1} / ${list.length} ▾</span><select aria-label="按题号找卡">${list.map((k,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+k+' · '+ink(episodes[k][8])+'</option>').join('')}</select></label><button data-shift="1" ${index===list.length-1?'disabled':''}>下一张</button></div>
+   ${document.querySelector('.mailDesk[open]')?'':window.CatMail?.invite(id,true)||''}
    <button class="studyGo returnQ">收起卡册</button>`;
   body.querySelector('select').onchange=e=>{filter=+e.target.value;index=0;flipped=false;render();body.querySelector('select').focus({preventScroll:true})};
   const prompt=body.querySelector('.albumPrompt');

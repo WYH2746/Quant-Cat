@@ -136,6 +136,7 @@ footer{padding:7px 0 24px;text-align:center;color:#91abce;font-size:13px}
 <script src="figures.js"></script>
 <script src="atlas-ui.js"></script>
 <script src="manga.js"></script>
+<script src="post.js"></script>
 <header>
 <button class="brand" data-action="home"><svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0b1425" d="M1 2h5v2h2v2h8V4h2V2h5v15h-3v2h-3v2H7v-2H4v-2H1Z"/><path fill="#fca145" d="M3 4h2v2h2v2h10V6h2V4h2v12h-3v2H6v-2H3Z"/><path fill="#fff0c7" d="M9 13h6v2h5v1h-3v2h-2v1H9v-1H7v-2H4v-1h5Z"/><path fill="#121831" d="M6 10h3v4H6zm9 0h3v4h-3zM11 14h2v2h-2zm-2 2h2v1H9zm4 0h2v1h-2z"/><path fill="#e35e20" d="M9 8h2v2H9zm4 0h2v2h-2z"/></svg>量化<span>猫猫</span></button>
 <button id="medalCase" aria-label="成就馆">成就</button>
@@ -647,9 +648,10 @@ bank.forEach((q,i)=>{
  byId.set(q.key,q);
 });
 const key='quant-cat.routes.v1';
-let state={labs:[],won:[],wrong:[],last:'',notes:{},treasures:0,hunt:null,sound:false};
-try{
- const o=JSON.parse(localStorage.getItem(key));
+const defaults=()=>({labs:[],won:[],wrong:[],last:'',notes:{},treasures:0,hunt:null,sound:false});
+function decode(raw){
+ const state=defaults();
+ const o=JSON.parse(raw);
  if(o&&Array.isArray(o.won)&&Array.isArray(o.wrong)){
    if(Array.isArray(o.labs))state.labs=Array.from(new Set(o.labs.filter(c=>Number.isInteger(c)&&c>=2&&c<=7)));
    state.won=[...new Set(o.won.filter(k=>byId.has(k)))];
@@ -659,10 +661,62 @@ try{
    if(o.hunt&&Array.isArray(o.hunt.keys)&&o.hunt.keys.length===3&&new Set(o.hunt.keys).size===3&&
        o.hunt.keys.every(k=>byId.has(k))&&[0,1,2].includes(o.hunt.at))state.hunt=o.hunt;
    state.sound=o.sound===true;
-   if(o.notes&&typeof o.notes==='object'&&!Array.isArray(o.notes))state.notes=o.notes;
+   if(o.notes&&typeof o.notes==='object'&&!Array.isArray(o.notes))state.notes=Object.fromEntries(Object.entries(o.notes).filter(([id,n])=>byId.has(id)&&typeof n==='string'));
  }
-}catch{$('#warning').hidden=false;}
-function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{$('#warning').hidden=false;}}
+ return state;
+}
+const state=defaults();
+let baseline=null,changedMistake='',changedNote='',snapshot='';
+function remember(raw){
+ snapshot=raw;baseline={last:state.last,sound:state.sound,trip:JSON.stringify([state.treasures,state.hunt])};
+}
+try{
+ const raw=localStorage.getItem(key);
+ Object.assign(state,decode(raw));remember(raw);
+}catch{$('#warning').hidden=false;remember(null)}
+// Merge the actions made here, not a stale tab's entire record. In particular,
+// a corrected mistake is not restored by another tab just writing a note.
+function reconcile(raw){
+ if(raw===snapshot||raw==null)return false;
+ let other;
+ try{other=decode(raw)}catch{return false}
+ const trip=JSON.stringify([other.treasures,other.hunt]);
+ const moved=trip!==baseline.trip;
+ const merge=(a,b)=>[...new Set([...a,...b])];
+ state.won=merge(other.won,state.won);state.labs=merge(other.labs,state.labs);
+ if(changedMistake){
+  const wrong=other.wrong.filter(id=>id!==changedMistake);
+  if(state.wrong.includes(changedMistake))wrong.push(changedMistake);
+  state.wrong=wrong;
+ }else state.wrong=other.wrong;
+ if(changedNote)other.notes[changedNote]=state.notes[changedNote];
+ state.notes=other.notes;
+ if(state.last===baseline.last)state.last=other.last;
+ if(state.sound===baseline.sound)state.sound=other.sound;
+ if(moved){
+  state.hunt=other.hunt;
+  state.treasures=other.treasures;
+ }
+ return moved;
+}
+function refreshProgress(){
+ try{
+  const raw=localStorage.getItem(key);
+  if(snapshot===raw||!raw)return false;
+  const moved=reconcile(raw);remember(raw);
+  window.CatMedals?.update(true);
+  soundLabel();
+  return moved;
+ }catch{$('#warning').hidden=false;return false}
+}
+function save(){
+ try{
+  reconcile(localStorage.getItem(key));
+  const raw=JSON.stringify(state);
+  localStorage.setItem(key,raw);
+  remember(raw);changedMistake='';changedNote='';
+ }catch{$('#warning').hidden=false}
+}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=x=>String(x).padStart(2,'0');
 const won=q=>state.won.includes(q.key),missed=q=>state.wrong.includes(q.key);
@@ -731,6 +785,16 @@ function picture(c,num=''){
 }
 const bar=(n,m)=>'<div class="line"><div class="bar"><i style="width:'+Math.round(100*n/m)+'%"></i></div>'+n+' / '+m+'</div>';
 let viewed=false;
+document.addEventListener('quant-card-open',e=>{
+ if(!marked&&current?.key===e.detail)viewed=true;
+});
+document.addEventListener('quant-read-letter',e=>{
+ const q=byId.get(e.detail);
+ if(!q)return;
+ window.CatStudy.lesson(q,null);
+ const back=document.querySelector('dialog.hasEpisode[open] .returnQ');
+ if(back)back.textContent='回到来信';
+});
 let current,chosen,choices,context=0,filter='',marked=false,hide=false,history=[];
 function render(s){root.innerHTML=s;window.scrollTo(0,0);}
 // The printed page and the PDF spread have different numbers.
@@ -782,6 +846,7 @@ function indexRows(){
  $('#bookRows').innerHTML=list||'<div class="empty">'+empty+'</div>';
 }
 function bookIndex(c=bookChapter,page=bookPage,term=bookSearch){
+ refreshProgress();
  bookChapter=c;bookPage=page;bookSearch=term;context=-2;filter='';
  const pending=bookPending();
  const total=bookMap.filter(r=>r[3].split(',').every(k=>won(byId.get(k)))).length;
@@ -933,14 +998,14 @@ function soundLabel(){
  b.setAttribute('aria-pressed',String(!!state.sound));
 }
 function treasure(){
- const n=state.treasures, i=n%7, open=state.hunt;
+ refreshProgress();const n=state.treasures, i=n%7, open=state.hunt;
  const pieces=relics.map(([symbol,name,desc],j)=>'<li class="'+(j<n?'found':'')+'">'+icon(symbol)+'<div><b>'+(j<n?name:'第 '+(j+1)+' 件信物')+'</b><small>'+(j<n?desc:'完成第 '+(j+1)+' 趟寻宝航线解锁')+'</small></div></li>').join('');
  const b=stations[i][0],prize=n&&!open?relics[(n-1)%7]:null;
  const currentName=open?stations[byId.get(open.keys[0]).ch-1][0]:b;
  render('<div class="route"><button data-action="home">← 回到海图</button></div><section class="panel shelf vault"><div class="vaultHero">'+icon(prize?prize[0]:'chest')+'<div><h1>'+(prize?'获得「'+prize[1]+'」':'三题寻宝')+'</h1><p>'+(prize?prize[2]:'每趟答对三道题，就能拿到一件信物。中途离开也能接着走。')+'</p></div></div><div class="spread"><h2>'+currentName+' · '+(open?open.at:0)+' / 3</h2><button class="cta" data-action="hunt">'+(open?'继续寻宝':'出发寻宝')+' →</button></div><p class="muted">本趟奖励 · '+relics[i][1]+'　已完成 '+n+' 趟</p><ul>'+pieces+'</ul></section>');
 }
 function hunt(){
- if(!state.hunt){
+ refreshProgress();if(!state.hunt){
   const pool=chapter(state.treasures%7+1), keys=[];
   for(let i=0;i<3;i++){
     const pending=pool.filter(q=>!won(q)), a=pending.length?pending:pool;
@@ -962,7 +1027,7 @@ function portMenu(c,earned){
  return '<button class="place'+(done?' passed':'')+(c===earned?' goal':'')+'" style="left:'+x+'%;top:'+y+'%" data-ch="'+c+'" aria-label="'+name+'，'+subject+'，已过 '+n+' 题，共 '+qs.length+' 题" title="'+subject+' · '+n+' / '+qs.length+'"><span class="placard">'+(done?seal(c):'<i>'+c+'</i>')+name+'</span></button>';
 }
 function home(){
- context=0;filter='';
+ refreshProgress();context=0;filter='';
  const resume=byId.get(state.last);
  const target=resume&&!won(resume)?resume:(resume&&bank.slice(resume.index+1).find(q=>!won(q)))||bank.find(q=>!won(q));
  const c=target?.ch||resume?.ch||1,qs=chapter(c),n=qs.filter(won).length;
@@ -982,11 +1047,12 @@ function home(){
  '<button data-action="random">'+icon('fish1')+'<span>漂流瓶<small>随机一题</small></span></button>'+
  '<button data-action="book">'+icon('bulb')+'<span>原书对照<small>按页查题</small></span></button>'+
  '<button data-action="review">'+icon('cat')+'<span>错题本<small>待复习 '+state.wrong.length+' 题</small></span></button></div>'+
- '<details><summary>怎么玩 · 题目出处与存档</summary><p>点岛屿选章节，或点「开始冒险」从第一站启航。每章全部答对就能集齐该站的印章。三题寻宝从一座岛抽三道题，可以重试，完成后自动开启下一座岛的委托。收集七件信物后可以继续循环练习。</p><p>可以隐藏选项，用「画草稿」写算式或画图，文字也可以单独记。每题都有猫猫漫画、动手实验和完整推导。答对漫画里的小问题能收集要点卡，在成就馆的「口袋卡册」里翻卡复习。只看讲解不会自动通关。点页首「成就」能查看解锁条件、佩戴徽章。答错的题会留在错题本，重新进入该题并一次答对才能划掉。进度保存在当前浏览器。</p><p>按 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews 编排。原书对照可按印刷页查找考点和分问。题目使用中文改编情境与参数，题数与原书不一一对应，拓展题单独标出。第一章用五条面试原则编号。</p></details>');
+ (window.CatMail?.dock()||'')+
+ '<details><summary>怎么玩 · 题目出处与存档</summary><p>点岛屿选章节，或点「开始冒险」从第一站启航。每章全部答对就能集齐该站的印章。三题寻宝从一座岛抽三道题，可以重试，完成后自动开启下一座岛的委托。收集七件信物后可以继续循环练习。</p><p>可以隐藏选项，用「画草稿」写算式或画图，文字也可以单独记。每题都有猫猫漫画、动手实验和完整推导。答对漫画里的小问题能收集要点卡，在成就馆的「口袋卡册」里翻卡复习。点「换个条件」读一封变式题，答对就盖邮戳。也能从海图的「猫猫来信」按章节挑题，或重试没答对的来信。看讲解、答来信都不会自动通关。点页首「成就」能查看解锁条件、佩戴徽章。答错的题会留在错题本，重新进入该题并一次答对才能划掉。进度保存在当前浏览器。</p><p>按 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews 编排。原书对照可按印刷页查找考点和分问。题目使用中文改编情境与参数，题数与原书不一一对应，拓展题单独标出。第一章用五条面试原则编号。</p></details>');
 }
 
 function list(c,sec=''){
- context=c;filter=sec;
+ refreshProgress();context=c;filter=sec;
  const full=c===-1?bank.filter(missed):chapter(c);
  const s=c===-1?'错题本':stations[c-1][0];
  const sections=Array.from(new Set(full.map(q=>q.sec)));
@@ -1003,6 +1069,8 @@ function shuffled(){
 }
 function question(id){
  const q=byId.get(id);if(!q)return home();
+ refreshProgress();
+ if(context===-3&&state.hunt?.keys[state.hunt.at]!==q.key)return treasure();
  current=q;viewed=false;chosen=null;choices=shuffled();marked=false;history=[];
  if(context===0){context=q.ch;filter='';}
  if(context!==-3)state.last=q.key;save();
@@ -1022,7 +1090,7 @@ function question(id){
    window.CatStudy.lesson(q,last);
   };
  }
- $('textarea').addEventListener('input',e=>{state.notes[q.key]=e.target.value;save();});
+ $('textarea').addEventListener('input',e=>{state.notes[q.key]=e.target.value;changedNote=q.key;save();});
 }
 function pick(n){
  if(marked||history.includes(n))return;
@@ -1032,6 +1100,10 @@ function pick(n){
 }
 function check(){
  if(chosen===null||marked||hide)return;
+ refreshProgress();
+ if(context===-3&&state.hunt?.keys[state.hunt.at]!==current.key){
+  treasure();return;
+ }
  const q=current,k=q.key,r=$('#response');
  const bs=document.querySelectorAll('.choice');r.hidden=false;
  if(choices[chosen]!==0){
@@ -1039,6 +1111,7 @@ function check(){
    bs[chosen].setAttribute('aria-pressed','false');chosen=null;
    $('[data-action=check]').disabled=true;
    if(!missed(q))state.wrong.push(k);
+   changedMistake=k;
    r.className='feedback';
    const feedback=q.key==='2-1'?{27:'你只留 27 枚，等于给船员 3 枚。除了自己，还缺几票？有没有一枚可以省下来？',29:'你只给船员留了 1 枚。即使换到一票，连自己也只有两票，五只猫至少要三票。',30:'一枚都不给，其他猫最多只能和下一轮打平。打平也会反对，船长就只剩自己一票。'}[parseInt(q.options[choices[history.at(-1)]],10)]:null;
    r.textContent=(feedback||'再试一次。'+q.hint)+'（已记入错题本）';ring([294,220]);
@@ -1046,7 +1119,7 @@ function check(){
    marked=true;
    const first=!won(q);if(first)state.won.push(k);
    if(!history.length&&!viewed&&missed(q)){
-    state.wrong=state.wrong.filter(id=>id!==k);
+    state.wrong=state.wrong.filter(id=>id!==k);changedMistake=k;
     window.CatMedals?.event('repair');
    }
    bs.forEach((b,i)=>{b.disabled=true;if(i===chosen)b.className='choice correct';});
@@ -1066,9 +1139,10 @@ function check(){
  save();window.CatMedals?.update();r.scrollIntoView({block:'nearest'});
 }
 function next(){
+ refreshProgress();
  if(context===-3)return state.hunt?hunt():treasure();
  if(context===-2){const k=nextBookKey();return k?question(k):returnToList();}
- if(context===-1){const t=bank.find(q=>missed(q)&&q.key!==current.key);return t?question(t.key):list(-1);}
+ if(context===-1){const t=bank.slice(current.index+1).find(missed)||bank.find(q=>missed(q)&&q.key!==current.key);return t?question(t.key):list(-1);}
  if(filter){
    const t=chapter(context).find(q=>q.sec===filter&&q.n>current.n);
    return t?question(t.key):list(context);
@@ -1213,6 +1287,7 @@ document.addEventListener('click',e=>{
 window.CatMedals?.start(bank,state,window.CatStudy.pop,id=>{
  context=0;filter='';question(id);
 });
+window.CatMail?.audio(ring);
 soundLabel();
 home();
 })();
