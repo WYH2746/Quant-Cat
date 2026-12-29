@@ -127,12 +127,16 @@ footer{padding:7px 0 24px;text-align:center;color:#91abce;font-size:13px}
 <link rel="stylesheet" href="voyage.css">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="atlas-ui.css">
 </head>
 <body>
 <script src="js/sprites.js"></script>
 <script src="study.js"></script>
+<script src="figures.js"></script>
+<script src="atlas-ui.js"></script>
 <header>
 <button class="brand" data-action="home"><svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0b1425" d="M1 2h5v2h2v2h8V4h2V2h5v15h-3v2h-3v2H7v-2H4v-2H1Z"/><path fill="#fca145" d="M3 4h2v2h2v2h10V6h2V4h2v12h-3v2H6v-2H3Z"/><path fill="#fff0c7" d="M9 13h6v2h5v1h-3v2h-2v1H9v-1H7v-2H4v-1h5Z"/><path fill="#121831" d="M6 10h3v4H6zm9 0h3v4h-3zM11 14h2v2h-2zm-2 2h2v1H9zm4 0h2v1h-2z"/><path fill="#e35e20" d="M9 8h2v2H9zm4 0h2v2h-2z"/></svg>量化<span>猫猫</span></button>
+<button id="medalCase" aria-label="成就馆">成就</button>
 <nav><button data-action="home">全书地图</button><button data-action="review">错题本</button><button data-action="labs">实验室</button><a class="lab" href="lab.html" hidden>实战台</a><button data-action="sound" aria-pressed="false">音效关</button></nav>
 </header>
 <main id="root"></main>
@@ -976,7 +980,7 @@ function home(){
  '<button data-action="random">'+icon('fish1')+'<span>漂流瓶<small>随机一题</small></span></button>'+
  '<button data-action="book">'+icon('bulb')+'<span>原书对照<small>按页查题</small></span></button>'+
  '<button data-action="review">'+icon('cat')+'<span>错题本<small>待复习 '+state.wrong.length+' 题</small></span></button></div>'+
- '<details><summary>怎么玩 · 题目出处与存档</summary><p>点岛屿选章节，或点「开始冒险」从第一站启航。每章全部答对就能集齐该站的印章。三题寻宝从一座岛抽三道题，可以重试，完成后自动开启下一座岛的委托。收集七件信物后可以继续循环练习。</p><p>可以隐藏选项，用「画草稿」写算式或画图，文字也可以单独记。讲解随时能看，单独打开讲解不会自动通关。答错的题会留在错题本，重新进入该题并一次答对才能划掉。进度保存在当前浏览器。</p><p>按 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews 编排。原书对照可按印刷页查找考点和分问。题目使用中文改编情境与参数，题数与原书不一一对应，拓展题单独标出。第一章用五条面试原则编号。</p></details>');
+ '<details><summary>怎么玩 · 题目出处与存档</summary><p>点岛屿选章节，或点「开始冒险」从第一站启航。每章全部答对就能集齐该站的印章。三题寻宝从一座岛抽三道题，可以重试，完成后自动开启下一座岛的委托。收集七件信物后可以继续循环练习。</p><p>可以隐藏选项，用「画草稿」写算式或画图，文字也可以单独记。每题都有互动讲解，操作图示会留下足迹。只看讲解不会自动通关。点页首「成就」能查看解锁条件、佩戴徽章。答错的题会留在错题本，重新进入该题并一次答对才能划掉。进度保存在当前浏览器。</p><p>按 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews 编排。原书对照可按印刷页查找考点和分问。题目使用中文改编情境与参数，题数与原书不一一对应，拓展题单独标出。第一章用五条面试原则编号。</p></details>');
 }
 
 function list(c,sec=''){
@@ -1039,7 +1043,10 @@ function check(){
  }else{
    marked=true;
    const first=!won(q);if(first)state.won.push(k);
-   if(!history.length&&!viewed) state.wrong=state.wrong.filter(id=>id!==k);
+   if(!history.length&&!viewed&&missed(q)){
+    state.wrong=state.wrong.filter(id=>id!==k);
+    window.CatMedals?.event('repair');
+   }
    bs.forEach((b,i)=>{b.disabled=true;if(i===chosen)b.className='choice correct';});
    const stamp=first&&chapter(q.ch).every(won);
    const cleared=first&&byBookKey.has(k)&&bookPending().length===0;
@@ -1054,7 +1061,7 @@ function check(){
   link.onclick=()=>$('[data-learn]').click();
   r.append(link);
  }
- save();r.scrollIntoView({block:'nearest'});
+ save();window.CatMedals?.update();r.scrollIntoView({block:'nearest'});
 }
 function next(){
  if(context===-3)return state.hunt?hunt():treasure();
@@ -1160,7 +1167,7 @@ function judge(){
   return paint();
  }
  paint();S.closed=true;const [c,,,,explain]=labInfo[labId];
- if(!state.labs.includes(c))state.labs.push(c);save();
+ if(!state.labs.includes(c))state.labs.push(c);save();window.CatMedals?.update();
  document.querySelectorAll('#play input,#play button').forEach(b=>b.disabled=true);
  $('#result').innerHTML='<div class="explanation"><b>实验通过！</b>'+esc(explain)+'</div>';
  $('#labControls').innerHTML='<button class="btn" data-ch="'+c+'">回到本章</button><button class="cta" '+(labId<5?'data-lab="'+(labId+1)+'"':'data-action="labs"')+'>继续 →</button>';
@@ -1200,6 +1207,9 @@ document.addEventListener('click',e=>{
  else if(d.sec!==undefined)list(context,d.sec);
  else if(d.q)question(d.q);
  else if(d.choice!==undefined)pick(Number(d.choice));
+});
+window.CatMedals?.start(bank,state,window.CatStudy.pop,id=>{
+ context=0;filter='';question(id);
 });
 soundLabel();
 home();

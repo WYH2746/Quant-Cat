@@ -11,7 +11,13 @@ function study(html){
  return html.replace('<link rel="stylesheet" href="study.css">',()=>'<style>'+read('study.css').replace('url(crew.png)','none')+'</style>')
  .replace('<script src="study.js"></script>',()=>'<script type="text/javascript">'+read('study.js')+'</script>');
 }
-const main=study(read('index.html'))
+function lessons(html){
+ for(const file of ['figures.js','atlas-ui.js']){
+  html=html.replace('<script src="'+file+'"></script>',()=>'<script type="text/javascript">'+read(file)+'</script>');
+ }
+ return html.replace('<link rel="stylesheet" href="atlas-ui.css">',()=>'<style>'+read('atlas-ui.css').replace('url(medals.png)','url('+data('medals.png')+')')+'</style>');
+}
+const main=lessons(study(read('index.html')))
  .replace('<link rel="stylesheet" href="voyage.css">',()=>'<style>'+read('voyage.css').replace('url(atlas.png)','url('+data('atlas.png')+')')+'</style>')
  .replace('<script src="js/sprites.js"></script>',()=>'<script type="text/javascript">'+read('js/sprites.js')+'</script>')
  .replace('url(assets/harbor.png)','none')
@@ -22,7 +28,7 @@ const local=study(read('lab.html'))
  .replace('href="index.html"','href="#map"')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css').replace('url("assets/harbor.png")','none')+'</style>')
  .replace(/<script src="(js\/[a-z]+\.js)"><\/script>/g,(_,name)=>'<script>'+read(name)+'</script>');
-if((main+local).includes('url(assets/') || main.includes("preload('scenes',") || /src="js\/|href="style.css"|href="index.html"|href="lab.html"/.test(local+main)) throw Error('Unbundled resource');
+if(/src="(atlas-ui|figures|study)\.js|href="(atlas-ui|study)\.css|url\((medals|crew)\.png\)/.test(main+local)||(main+local).includes('url(assets/') || main.includes("preload('scenes',") || /src="js\/|href="style.css"|href="index.html"|href="lab.html"/.test(local+main)) throw Error('Unbundled resource');
 const safe=t=>JSON.stringify(t).replaceAll('<','\\u003c');
 const offline='<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>量化猫猫 · 橘港</title></head><body><script>\n'+
   'const edition = location.hash === "#lab" ? '+safe(local)+' : '+safe(main)+';\n'+

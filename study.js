@@ -155,6 +155,7 @@ async function draw(q){
  function finish(e){
   if(!active||e&&pointer!==e.pointerId)return;
   if(e?.type==='pointerup')move(e);
+  if(active.tool!=='erase')window.CatMedals?.event('ink');
   strokes.push(active);active=null;pointer=null;future=[];persist();
  }
  canvas.onpointerdown=e=>{
@@ -380,21 +381,31 @@ function visualize(box,q){
  }
 }
 function lesson(q,last){
- const story=pirates.has(q.key),demo=visuals[q.key];
+ const story=pirates.has(q.key),demo=visuals[q.key],figure=window.CatFigures?.data.has(q.key);
  const d=pop(story?'海盗猫的分金大会':q.title,story?'comic':'lesson',
   '<div class="readBody">'+promptBox(q)+
-  (story?'<section class="comicPanel"></section>':demo?'<section class="experimentBox"></section>':'')+
+  (story?'<section class="comicPanel"></section>':demo||figure?'<section class="experimentBox"></section>':'')+
   '<section class="reading"><h3>'+glyph('bulb')+'一起推一遍</h3><p class="lead">'+html(q.hint)+'</p>'+
   q.explain.split(/\n+/).filter(Boolean).map(s=>'<p>'+html(s)+'</p>').join('')+
   '<div class="answerKey">答案　'+html(q.options[0])+'</div></section>'+
   '<button class="studyGo returnQ">回到题目</button></div>');
  if(story)comic(d.querySelector('.comicPanel'),q,last);
  if(demo)visualize(d.querySelector('.experimentBox'),q);
+ if(figure)window.CatDiagrams.draw(d.querySelector('.experimentBox'),q);
+ if(story||demo){
+  const box=d.querySelector('.experimentBox,.comicPanel');
+  const record=()=>window.CatMedals?.event('explore',q.key);
+  box.addEventListener('input',record);
+  box.addEventListener('click',e=>{
+   const b=e.target.closest('button');
+   if(b&&!b.disabled&&b.textContent!=='回到题目')record();
+  },true);
+ }
  d.querySelector('.returnQ').onclick=()=>d.close();
 }
 function buttons(q){
- const pirate=pirates.has(q.key),label=pirate?'看猫猫漫画':visuals[q.key]?'互动讲解':'看详细讲解';
+ const pirate=pirates.has(q.key),label=pirate?'看猫猫漫画':visuals[q.key]||window.CatFigures?.data.has(q.key)?'互动讲解':'看详细讲解';
  return '<div class="studyTools"><button data-draw>'+svg('pen')+'画草稿</button><button data-learn class="'+(pirate?'pirateBtn':'')+'">'+(pirate?portrait(0):svg('book'))+label+'</button></div>';
 }
-window.CatStudy={draw,lesson,buttons,allocations};
+window.CatStudy={draw,lesson,buttons,allocations,pop};
 })();
