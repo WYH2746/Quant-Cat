@@ -6,8 +6,8 @@ const path = require('node:path');
 
 const read = name => fs.readFileSync(path.resolve(__dirname, '..', name), 'utf8').replace(/^\uFEFF/, '');
 const html = read('index.html');
-const questionsPerChapter = [5, 54, 60, 84, 56, 73, 58];
-const rowsPerChapter = [5, 43, 35, 71, 45, 42, 39];
+const questionsPerChapter = [5, 65, 77, 96, 66, 88, 67];
+const rowsPerChapter = [5, 48, 52, 82, 55, 57, 48];
 const sectionsPerChapter = [5, 9, 6, 6, 4, 4, 3];
 const printedPages = [[1, 2], [3, 32], [33, 58], [59, 103], [105, 136], [137, 170], [171, 191]];
 // Keep this independent of both TSV exports. A linked exercise cannot replace an extension.
@@ -40,8 +40,8 @@ function checkPage(ch, page, label) {
   assert.ok(Number.isInteger(page) && page >= first && page <= last, label + ' page outside chapter: ' + page);
 }
 
-test('coverage.tsv lists all 390 unique game IDs in their chapters and sections', () => {
-  assert.equal(coverage.length, 390);
+test('coverage.tsv lists all 464 unique game IDs in their chapters and sections', () => {
+  assert.equal(coverage.length, 464);
   const counts = Array(7).fill(0);
   const sections = new Set();
   for (const [chapter, sec, page, , , id] of coverage) {
@@ -58,8 +58,8 @@ test('coverage.tsv lists all 390 unique game IDs in their chapters and sections'
   assert.deepEqual(sections, new Set(expectedSections));
 });
 
-test('book-map.tsv covers 280 ordered source entries and round-trips every game link', () => {
-  assert.equal(entries.length, 280);
+test('book-map.tsv covers 347 ordered source entries and round-trips every game link', () => {
+  assert.equal(entries.length, 347);
   const byID = new Map(coverage.map(row => [row[5], row]));
   const pages = new Map();
   const counts = Array(7).fill(0);
@@ -92,7 +92,7 @@ test('book-map.tsv covers 280 ordered source entries and round-trips every game 
     assert.equal(titles, expectedTitles.join('、'), label + ' names do not match IDs in order');
   });
   assert.deepEqual(counts, rowsPerChapter);
-  assert.equal(pages.size, 376);
+  assert.equal(pages.size, 450);
   const unlinked = new Set();
   // A teaching reference page can differ from the start of a problem.
   // Rebuild the linked pages strictly from the forward map, deduplicating repeated subparts.
@@ -110,7 +110,7 @@ test('index.html bank and coverage.tsv have identical chapter-local IDs and meta
   assert.equal(blocks.length, 1, 'expected one #bank JSON block');
   const bank = JSON.parse(blocks[0][1]);
   assert.ok(Array.isArray(bank));
-  assert.equal(bank.length, 390);
+  assert.equal(bank.length, 464);
   const counts = Array(7).fill(0);
   const byID = new Map(coverage.map(row => [row[5], row]));
   for (const q of bank) {
@@ -158,7 +158,12 @@ test('191 printed pages match all 96 PDF spreads, 18 continuations and both blan
     }
     populated++;
     checkPage(+ch,p,message);
-    if (expectedContinued.includes(p)) {
+    if ([140,162,181].includes(p)) {
+      assert.ok(source.length>0,message);
+      assert.equal(type,'考点及接续页',message);
+      assert.equal(title,source.map(r=>r[4]).join('｜')+'｜接续复习 · '+notes[p][0],message);
+      assert.equal(ids,[...new Set(source.flatMap(r=>r[5].split(',')).concat(notes[p][1].split(',')))].join(','),message);
+    } else if (expectedContinued.includes(p)) {
       assert.equal(type,'接续页',message);
       assert.equal(source.length,0,message);
       assert.deepEqual([title,ids],notes[p],message);

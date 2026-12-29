@@ -75,11 +75,11 @@ const lines=fs.readFileSync(path.resolve(__dirname,'../book-map.tsv'),'utf8').tr
    assert.equal(await p.locator('.sidebar h2').textContent(),'会做，还是会讲');
    if(width===390){
     const all=[...new Set(lines.flatMap(r=>r[5].split(',')))];
-    assert.equal(all.length,376);
+    assert.equal(all.length,450);
     const lastTwo=['3-59','7-58'];
     await p.evaluate(ids=>localStorage.setItem('quant-cat.routes.v1',JSON.stringify({won:ids,wrong:[]})),all.filter(k=>!lastTwo.includes(k)));
     await p.reload();await p.locator('[data-action=book]').click();
-    assert.match(await p.locator('.bookShelf').textContent(),/对照练习 374 \/ 376 题/);
+    assert.match(await p.locator('.bookShelf').textContent(),/对照练习 448 \/ 450 题/);
     await p.locator('#bookTerm').fill('2-3');
     assert.deepEqual(await p.locator('[data-bq]').evaluateAll(a=>a.map(b=>b.dataset.bq)),['2-3']);
     await p.locator('[data-action=readThrough]').click();
@@ -92,13 +92,13 @@ const lines=fs.readFileSync(path.resolve(__dirname,'../book-map.tsv'),'utf8').tr
      if(id==='7-58')assert.match(await p.locator('#response').textContent(),/全书通关/);
      await p.locator('[data-action=next]').click();
     }
-    assert.match(await p.locator('.bookShelf').textContent(),/已完成 280 \/ 280 项/);
+    assert.match(await p.locator('.bookShelf').textContent(),/已完成 347 \/ 347 项/);
     assert.equal(await p.locator('[data-action=readThrough]').count(),0);
-    assert.match(await p.locator('.bookShelf').textContent(),/对照练习 376 \/ 376 题/);
+    assert.match(await p.locator('.bookShelf').textContent(),/对照练习 450 \/ 450 题/);
     await p.reload();
     assert.match(await p.locator('.intro h1').textContent(),/绿皮书全书通关/);
-    assert.match(await p.locator('.intro p').textContent(),/376 \/ 390/);
-    console.log('PASS book-order catch-up and 280/280 without extensions');
+    assert.match(await p.locator('.gamebar p').textContent(),/450 \/ 464/);
+    console.log('PASS book-order catch-up and 347/347 without extensions');
    }
    assert.deepEqual(err,[]);
    console.log('PASS book index at '+width+'px: all rows, search, PDF links, return, queue and progress');

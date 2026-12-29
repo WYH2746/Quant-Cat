@@ -21,9 +21,11 @@ async function open(browser, width, height) {
   page.on('requestfailed', r => errors.push(r.url() + ' ' + r.failure()?.errorText));
   await page.goto(url);
   assert.equal(await page.locator('#bank').count(), 1, 'The full voyage bank must be present');
-  await page.waitForFunction(() => document.querySelectorAll('.place .art.ok').length === 7);
-  assert.equal(await page.locator('.place .art.ok').evaluateAll(els =>
-    els.filter(el => getComputedStyle(el).backgroundImage.startsWith('url(')).length), 7, 'missing chapter art');
+  await page.waitForFunction(() => document.querySelectorAll('.brief .art.ok').length === 1);
+  assert.equal(await page.locator('.brief .art.ok').evaluateAll(els =>
+    els.filter(el => getComputedStyle(el).backgroundImage.startsWith('url(')).length), 1, 'missing active chapter art');
+  assert.equal(await page.locator('.islands .place').count(),7);
+  assert.ok(await page.locator('.islands').evaluate(el=>getComputedStyle(el).backgroundImage.includes('url(')),'missing world map');
   return page;
 }
 
@@ -50,7 +52,7 @@ const nav = name => 'header nav ' + action(name);
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('quant-cat.routes.v1')));
 async function readBank(p) {
   const bank = JSON.parse(await p.locator('#bank').textContent());
-  assert.equal(bank.length, 390);
+  assert.equal(bank.length, 464);
   const counts = Array(7).fill(0);
   for (const q of bank) {
     assert.ok(Number.isInteger(q.ch) && q.ch >= 1 && q.ch <= 7);
@@ -60,7 +62,7 @@ async function readBank(p) {
     assert.ok([q.title, q.topic, q.q, q.hint, q.explain, ...q.options]
       .every(v => typeof v === 'string' && v.trim().length > 0), q.id);
   }
-  assert.deepEqual(counts, [5,54,60,84,56,73,58]);
+  assert.deepEqual(counts, [5,65,77,96,66,88,67]);
   return bank;
 }
 async function choose(p, q, answer = 0) {
@@ -127,6 +129,8 @@ async function filtersAndRecovery(browser) {
   for (let c = 1; c <= 7; c++) {
     const rows = bank.filter(q => q.ch === c);
     await p.locator('.place' + select('ch', c)).click();
+    await p.waitForSelector('.chapterHead .art.ok');
+    assert.ok(await p.locator('.chapterHead .art.ok').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url(')));
     assert.equal(await p.locator('.item[data-q]').count(), rows.length);
     assert.ok(await p.locator('.cast').isVisible());
     for (const section of new Set(rows.map(q => q.sec))) {

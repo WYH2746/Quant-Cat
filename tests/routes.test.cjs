@@ -58,11 +58,11 @@ return {total:data.length,sections:sec.size,bySec:Object.fromEntries(sec),labs:a
 };
 test('All chapters, wrong-answer recovery, practice games and save round trip',()=>{
   const r = simulate(js.replace('const inRepo=true;','const inRepo=false;'),bank);
-  assert.equal(r.total,390);
+  assert.equal(r.total,464);
   assert.equal(r.labs,6);
   assert.equal(r.sections,37);
   assert.equal(r.wrong,0);
-  assert.equal(new Set(bank.map(q=>q.q)).size,390);
+  assert.equal(new Set(bank.map(q=>q.q)).size,464);
   for(const [ch,n] of [5,9,6,6,4,4,3].entries()){
     for(let j=1;j<=n;j++) assert.ok(r.bySec[(ch+1)+'.'+j]>0);
   }
