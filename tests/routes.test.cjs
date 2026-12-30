@@ -19,7 +19,7 @@ document.querySelector('#bank').textContent=JSON.stringify(data);
 const source=js.replace(/home\(\);\s*\}\)\(\);\s*$/, "home();return {get:()=>({current,choices,state,history,context,S,marked,chosen,hide}),bank,home,list,question,pick,check,next,lab,judge,sim,labs,action};})();");
 let start=()=>{handlers={};return new Function('document','window','localStorage',"return "+source)(document,window,localStorage)};
 const app=start();
-let click=ds=>{let target={dataset:ds,closest:()=>target};handlers.click.forEach(f=>f({target}))};
+let click=ds=>{let target={dataset:ds,closest:s=>s==='button'?target:null};handlers.click.forEach(f=>f({target}))};
 check(nodes['#root'].innerHTML.includes('海盗码头'),'home');
 let sec=new Map();
 for(const q of app.bank){

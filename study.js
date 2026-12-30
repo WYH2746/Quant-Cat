@@ -524,7 +524,7 @@ function statesAnswer(line,answer){
 }
 const parts=q=>window.CatLessonParts?.[q.key]||'';
 const replaysChoice=q=>pirates.has(q.key)&&parts(q).includes('e');
-const experimentLabel=q=>pirates.has(q.key)?'分金币':'动手试';
+const experimentLabel=q=>pirates.has(q.key)?'分金币':window.CatGames?.has(q.key)?(q.key==='2-3'?'看走法':'图解'):'动手试';
 function activities(q){
  const views=parts(q);
  const button=(i,label)=>'<button type="button" data-open-lesson="'+i+'" aria-haspopup="dialog">'+label+'</button>';

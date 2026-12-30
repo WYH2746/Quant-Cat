@@ -1,0 +1,37 @@
+.crossGame{--cross-size:clamp(158px,46cqw,235px);border-radius:12px}
+.crossSky{position:relative;isolation:isolate;height:var(--cross-size);border-radius:12px 12px 0 0;overflow:hidden}
+.crossNight{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.crossBank{position:absolute;top:4%;color:#d5e6fb;font-size:clamp(14px,4cqw,18px);font-weight:700;text-shadow:1px 2px #1c2448}
+.crossBank.left{left:6%}.crossBank.right{right:6%}
+.crossSky[data-side="0"] .crossBank.left,.crossSky[data-side="1"] .crossBank.right{color:#ffe390}
+.crossLamp{display:block;position:absolute;width:clamp(20px,7cqw,34px);top:2%;left:19%;z-index:6;pointer-events:none;filter:drop-shadow(0 0 6px #ffc446)}
+.crossLamp.right{left:auto;right:19%}
+.crossGame .crossTime{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:clamp(16px,4.6cqw,22px);font-variant-numeric:tabular-nums;padding:3px 9px;min-height:35px;opacity:1;background:#111e43df;border-color:#7681b3;color:#ffe4a8;border-radius:10px;white-space:nowrap;max-width:38%}
+.crossGame .crossTime:not(:disabled)::after{content:'⌄';font-size:14px}
+.crossGame .crossTime:not(:disabled):active{transform:translateX(-50%)}
+.crossGame .crossCat{position:absolute;display:flex;flex-direction:column;gap:0;align-items:center;justify-content:flex-end;left:calc(1% + var(--slot)*15%);width:15%;top:calc(21% + var(--row)*39%);height:38%;padding:0 0 2px;opacity:1;box-shadow:none;background:transparent;border:0;touch-action:manipulation;z-index:2}
+.crossGame .crossCat[data-bank="1"]{left:calc(69% + var(--slot)*15%)}
+.crossGame .crossCat .gameCat{width:auto;max-width:100%;height:calc(100% - 19px);flex:auto;min-height:0;pointer-events:none;filter:drop-shadow(0 2px 1px #0b243dcc)}
+.crossCat span{line-height:1.35;font-size:clamp(13px,3.4cqw,16px);border-radius:6px;padding:0 4px;white-space:nowrap;color:white;background:#122543ef}
+.crossGame .crossCat[aria-pressed=true]{background:#ffde7455;box-shadow:inset 0 0 0 2px #ffe497;z-index:3}
+.crossGame .crossCat[aria-pressed=true] span{background:#ffe395;color:#372316}
+.crossGame .crossCat:is([aria-pressed=true],:focus-visible) .gameCat{transform:translateY(-3px)}
+.crossGame .crossCat:enabled:hover{background-color:#ffe6943d}
+.crossGain{position:absolute;left:31%;right:31%;bottom:8%;text-align:center;font-size:clamp(14px,3.9cqw,18px);font-weight:700;color:#fff5ba;text-shadow:1px 1px 2px #08243e}
+.crossGame .gameActions{padding:7px 2px;gap:4px;justify-content:space-evenly}
+.crossGame .gameGo{min-width:100px}
+.crossGame .gameGo:disabled{opacity:1;color:#e1e8f9;background:#314969;border-color:#4c6685;box-shadow:none}
+.crossLog{padding:4px 10px 4px 37px;margin:0 auto;width:fit-content;max-height:150px;overflow-y:auto;color:#ffebc4;font-size:14px;line-height:1.8;font-variant-numeric:tabular-nums}
+@container(max-width:305px){
+ .crossGame .crossCat span{padding:0 2px}
+ .crossBank.left{left:4%}.crossBank.right{right:4%}
+ .crossGame .crossTime{font-size:15px;padding:2px 6px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .crossGame .crossLamp{animation:glimmer 2s ease-in-out infinite alternate}
+ .crossGame .catEyes{transform-origin:center;animation:blinkCat 6s step-end infinite}
+ .crossGame [data-cross-cat="0"] .catEyes{animation-delay:-1.7s}
+ .crossGame [data-cross-cat="3"] .catEyes{animation-delay:-3.6s}
+ @keyframes glimmer{to{filter:drop-shadow(0 0 10px #ffae40) brightness(1.23)}}
+ @keyframes blinkCat{0%,96%,100%{transform:scaleY(1)}97%{transform:scaleY(.2)}}
+}

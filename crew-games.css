@@ -1,0 +1,42 @@
+.crewGame{padding:8px}
+.crewHead{text-align:center;color:#ffe6a1;font-size:16px;font-weight:700;line-height:1.65}
+.crewMates,.raceFleet{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;margin:7px auto;max-width:505px}
+.crewGame .crewMates button,.crewGame .raceFleet button{padding:3px 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;position:relative;color:#f1f6ff}
+.crewGame .crewMates button:disabled{opacity:1}
+.crewGame .crewMates .gameCat{width:min(39px,100%)}
+.crewGame .crewMates [aria-pressed=true],.crewGame .raceFleet [aria-pressed=true]{background:#795130;box-shadow:inset 0 0 0 2px #ffd681;border-color:#ffd681;color:#ffefc8}
+.crewGame .crewMates strong{color:#ffdb7a;font-variant-numeric:tabular-nums}
+.crewMates b{font-size:14px;color:#83f3d3}
+.crewMates [data-ballot=no] b{color:#ffb8b1}
+.crewGame .gameActions{gap:5px;margin:7px 0 0}
+.crewPay{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px auto}
+.crewPay button{height:40px;width:40px;padding:0;font-size:20px;flex-shrink:0}
+.crewPay input{width:min(285px,65%);min-width:0;accent-color:#f7bf57;height:36px;cursor:pointer}
+.towerGame select{display:block;max-width:100%;margin:0 auto 7px;padding:6px 4px;border:1px solid #729abc;border-radius:9px;color:#fff7dc;background:#27486d;font:inherit;font-size:15px;white-space:normal}
+.towerScene{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#243670,#8c839a 68%,#2d6882 69%,#104e6d);border-radius:10px;line-height:1.8}
+.towerScene svg{width:min(29%,85px)}
+.towerScene .towerLight{fill:#2d3656}
+.towerScene .towerBeam{fill:transparent}
+.towerScene[data-on=on] .towerLight{fill:#fff4a8;filter:drop-shadow(0 0 4px #ffce4b)}
+.towerScene[data-on=on] .towerBeam{fill:#ffde7c99}
+.towerScene strong,.towerScene span{display:block;font-size:16px;color:#fff3c4;text-shadow:1px 1px 2px #121c35}
+.towerScene span{color:#fff}
+.towerGame [data-seen=false] .gameCat{opacity:.68}
+.towerGame [data-seen=true]:after{content:'✓';position:absolute;top:-5px;right:-3px;font-size:12px;width:16px;color:#183450;border-radius:50%;background:#8af4d2}
+.crewGame .raceFleet button{flex-direction:row;gap:4px;min-height:42px}
+.raceFleet svg{width:min(40%,25px);color:#98e5ef}
+.crewGame .raceFleet [data-faster=true]{border-color:#6ef6c4;box-shadow:inset 0 -4px #6ef6c4}
+.crewGame .raceFleet [data-incorrect=true]{outline:2px dashed #ffa199}
+.crewGame .raceFleet [data-eliminated=true][aria-pressed=false]{background:#172d48;color:#b2c7e0;text-decoration:line-through}
+.crewGame [data-eliminated=true] svg{opacity:.3}
+.regatta details{width:fit-content;max-width:100%;margin:6px auto 0;color:#a8e2f3;font-size:15px}
+.regatta summary{text-align:center;cursor:pointer}
+.regatta ol{padding:0 3px 0 28px;max-height:140px;overflow:auto;color:#fff;margin:4px 0 0}
+@container(max-width:355px){
+ .crewMates,.raceFleet{gap:4px}
+ .crewGame .crewMates button,.crewGame .raceFleet button{font-size:14px}
+ .crewGame .gameActions button{font-size:14px;padding:6px 8px}
+ .crewGame .crewMates b{font-size:13px}
+ .crewGame .raceFleet button{gap:2px}
+ .towerScene strong,.towerScene span,.crewHead,.crewGame select{font-size:14px}
+}

@@ -1,0 +1,119 @@
+/* Market boards. All drawings are local SVGs and remain readable without animation. */
+.gameBoard .mkPlay{display:grid;gap:9px;width:min(100%,500px);min-width:0;margin:auto;padding:12px;color:#edf6ff;font-size:15px;font-variant-numeric:tabular-nums}
+.mkPlay>*{min-width:0}
+.mkPlay strong,.mkPlay .mkTrail{color:#ffdd88;font-weight:700}
+.mkPlay .mkArt{display:block;flex:none;width:52px;max-width:100%;height:auto}
+.mkPlay .mkTrail,.mkPlay .mkInfo{text-align:center;line-height:1.55;text-wrap:pretty}
+.mkPlay .mkInfo{color:#a9efe4;font-size:15px}
+.mkPlay .mkState{text-wrap:pretty}
+.mkPlay .mkShelf,.mkPlay .mkOffers,.mkPlay .mkDeck,.mkPlay .mkTray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
+.mkPlay button.mkObject{position:relative;flex-flow:column;background:#1d3a5a;color:#ffedc5;padding:6px 2px;gap:3px;line-height:1.6}
+.mkPlay button.mkObject .mkArt{width:77px}
+.mkPlay button.mkObject:disabled{background:#10233c;border-color:transparent;opacity:.82}
+.mkPlay button.mkChosen,.mkPlay button.mkChosen:disabled{color:#ffe8a7;border-color:#ffcf6e;background:#473b31;opacity:1}
+.mkPlay button.mkChosen .mkArt{animation:mkPop .22s ease-out}
+.mkPlay .mkScene,.mkPlay .mkToggle,.mkPlay .mkPolicy,.mkPlay .mkPattern,.mkPlay .mkSeq{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.mkPlay .mkToggle,.mkPlay .mkPolicy,.mkPlay .mkPattern{gap:6px}
+.mkPlay .mkScene strong{font-size:17px;white-space:nowrap}
+.mkPlay .mkScene .mkArt{width:clamp(40px,12cqw,52px)}
+.mkPlay .mkOffers{grid-template-columns:minmax(0,.85fr) repeat(3,minmax(0,1fr));align-items:center}
+.mkPlay .mkOffer{border:1px solid #375a78;background:#203b59;border-radius:9px;text-align:center;min-width:0;padding:6px 0;display:grid;gap:4px;font-size:14px;white-space:nowrap}
+.mkPlay .mkOffer strong{font-size:16px}
+.mkPlay .mkOffer.mkCurrent{border-color:#ffd275;background:#51422d;animation:mkPop .22s ease-out}
+.mkPlay .mkSelect{display:flex;align-items:center;gap:7px;min-width:0}
+.mkPlay .mkSelect select{min-height:40px;font:inherit;color:#fff5d2;background:#204263;border:1px solid #5483a4;border-radius:7px;padding:5px 7px;max-width:100%;cursor:pointer}
+.mkPlay .mkSelect select:focus-visible,.mkPlay summary:focus-visible{outline:2px solid #ffde83;outline-offset:2px}
+.mkPlay .mkPolicy{gap:10px}
+.mkPlay .mkPolicy:has(.mkSelect+.mkSelect) .mkSelect{flex-direction:column;gap:4px}
+.mkPlay .mkDeck{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,300px);justify-self:center}
+.mkPlay .mkDeck.mkFour{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,330px)}
+.mkPlay button.mkCard{padding:3px 1px;height:64px;border:2px solid #6da4c5;background:repeating-linear-gradient(45deg,#23476e 0 4px,#274f7d 4px 7px);box-shadow:inset 0 0 0 3px #16385c}
+.mkPlay button.mkCard .mkArt{width:40px}
+.mkPlay button.mkCard:is(.mkRed,.mkBlack){opacity:1;box-shadow:none;animation:mkPop .18s ease-out}
+.mkPlay button.mkCard.mkRed{background:#8b3947;color:#ffecdd;border-color:#ffa9a1}
+.mkPlay button.mkCard.mkBlack{background:#0e1931;color:#e8f4ff;border-color:#839dbc}
+.mkPlay .mkStairs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;min-height:136px;background:radial-gradient(circle at 22% 23%,#ffedb5 0 7px,#ffd27924 8px 16px,transparent 17px),radial-gradient(circle at 49% 24%,#fff3b9 1px,transparent 2px),radial-gradient(circle at 11% 43%,#afe8fa 1px,transparent 2px),linear-gradient(#132640,#195573 81%,#26959b 82%,#124a68);border-radius:8px;overflow:hidden}
+.mkPlay .mkStep{position:relative;height:calc(25px + var(--rise)*9px);border-top:4px solid #dba769;box-shadow:inset 0 4px #794630,inset 3px 0 #102c45;background:#244464;text-align:center}
+.mkPlay .mkStep span{font-size:14px;font-weight:700}
+.mkPlay .mkStep.mkHere{color:#ffdf94;border-color:#ffe582;background:#256970}
+.mkPlay .mkStep .mkJumper{position:absolute;bottom:100%;left:0;width:100%;display:flex;justify-content:center;animation:mkHop .34s ease-out}
+.mkPlay .mkStep .gameCat{max-width:100%;flex:none}
+.mkPlay button.mkBag{display:flex;flex-direction:column;align-items:center;padding:3px 6px}
+.mkPlay button.mkBag .mkArt{width:40px}
+.mkPlay .mkHub.mkSpin{transform:rotate(var(--turn));animation:mkTurn .48s ease-out}
+@keyframes mkTurn{from{transform:rotate(0deg)}to{transform:rotate(var(--turn))}}
+.mkPlay .mkRoutes{background:none;margin:0;padding:0;line-height:1.6;border:0}
+.mkPlay .mkRoutes summary{color:#9fe9da;cursor:pointer;width:max-content;margin:0 auto;font-size:15px;padding:5px}
+.mkPlay .mkRoutes ul{padding:0;list-style:none;display:grid;margin:4px auto;gap:3px;text-align:center}
+.mkPlay .mkWheel{width:min(100%,180px);aspect-ratio:1;position:relative;justify-self:center;border-radius:50%;background:radial-gradient(closest-side,#193451 0 49%,#e5aa5b 50% 52%,#265573 53% 95%,#dd9e55 96% 100%)}
+.mkPlay .mkHub{position:absolute;left:50%;top:50%;translate:-50% -50%;color:#ffda87;font:700 38px/1 system-ui}
+.mkPlay .mkSlice{position:absolute;width:23%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;display:grid;place-items:center}
+.mkPlay .mkSlice span:not(:empty){position:absolute;bottom:-3px;font-size:13px;font-weight:800;line-height:17px;padding:0 3px;border-radius:4px;background:#132647;color:#fffbe5}
+.mkPlay .mkSlice.mkFocus{background:#77572d;box-shadow:0 0 0 2px #ffda7a;animation:mkPop .24s ease-out}
+.mkPlay .mkSlice.mkFocus span:not(:empty){color:#17203c;background:#ffe494}
+.mkPlay button.mkSushi{height:50px;padding:0;background:#1b3b58;gap:0}
+.mkPlay button.mkSushi:only-child{color:#ffe7a9}
+.mkPlay button.mkSushi .mkArt{width:min(100%,51px)}
+.mkPlay button.mkSushi.mkChosen{color:#c6ffb1;outline:2px solid #8bd54c;position:relative}
+.mkPlay button.mkSushi.mkChosen .mkArt{width:55%}
+.mkPlay .mkPattern{justify-content:center;border-radius:9px;padding:2px}
+.mkPlay .mkPattern .gameCat{width:36px}
+.mkPlay .mkPattern strong{width:35px;text-align:left;font-size:15px}
+.mkPlay .mkPattern .mkOrb,.mkPlay .mkSeq .mkFlash{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;border-radius:50%;font-size:15px;font-weight:700;line-height:1;color:#fff;box-shadow:inset 0 -3px #0f254e32;padding:0}
+.mkPlay .mkPattern button.mkOrb{border-width:2px;border-style:solid}
+.mkPlay .mkPattern span.mkOrb{width:34px;min-height:34px}
+.mkPlay .mkPattern.mkWin{background:#1c555b}
+.mkPlay .mkPattern .mkOrb.mkWarm,.mkPlay .mkSeq .mkFlash.mkWarm{background:#a43950;border-color:#ffad9b}
+.mkPlay .mkPattern .mkOrb.mkCold,.mkPlay .mkSeq .mkFlash.mkCold{background:#245999;border-color:#86cffb}
+.mkPlay .mkSeq{gap:5px}
+.mkPlay .mkSeq .mkFlash{width:25px;min-height:25px;font-size:14px}
+.mkPlay .mkSeq .mkFlash.mkLast{outline:2px solid #ffe192;animation:mkPop .24s ease-out}
+@container(max-width:320px){
+ .gameBoard .mkPlay{padding:10px;gap:7px}
+ .mkPlay .gameActions{gap:5px}
+ .mkPlay .gameActions button{padding-inline:7px}
+ .mkPlay .mkScene{gap:6px}
+ .mkPlay .mkScene strong{font-size:15px}
+ .mkPlay .mkOffers{gap:4px}
+ .mkPlay .mkPattern{gap:4px}
+ .mkPlay .mkPattern .gameCat{width:32px}
+}
+@keyframes mkPop{from{transform:scale(.88)}to{transform:scale(1)}}
+@keyframes mkHop{0%{transform:translate(calc(-100% * var(--leap)),calc(9px * var(--leap)))}45%{transform:translate(calc(-50% * var(--leap)),-7px)}100%{transform:translateY(0)}}
+
+.mkPlay .mkTable,.mkPlay .mkLights{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:3px}
+.mkPlay .mkLights{row-gap:6px}
+.mkPlay .mkBulb,.mkPlay button.mkTile{display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px;padding:0;border-radius:6px}
+.mkPlay button.mkTile{min-height:clamp(25px,7.7cqw,36px);background:#264766;color:#a7d7e4;border:1px solid #3d607c;font-weight:600}
+.mkPlay .mkSmall button.mkTile{min-height:38px;font-size:16px}
+.mkPlay .mkRecent{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.mkPlay .mkRecent .mkBulb{padding-inline:6px}
+.mkPlay .mkBulb{flex-direction:column;gap:3px;min-height:43px;background:#213d5e;color:#e7fcff}
+.mkPlay .mkBulb::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #76add1;box-shadow:0 4px 0 -2px #7d9cb4}
+.mkPlay .mkBulb.mkOn{background:#4a4339;color:#ffeaa9}
+.mkPlay .mkBulb.mkOn::before{background:#ffdf6b;border-color:#fff4b3;box-shadow:0 0 12px #ffe581}
+.mkPlay .mkBulb.mkOff,.mkPlay button.mkTile.mkOut{color:#9db8ce;background:#102238;border-color:#193654}
+.mkPlay .mkBulb.mkOff::before{background:#0b1529;border-color:#455e76}
+.mkPlay button.mkTile.mkTileHere,.mkPlay .mkLitNow{color:#122641;opacity:1;background:#ffe092;border-color:#fff}
+.mkPlay button.mkTile.mkSeen{background:#205558;color:#ffd}
+.mkPlay .mkProbe{display:flex;justify-content:center;gap:5px}
+.mkPlay .mkProbe input{flex:0 1 11em;min-width:0;border:1px solid #82acae;background:#0b1f35;color:#fff;border-radius:7px;padding:6px;font-size:16px}
+.mkPlay .mkProbe input::placeholder{color:#abc}
+.mkPlay .mkProbe button{flex:none}
+@container(max-width:380px){
+ .mkPlay .mkTable:not(.mkSmall){gap:1px}
+ .mkPlay .mkTable:not(.mkSmall) button.mkTile{font-size:13px;letter-spacing:-.5px;border-radius:4px}
+}
+
+.mkPlay .mkLoad,.mkPlay .mkSlide,.mkPlay .mkBalance{display:grid;gap:8px;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}
+.mkPlay .mkLoad{grid-template-columns:1fr 44px 1fr;align-items:end;text-align:center;font-weight:700}
+.mkPlay .mkLoad .mkArt{width:100px;margin:auto}
+.mkPlay .mkLoad .gameCat{margin-bottom:28px}
+.mkPlay .mkSlide input{width:100%;min-width:0;height:42px;accent-color:#ffcf75;margin:0;cursor:pointer}
+.mkPlay .mkLoss,.mkPlay .mkBar{display:flex;height:12px;margin:6px 0;border-radius:8px;overflow:hidden;background:#0b1b32;position:relative}
+.mkPlay .mkLoss i{background:#ffcb79}
+.mkPlay .mkLoss i+i{background:#6ed8c8}
+.mkPlay .mkBalance{margin:6px 0;grid-template-columns:2.2em 1fr 3.5em}
+.mkPlay .mkBalance b{text-align:right}
+.mkPlay .mkBar i{position:absolute;inset-block:0}
+.mkPlay .mkBar::after{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;background:#d0e8ef}

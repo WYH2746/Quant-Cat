@@ -85,7 +85,9 @@ async function check(browser,width,height){
      expect(JSON.stringify(saved)===localStorage.getItem(key),'replay counted twice');
     }
     tap('[data-proof-exit]');d.remove();count++;
-    expect(book.open&&select.options.length===bank.length-count,'album return');
+    const remaining=bank.length-count;
+    expect(book.open&&select.querySelectorAll('option[value]').length===remaining,'album return');
+    if(!remaining)expect(select.disabled&&go.disabled&&select.options.length===1&&select.options[0].textContent==='这一组暂时没有题目','empty album state');
    }catch(e){
     issues.push(String(e));document.querySelectorAll('dialog').forEach(d=>d.remove());
     break;

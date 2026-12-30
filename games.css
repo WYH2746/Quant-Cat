@@ -1,0 +1,12 @@
+/* Optional manipulatives in the question. No extra lesson gate or score. */
+.gameBoard{position:relative;min-width:0;isolation:isolate;background:#122641;border-radius:12px;color:#f6f8ff;line-height:1.5;font-size:16px;overflow-wrap:anywhere;container-type:inline-size}
+.gameBoard button{min-height:40px;padding:6px 10px;border-radius:9px;background:#27476c;border:1px solid #4976a1;box-shadow:none;font-size:15px;gap:5px;min-width:0;max-width:100%;line-height:1.35}
+.gameBoard button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.gameBoard button.gameGo{color:#392506;background:#ffd16f;border-color:#ffe4aa;box-shadow:inset 0 -3px #efa448}
+.gameBoard button.gameQuiet{color:#a1f0e0;background:none;border-color:transparent}
+.gameBoard button:disabled{cursor:default}
+.gameBoard .gameActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.gameBoard .gameStatus{color:#fff4d5;text-align:center;font-size:15px;line-height:1.55}
+.gameBoard .gameCat{display:block;width:42px;max-width:100%;height:auto}
+.gameBoard [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.gameBoard *,.gameBoard *::before,.gameBoard *::after{transition:none!important;animation:none!important}}

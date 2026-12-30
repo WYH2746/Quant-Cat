@@ -143,10 +143,24 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <link rel="stylesheet" href="zoom.css">
 <link rel="stylesheet" href="lens.css">
 <link rel="stylesheet" href="plain-view.css">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="crew-games.css">
+<link rel="stylesheet" href="pier-games.css">
+<link rel="stylesheet" href="market-games.css">
+<link rel="stylesheet" href="bridge-game.css">
+<link rel="stylesheet" href="harbor-games.css">
+<link rel="stylesheet" href="shell-games.css">
 </head>
 <body>
 <script src="js/sprites.js"></script>
 <script src="js/mentor.js"></script>
+<script src="games.js"></script>
+<script src="crew-games.js"></script>
+<script src="pier-games.js"></script>
+<script src="market-games.js"></script>
+<script src="bridge-game.js"></script>
+<script src="harbor-games.js"></script>
+<script src="shell-games.js"></script>
 <script src="study.js"></script>
 <script src="lesson-parts.js"></script>
 <script src="answer-lines.js"></script>
@@ -902,6 +916,7 @@ document.addEventListener('quant-read-letter',e=>{
 });
 let current,chosen,choices,context=0,filter='',marked=false,hide=false,history=[];
 function render(s){
+ window.CatGames?.clear();
  if(window.CatStudy)$('#moreStudy')?.remove();
  root.innerHTML=s;window.scrollTo(0,0);
 }
@@ -1248,6 +1263,7 @@ function question(id){
  '<button data-restore-options '+(hide?'':'hidden')+'>显示选项</button>'+
  '<div class="answerRow">'+hintMarkup+(window.CatStudy?.buttons()||'')+'<div id="controls"><button class="cta" data-action="check" disabled>提交答案</button></div></div><div id="response" aria-live="polite" hidden></div></div></section>');
  if(window.CatStudy)setupLesson(q);
+ window.CatGames?.mount($('#options'),q);
  // A hint is assistance even when it is closed again before submitting.
  const hint=$('[data-hint-box]');
  const usedHint=()=>{if(current===q&&hint.isConnected)usedHelp(q.key)};
@@ -1545,11 +1561,12 @@ function judge(){
  $('#result').scrollIntoView({block:'nearest'});
 }
 document.addEventListener('input',e=>{
- const v=e.target.dataset.meter;if(!v||S.closed)return;
+ const v=e.target.dataset.meter;if(!v||e.target.closest(".gameBoard")||!S||S.closed)return;
  S.message='';S[v]=Number(e.target.value);$('#num'+v).textContent=S[v];$('#result').textContent='';update();
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.closest(".gameBoard"))return;
  const d=b.dataset;
  if(d.lab!==undefined)lab(Number(d.lab));
  else if(d.cat!==undefined){
