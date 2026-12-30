@@ -106,7 +106,7 @@ function dateKeep(still,step){
  return still.filter(i=>step===0?same(i,0).length>1&&same(i,0).every(j=>same(j,1).length>1):same(i,step===1?1:0).length===1);
 }
 function calendar(root){
- const lines=['甲说，我猜不到，也确定乙猜不到。','乙说，现在我知道几号，也知道月份了。','甲说，现在我也知道了！'];
+ const lines=['甲说，我猜不到，也确定乙猜不到。','乙说，那我知道是哪天了。','甲说，现在我也知道了！'];
  const wrong=['5 日只出现一次。知道月份的甲能排除乙拿到 5 日吗？','乙只知道几号，同一天还有几个月可选？','甲只知道月份，这个月还剩几天？'];
  board(root,()=>({still:span(9),out:[],step:0,msg:''}),s=>{
   const done=s.step===3;
@@ -140,19 +140,22 @@ function cargo(root,q){
  const size=small?2:4;
  board(root,()=>({layer:0,chosen:null,used:[],msg:''}),s=>{
   const cells=s.used.flat(),free=all.filter(i=>!cells.includes(i)),light=sum(free.map(i=>shade(i,n)));
+  const outOfPairs=light===0||light===free.length;
   const matrix=span(n*n).map(j=>{
    const i=n*n*s.layer+j,occupied=s.used.findIndex(v=>v.includes(i)),invalid=blocked.includes(i);
    const valid=s.chosen!==null&&beam(s.chosen,i,n).length===size&&beam(s.chosen,i,n).every(k=>free.includes(k));
    const [x,y,z]=coord(i,n);
-   const tag=(z+1)+' 层 '+(y+1)+' 行 '+(x+1)+' 列，'+(invalid?'缺口':occupied!==-1?'取回第 '+(occupied+1)+' 根':shade(i,n)?'浅色':'深色');
-   return btn('slot'+i,invalid?'×':occupied!==-1?(occupied+1):valid?'＋':'','lpBlock '+(invalid?'lpHole':occupied!==-1?'lpWood':shade(i,n)?'lpPale':'lpDeep'),lock(invalid)+' '+yes(i===s.chosen)+' '+label(tag));
+   const tag=(z+1)+' 层 '+(y+1)+' 行 '+(x+1)+' 列，'+(invalid?'缺口':occupied!==-1?(s.chosen===null?'取回第 '+(occupied+1)+' 根':'已占用'):shade(i,n)?'浅色':'深色');
+   return btn('slot'+i,invalid?'×':occupied!==-1?(occupied+1):valid?'＋':'','lpBlock '+(invalid?'lpHole':occupied!==-1?'lpWood':shade(i,n)?'lpPale':'lpDeep'),lock(invalid||outOfPairs&&occupied<0)+' '+yes(i===s.chosen)+' '+label(tag));
   });
   const handle=s.chosen===null?'点木'+(small?'条':'梁')+'两端的格子，可跨层放置。':'起点在第 '+(coord(s.chosen,n)[2]+1)+' 层，再选终点。';
+  const reason=light===free.length?'没有深色格了，余下的浅色格不能配对。':!light?'没有浅色格了，剩下的格子放不下木梁。':'';
   return grid(n,layers.map(i=>btn('layer'+i,(i+1)+'层','',yes(i===s.layer))),'lpLayers')+
-   grid(n,matrix,'lpHold lpHold'+n)+(s.used.length?status('已放 '+s.used.length+' 根，余下深色 '+(free.length-light)+' 格，浅色 '+light+' 格。'):'')+status(s.msg||handle);
+   grid(n,matrix,'lpHold lpHold'+n)+(s.used.length?status('已放 '+s.used.length+' 根，余下深色 '+(free.length-light)+' 格，浅色 '+light+' 格。'):'')+status(reason||s.msg||handle);
  },(s,id)=>{
   if(id.startsWith('layer'))return {...s,layer:+id.slice(5),msg:''};
   const i=+id.slice(4),piece=s.used.findIndex(v=>v.includes(i));
+  if(piece>=0&&s.chosen!==null)return {...s,msg:'终点已占用，请换一个格子。'};
   if(piece>=0)return {...s,used:s.used.filter((_,j)=>j!==piece),chosen:null,msg:''};
   if(s.chosen===null||s.chosen===i)return {...s,chosen:i===s.chosen?null:i,msg:''};
   const next=beam(s.chosen,i,n);
@@ -253,7 +256,7 @@ function pearls(root){
   return nudge('total','总颗数','共 '+n+' 颗',n>3,n<60)+
    nudge('pan','每盘颗数','每盘 '+k+' 颗，盘外 '+(n-k*2)+' 颗',k>1,k*2+2<=n)+
    grid(3,counts.map((c,i)=>'<div class="lpCount '+(c>27?'lpTooMany':'')+'">'+['左盘重','平衡','右盘重'][i]+'<b>'+c+' 种</b></div>'))+
-   status(max>27?'可能性超过 27 种，后三次就分不清。':'三种结果都没有超过后三次能分清的 27 种。');
+   status(max>27?'可能性超过 27 种，后三次就分不清。':'最多剩 '+max+' 种可能，没超过 27 种。');
  },(s,id)=>{
   const d=id.endsWith('1')?1:-1,n=s.n+(id.startsWith('total')?d:0);
   return {n,k:Math.min(Math.floor(n/2),s.k+(id.startsWith('pan')?d:0))};
@@ -291,14 +294,15 @@ function hats(root,q,kit){
    return btn('hat'+i,hat+kit.cat(i)+'<span>'+(sequential?i+1:i)+'号</span>'+result,'lpKitty',label(tag));
   });
   const signal=sum(values.slice(1))%m;
-  const intro=sequential?(m===2?'点猫换灯色。队尾是 1 号，蓝算 0，红算 1。':'点猫换帽子。红、白、蓝代表 0、1、2。'):'点猫换帽子。';
+  const intro=sequential?(m===2?'队尾是 1 号，点猫可换灯色。':'点猫换帽子。红、白、蓝代表 0、1、2。'):'点猫换帽子。';
   const controls=sequential?
    row('1 号喊',...names.map((name,i)=>btn('signal'+i,name,'',yes(first===i))))+
    row(btn('auto',m===2?'按红灯奇偶喊':'按余数喊','gameGo'),btn('shuffle','换一组','gameQuiet')):
    row(chooseRule?choose('formula',['i−S','−S','i','S'],rule,'猜帽色的公式'):'',btn('guess','一起猜','gameGo'),btn('shuffle','换一组','gameQuiet'));
-  const detail=sequential?'其余 '+(n-1)+' 只的数字和除以 '+m+' 余 '+signal+'。大家按余数 '+first+' 补出自己的颜色。':
+  const detail=m===2?'前方有 '+sum(values.slice(1))+' 盏红灯。1 号喊'+names[first]+'代表'+(first?'奇数':'偶数')+'。':
+   m===3?'1 号看到的和除以 3 余 '+signal+'，喊'+names[first]+'代表 '+first+'。':
    '帽色总和 '+sum(values)+' 除以 '+m+' 余 '+sum(values)%m+'。';
-  return status(intro)+grid(n>5?m===2?6:5:n,tiles,'lpHats')+controls+(go?status(detail+'这次猜对 '+correct+' 只。'):'');
+  return status(intro)+grid(n>5?m===2?6:5:n,tiles,'lpHats')+controls+(go?status(detail+'猜对 '+correct+' 只。'):'');
  },(s,id)=>{
   if(id==='shuffle')return {...setup(),rule:s.rule};
   if(id==='guess')return {...s,go:true};
@@ -351,6 +355,8 @@ function nearest(points){
 const lit=(point,center)=>Math.hypot(point[0]-center[0],point[1]-center[1])<=1.43+1e-9;
 function square(root,q,kit){
  const search=q.key==='2-47',len=search?10:6;
+ // Allow the light to extend past the edge of the deck without clipping it.
+ const margin=search?30:12,extent=200+2*margin;
  let points,active=0,pointer=null,lines=false,spot=[1,1],record=0,moved=false;
  const px=x=>12+200*x/len,axis=n=>Array.from({length:n+1},(_,i)=>px(i*len/n));
  const mesh=n=>axis(n).map(x=>'<path stroke="#a6d5ed" stroke-width=".8" opacity=".7" stroke-dasharray="3 3" d="M'+x+' 12v200M12 '+x+'h200"/>').join('');
@@ -376,7 +382,7 @@ function square(root,q,kit){
   let art=floor+(lines?mesh(search?5:2):'')+'<rect x="12" y="12" width="200" height="200" fill="none" stroke="#78c3dc" stroke-width="2"/>';
   if(search){
    const cover=points.filter(p=>lit(p,spot)).length;
-   record=Math.max(record,cover);
+   if(moved)record=Math.max(record,cover);
    const x=px(spot[0]),y=px(spot[1]);
    art+='<circle cx="'+x+'" cy="'+y+'" r="28.6" fill="#ffe46744" stroke="#ffe467" stroke-width="2"/><path d="M'+(x-5)+' '+y+'h10m-5 -5v10" stroke="#fff6b4" stroke-width="1.5"/>';
    art+=points.map(p=>'<circle cx="'+px(p[0])+'" cy="'+px(p[1])+'" r="3.6" fill="'+(lit(p,spot)?'#fff39e':'#c7e6fa')+'" stroke="#13233f"/>').join('');
@@ -385,13 +391,13 @@ function square(root,q,kit){
    const {pair:[a,b],dist}=nearest(points);record=Math.max(dist,record);
    art+='<path d="M'+points[a].map(px).join(' ')+'L'+points[b].map(px).join(' ')+'" stroke="#ffcd6d" stroke-width="3.4"/>';
    art+=points.map(([x,y],i)=>'<circle cx="'+px(x)+'" cy="'+px(y)+'" r="10" fill="'+(i===active?'#ffda7c':'#8ee6dc')+'" stroke="#13233f" stroke-width="1.5"/><text x="'+px(x)+'" y="'+(px(y)+4.5)+'" font-size="13" text-anchor="middle" fill="#12213e">'+(i+1)+'</text>').join('');
-   note.textContent='最近两点相距 '+dist.toFixed(2)+' 米。'+(moved?'最好 '+record.toFixed(2)+' 米。':'拖动五个点试试。');
+   note.textContent='最近两点相距 '+dist.toFixed(2)+' 米。'+(!moved?'拖动五个点试试。':Math.abs(dist*dist-18)<1e-9?'精确值是 3√2 米。':dist<record?'最好 '+record.toFixed(2)+' 米。':'');
   }
-  panel.innerHTML=svg(art,'0 0 224 224');grids.setAttribute('aria-pressed',String(lines));
+  panel.innerHTML=svg(art,[12-margin,12-margin,extent,extent].join(' '));grids.setAttribute('aria-pressed',String(lines));
  }
  const at=e=>{
   const area=panel.getBoundingClientRect();
-  return [e.clientX-area.left,e.clientY-area.top].map(x=>clip((224*x/area.width-12)*len/200,0,len));
+  return [e.clientX-area.left,e.clientY-area.top].map(x=>clip((extent*x/area.width-margin)*len/200,0,len));
  };
  function move(xy){
   if(search)spot=xy;

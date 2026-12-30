@@ -49,7 +49,7 @@
 @container(max-width:315px){
  .apBoard .apRow{gap:3px}
  .apBoard button,.apBar,.apBoard .gameStatus,.apCard,.apMesh{font-size:14px}
- .apBoard .apSlots button{font-size:13px}
+ .apBoard .apBoxes button.mint{padding-inline:0}
  .apBoard .gameActions{gap:2px}
  .apBoard .gameActions button{padding-inline:5px}
  .apBoard .apDay b{font-size:14px}
@@ -57,3 +57,19 @@
  .apTeam .apCard{width:9%}
  .apBit small{font-size:12px}
 }
+
+.apBoard .apTeam.comparing{display:grid;grid-template-columns:36px repeat(4,minmax(0,1fr));gap:4px;justify-items:stretch}
+.apTeam.comparing .apCard{width:auto;max-width:none;align-self:stretch}
+.apTeam.comparing strong{grid-row:1/3;align-self:center}
+.apTeam.comparing button{padding-inline:1px}
+.apTeam.comparing .apCard:only-of-type{min-height:38px}
+
+.apDays .apDay{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.apTags{font:700 14px/1.4 Consolas,monospace;text-align:center;color:#94eed9}
+.apTeam.comparing{max-width:420px}
+.apBoard .apBit small{white-space:nowrap}
+
+.apBoxes .gold{touch-action:pan-y;cursor:grab;position:relative;z-index:1;user-select:none}
+.apBoxes .gold:active{cursor:grabbing}
+.apBoard .apBoxes button.mint{background:#16494b;color:#aafde4;border-color:#3e958c}
+.apBoard .apBoxes button.mint:is(:hover,:focus-visible,.apDrop){border-left:3px solid #ffda79;background:#256760}

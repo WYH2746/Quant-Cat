@@ -11,3 +11,10 @@
 .gameBoard .gameCat{display:block;width:42px;max-width:100%;height:auto}
 .gameBoard [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.gameBoard *,.gameBoard *::before,.gameBoard *::after{transition:none!important;animation:none!important}}
+
+.gameBoard button[data-after-play],.gameBoard .gameActions button.gameQuiet:disabled{display:none}
+.gameBoard .gameActions:not(:has(> :not([data-after-play],[hidden],button.gameQuiet:disabled))){display:none}
+.gameBoard .hgFoot button.gameQuiet:disabled{visibility:hidden}
+.gameBoard .hgFoot .gameStatus{grid-column:2}
+.gameBoard .hgFoot:has(button[data-after-play]) .gameStatus{grid-column:1/-1;grid-row:1}
+.gameBoard .hgFoot:has(button[data-after-play]) button:disabled{display:none}

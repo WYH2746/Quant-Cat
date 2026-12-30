@@ -271,7 +271,7 @@ function pearlDraw(s){
  if(outcome){
   note='第 '+s.tries+' 次 · '+outcome+' · '+(done?s.ids[0]+1+' 号最重':left!==right?'两盘颗数不同，仍有 '+s.ids.length+' 颗待查':'剩 '+s.ids.length+' 颗');
  }
- return [scales(left,right,s.result)+controls+rack,note,done];
+ return [scales(left,right,s.result)+(done?'':controls)+rack,note,done];
 }
 function pearls(root){
  mount(root,pearlStart,pearlMove,pearlDraw,a=>!a.startsWith('pan'));
@@ -472,7 +472,8 @@ function lampDraw(s){
  else if(!unique&&s.single)note=ids.map(i=>names[i]).join('、')+'都能使灯'+thermal[signature(s,s.hidden)]+'，无法分辨。';
  else if(!ids.length)note='没有一盏灯既灭又热。';
  else if(!unique)note=ids.map(i=>names[i]).join('、')+'的灯都是灭的，也都有余温。';
- else note=(s.guess===ids[0]?'对了！':'')+names[ids[0]]+(s.single?'控制这盏灯。':'的灯灭了，还有余温。');
+ else if(s.guess===ids[0])note='对了！'+names[ids[0]]+(s.single?'控制这盏灯。':'的灯灭了但还有余温。');
+ else note=names[s.guess]+'接的灯会'+thermal[signature(s,s.guess)]+'，'+names[ids[0]]+(s.single?'才控制这盏灯。':'的灯灭了但还有余温。');
  const header=s.single&&reveal?'<div class="hgTitle">同一盏灯，分别接在四个开关上</div>':'';
  return [header+'<div class="hgLamps">'+view+'</div>'+options,note,unique&&s.guess===ids[0]];
 }

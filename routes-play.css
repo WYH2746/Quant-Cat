@@ -5,7 +5,7 @@
 .tripBoard .gameStatus{margin:6px auto}
 .tripMap{isolation:isolate;position:relative;border-radius:9px;overflow:hidden;background:linear-gradient(170deg,#1f466c,#197a91 60%,#16416b);height:165px;color:#fffce2}
 .tripWater,.tripFork{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.tripPerson{position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(1px 2px 1px #14284566);z-index:3}
+.tripPerson{position:absolute;width:42px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(1px 2px 1px #14284566);z-index:3}
 .tripPerson .gameCat{width:42px}
 .tripMap button{position:absolute;min-width:65px}
 .tripMap button:disabled{opacity:1}
@@ -17,8 +17,8 @@
 .tripGoal{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
 .tripGoal button{width:40px;font-size:19px}
 .tripStones{height:112px}
-.tripPad{position:absolute;top:66%;transform:translateX(-50%);height:25px;display:grid;place-items:center;background:#606484;border:1px solid #91b3d3;box-shadow:0 4px #304566;border-radius:6px;font-weight:700}
-.tripPad.landed{background:#eab466;border-color:#ffe3a5;color:#472c20;box-shadow:0 4px #985632}
+.tripMap button.tripPad{position:absolute;min-width:0;min-height:38px;padding:0;bottom:9px;transform:translateX(-50%);height:38px;display:grid;place-items:center;background:#606484;border:1px solid #91b3d3;box-shadow:0 4px #304566;border-radius:6px;font-weight:700}
+.tripMap button.tripPad.landed{background:#eab466;border-color:#ffe3a5;color:#472c20;box-shadow:0 4px #985632}
 .tripPier{height:114px}
 .tripHull{position:absolute;width:56px;left:50%;bottom:-8px;transform:translateX(-50%);filter:drop-shadow(0 2px #16365766)}
 .tripShore{position:absolute;top:60%;background:#39745f;border-top:7px solid #98ce94;box-shadow:inset 0 3px #276664;bottom:0;width:24%;text-align:center;padding-top:5px;font-weight:700}
@@ -47,3 +47,8 @@
  .tripBoard .tripLeg{font-size:13px}
  .tripBoard .gameStatus{font-size:14px}
 }
+
+.tripMap button.tripPad:enabled{background:#2e637b;color:#fff;border:2px solid #a6f8ec}
+.tripMap button.tripPad:disabled:not(.landed){background:#465979;color:#d3e0f1}
+.tripMap .tripPad:focus-visible{outline-offset:1px}
+.tripRules button{padding-inline:2px}

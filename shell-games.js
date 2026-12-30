@@ -76,7 +76,7 @@ function pool(root,q){
    const held=Number(s.first===i);
    const absent=!n||!!held&&(creatures||n===1);
    const art=range(n).map(j=>'<i'+(held&&j===n-1?' class="sgHeld"':'')+'>'+(creatures?jelly:shell)+'</i>').join('');
-   return button('take'+i,'<span class="sgWater">'+art+'</span><span>'+names[i]+(creatures?'水母':'螺')+' '+n+'</span>','sgNest '+(creatures?'sgJelly':''),'style="--sgTone:'+colors[i]+'" '+pressed(held)+' '+off(absent||done));
+   return button('take'+i,'<span class="sgWater">'+art+'</span><span>'+names[i]+(creatures?'水母':'螺')+' '+n+'</span>','sgNest '+(creatures?'sgJelly':done&&n?'sgLastShell':''),'style="--sgTone:'+colors[i]+'" '+pressed(held)+' '+off(absent||done));
   }).join('');
   const a=s.track,b=(a+1)%3;
   const watch=creatures?actions(button('watch',names[a]+'减'+names[b]+'　'+count[a]+' − '+count[b]+' = '+(count[a]-count[b]),'sgWatch','aria-label="切换比较，当前'+names[a]+'减'+names[b]+'等于'+(count[a]-count[b])+'"')):
@@ -124,7 +124,7 @@ function splitGold(root,q){
    head=s.first?'<div class="sgScores"><span>第一刀 '+s.parts[0]+'</span><span>左堆 '+s.parts[1]+'</span><span>右堆 '+s.parts[2]+'</span></div>'+head:
     actions(button('minus','−','','aria-label="少一枚" '+off(s.n===2))+'<strong>'+s.n+' 枚金币</strong>'+button('plus','＋','','aria-label="多一枚" '+off(s.n===12)));
   }
-  return head+'<div class="sgGold" style="grid-template-columns:repeat('+s.n+',minmax(0,1fr))">'+stacks+gaps+'</div>'+note(s.cuts.length===s.n-1?'每堆一枚，这次共得 '+s.score+' 分。':s.last||'点剪刀，选在哪里分开。');
+  return head+'<div class="sgGold" style="grid-template-columns:repeat('+s.n+',minmax(0,1fr))">'+stacks+gaps+'</div>'+note(s.cuts.length===s.n-1?(proof?s.parts.join(' ＋ ')+' ＝ '+s.score+' 分。':'每对金币都恰好分开了一次。'):s.last||'点剪刀，选在哪里分开。');
  },(s,id)=>{
   if(id==='minus'||id==='plus')return start(s.n+(id==='plus'?1:-1));
   const i=+id.slice(3);
@@ -155,7 +155,7 @@ function blind(root,q){
   const opts=free&&!s.lit?actions(button('flip0',s.flip[0]?'✓ 翻拿走的':'翻拿走的','sgToggle',pressed(s.flip[0]))+button('flip1',s.flip[1]?'✓ 翻留下的':'翻留下的','sgToggle',pressed(s.flip[1]))):'';
   const controls=s.lit?button('before',s.before?'看翻后':'看原样')+button('again','同法再试','gameGo'):
    (free?'':button('draw','随手拿九枚'))+button('open',free?'开灯':'翻九枚，开灯','gameGo',off(!ready));
-  const result=s.lit?note((s.before?'原来':'现在')+name+'朝上'+(count[0]===count[1]?'的都是 '+count[0]+' 枚。':'的分别有 '+count.join(' 和 ')+' 枚。')):'';
+  const result=s.lit?note((s.before?'翻面前，':'现在，')+'两堆'+name+'朝上'+(count[0]===count[1]?'的都是 '+count[0]+' 枚。':'的分别有 '+count.join(' 和 ')+' 枚。')):'';
   const caption=i=>s.lit?' · '+name+' '+count[i]:' '+(i?n-len:len)+' 枚';
   return '<div class="sgLine"><strong>拿走'+caption(0)+'</strong><span>留下'+caption(1)+'</span></div>'+
    '<div class="sgBlind '+(s.lit?'sgLit':'')+'" style="--sgCols:'+(free?10:8)+'">'+tiles+'</div>'+opts+actions(controls)+result;
@@ -327,7 +327,7 @@ function cracker(root){
    const pos=100*(p+k+1)/(dir==='v'?7:5);
    return button(dir+(k+1),'<span>✂</span>','sgSeam sg'+dir,'style="'+(dir==='v'?'left':'top')+':'+pos+'%" aria-label="选中块第 '+(k+1)+(dir==='v'?' 列':' 行')+' 后掰开"');
   }).join('');
-  const status=done?'每块只剩一格，一共掰了 '+(s.pieces.length-1)+' 次。':'点一块饼，再点剪刀沿格线掰开。';
+  const status=done?'每掰一次，正好多一块。':'点一块饼，再点剪刀沿格线掰开。';
   return '<div class="sgLine"><span>掰了 '+(s.pieces.length-1)+' 次</span><strong>共 '+s.pieces.length+' 块</strong></div>'+
    '<div class="sgCracker"><div class="sgNori">'+pieces+handles(w,x,'v')+handles(h,y,'h')+'</div></div>'+note(status);
  },(s,id)=>{

@@ -31,6 +31,23 @@ function drawGull(balance,rng=Math.random,bag=0){
  const gain=(pick([0,1,2],rng)+bag)%3;
  return {gain,balance:gain?balance+gain:0};
 }
+function trialRatio(value,denominator){
+ // Display the exact mean when rounding to three decimals hides the quiz's fraction.
+ if(Math.abs(value-Number(value.toFixed(3)))<1e-10)return String(Number(value.toFixed(3)));
+ let n=Math.round(value*denominator),x=Math.abs(n),y=denominator;
+ while(y){const z=x%y;x=y;y=z}
+ return n/x+'/'+denominator/x;
+}
+function lampWinner(seq,patterns){
+ return patterns.findIndex(p=>seq.endsWith(p));
+}
+// With b black and r red slips left, today's gain is b-r. After the
+// next draw the player can again choose the better of stopping and drawing.
+function nextCardMean(b,r){
+ if(!b&&!r)return 0;
+ const best=(i,j)=>Math.max(i-j,nextCardMean(i,j));
+ return ((b?b*best(b-1,r):0)+(r?r*best(b,r-1):0))/(b+r);
+}
 function cardMean(n,stop){
  // Positive balance is the number of black cards left minus the red cards left.
  function run(r,b){
@@ -102,7 +119,7 @@ function stockTrade(change,tick){
  const shares=5+change,delta=40*.65+shares;
  return {shares,delta,stock:shares*tick,options:40*.65*tick,total:delta*tick};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={captain,quoteMean,gullMean,drawGull,cardMean,sushiPair,matchStep,verifiedPaths,stairPaths,lampRun,shuffled,searchLamp,priceTable,excluded,validPriceStep,weightLoss,stockTrade};
+if(typeof module!=='undefined'&&module.exports)module.exports={captain,quoteMean,gullMean,drawGull,cardMean,sushiPair,matchStep,verifiedPaths,stairPaths,lampRun,lampWinner,trialRatio,nextCardMean,shuffled,searchLamp,priceTable,excluded,validPriceStep,weightLoss,stockTrade};
 if(typeof window==='undefined'||!window.CatGames)return;
 
 const svg=(content,box='0 0 64 52')=>'<svg class="mkArt" aria-hidden="true" viewBox="'+box+'" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
@@ -184,7 +201,7 @@ add(['4-23'],'挑宝箱',()=>{
    const text=!game?'珍珠藏在哪一箱？':!done?'船长打开了两个空箱。你选哪一个？':
      (final===game.first?'你保留了原箱，':'你换了箱子，')+(final===game.pearl?'拿到了珍珠！':'珍珠在 '+(game.pearl+1)+' 号箱。');
    return '<div class="mkShelf">'+boxes.join('')+'</div>'+status(text)+
-    (done?action(reset(),sample(100)):'')+(n?info('同样 '+n+' 局，换箱赢 '+swaps+' 局，保留赢 '+(n-swaps)+' 局。'):'');
+    (done?action(reset(),sample(100)):'')+(n?info('同一批 '+n+' 局，换箱赢 '+swaps+' 局，保留赢 '+(n-swaps)+' 局。'):'');
   }
  };
 });
@@ -209,7 +226,7 @@ add(['5-17','5-46'],'摆鱼摊',key=>{
    return '<div class="mkOffers">'+fish+rounds+'</div>'+status(text)+
     (done?action(reset()):action(btn('sell','卖出','gameGo'),btn('wait','等下一轮')))+
     score(n,total)+(done?'<div class="mkPolicy">'+numOptions('a','首轮起卖价',opts,first)+numOptions('b','次轮起卖价',opts,second)+'</div>'+
-    (first&&second?info('按这两个门槛，全部 '+prices.length**3+' 种报价平均卖 '+fmt(quoteMean(prices,first,second))+' 币。'):''):'');
+    (first&&second?info('全部 '+prices.length**3+' 种报价平均卖 '+trialRatio(quoteMean(prices,first,second),prices.length**3)+' 币。'):''):'');
   }
  };
 });
@@ -225,7 +242,7 @@ add(['5-19','5-20'],'守住鱼币',key=>{
    if(id==='draw'||id==='bag1'||id==='bag2'){
     const result=drawGull(coins,Math.random,id==='draw'?0:+id.at(-1));
     coins=result.balance;stolen=result.gain===0;
-    events.push(stolen?'被叼走':'＋'+result.gain);
+    if(!stolen)events.push('＋'+result.gain);
     if(stolen||fixed&&coins>=3)end();
    }
    if(id==='threshold')stop=+v;
@@ -238,11 +255,11 @@ add(['5-19','5-20'],'守住鱼币',key=>{
    }
   },
   html(){
-   const text=stolen?'海鸥叼走了所有钱。':done?'这局带走 '+coins+' 币。':fixed?'挑一个袋子，攒够 3 币就走。':'再挑一袋，还是现在离场？';
+   const text=stolen?'海鸥叼走了所有钱。':done?'这局带走 '+coins+' 币。':fixed?'挑一个袋子，攒够 3 币就走。':coins?'再挑一袋，还是带钱走？':'挑一袋，或空手离场。';
    const art='<div class="mkScene">'+coin+'<strong>'+coins+' 币</strong>'+gull+'</div>';
    return art+(events.length?'<div class="mkTrail">'+(events.length>6?'… ':'')+events.slice(-6).join('　')+'</div>':'')+status(text)+
-    (done?action(reset(),fixed?sample(100):''):action(...range(3).map(i=>btn(i?'bag'+i:'draw',bag+(i+1)+' 号','mkBag')),fixed?'':btn('leave','带钱走','gameGo')))+score(n,total)+
-    (fixed?(sims?info('模拟 '+sims+' 局，平均带走 '+fmt(simPaid/sims)+' 币。'):''):done?'<div class="mkPolicy">'+numOptions('threshold','攒够就走',[[0,'试个门槛'],...range(9).slice(1).map(x=>[x,x+' 币'])],stop)+'</div>'+(stop?info('按这个门槛，长期平均带走 '+fmt(gullMean(stop))+' 币。'):''):'');
+    (done?action(reset(),fixed?sample(100):''):action(...range(3).map(i=>btn(i?'bag'+i:'draw',bag+(i+1)+' 号','mkBag')), fixed?'':btn('leave','带钱走','gameGo')))+score(n,total)+
+    (fixed?(sims?info('模拟 '+sims+' 局，平均带走 '+fmt(simPaid/sims)+' 币。'):''):done?'<div class="mkPolicy">'+numOptions('threshold','攒够就走',[[0,'试个门槛'],...range(9).slice(1).map(x=>[x,x+' 币'])],stop)+'</div>'+(stop?info('长期平均带走 '+fmt(gullMean(stop))+' 币。'):''):'');
   }
  };
 });
@@ -271,17 +288,18 @@ add(['5-21','5-49'],key=>key==='5-21'?'翻鱼卡':'抽红黑签',key=>{
   html(){
    const faces=cards.map((card,i)=>{
     const open=shown.has(i);
-    const label=open?(card>0?'红 ＋1':'黑 −1'):'翻第 '+(i+1)+' 张'+unit;
+    const label=open?(card>0?'红 ＋1':'黑 −1'):(two?'翻第 ':'抽第 ')+(i+1)+' 张'+unit;
     return btn(i,open?(card>0?'红<br>＋1':'黑<br>−1'):fish,'mkCard '+(open?(card>0?'mkRed':'mkBlack'):'mkBack'),open||done,label);
    });
    const balance=b-r;
    const text=done?'这局'+(balance===0?'不赚不亏。':(balance>0?'赚了 ':'亏了 ')+Math.abs(balance)+' 币。'):
     '剩 '+r+' 红 '+b+' 黑　余额 '+balance+' 币';
    const chance=(!two&&!done&&shown.size)?info('下张抽到红签的机会是 '+r+'/'+(r+b)+'，黑签是 '+b+'/'+(r+b)+'。'):'';
+   const compare=!two&&done&&r+b?info('若多抽一张，再择机停手，平均净赚 '+fmt(nextCardMean(b,r))+' 币。'):'';
    const policy=two&&done?'<div class="mkPolicy">'+numOptions('goal','赚够就停',[[0,'试个门槛'],[1,'1 币'],[2,'2 币']],goal)+'</div>'+
-    (goal?info('按这个门槛，6 种牌序一共赚 '+Math.round(cardMean(size,goal)*6)+' 币。'):''):'';
+    (goal?info('6 种牌序合计赚 '+Math.round(cardMean(size,goal)*6)+' 币，平均 '+trialRatio(cardMean(size,goal),6)+' 币。'):''):'';
    return '<div class="mkDeck '+(two?'mkFour':'')+'">'+faces.join('')+'</div>'+status(text)+chance+
-    (done?action(reset()):action(btn('stop','现在停手')))+score(n,total)+policy;
+    (done?action(reset()):action(btn('stop','现在停手')))+(compare||score(n,total))+policy;
   }
  };
 });
@@ -308,7 +326,7 @@ add(['4-9'],'跳台阶',(_,kit)=>{
    const progress=jumps.length?jumps.join('＋')+'＝'+level:'';
    const text=done?(repeat?'这条路已经走过啦。':records.size===total?'全部找齐！':'又找到一种跳法！'):(level?'还差 '+(7-level)+' 级。':'每次跳 1 级或 3 级。');
    const history=[...records].map(p=>'<li>'+p+'</li>').join('');
-   return '<div class="mkStairs">'+steps+'</div>'+status(progress+(progress?'　':'')+text)+
+   return '<div class="mkStairs">'+steps+'</div>'+status(progress+(progress?'<br>':'')+text)+
     action(done?btn('reset','回到岸边','gameGo'):btn(1,'跳 1 级','gameGo'),done?'':btn(3,'跳 3 级','',level>4),btn('undo','撤回','gameQuiet',!level))+
     (history?'<details class="mkRoutes"><summary>已找到 '+records.size+' 种跳法</summary><ul>'+history+'</ul></details>':'');
   }
@@ -385,7 +403,7 @@ add(['4-28','4-29','4-63'],'转寿司盘',key=>{
    const wheel=range(8).map(i=>{
     const angle=i*Math.PI/4;
     const wasabi=done&&hot.includes(i);
-    return '<div class="mkSlice'+((done?slot:0)===i?' mkFocus':'')+'" style="left:'+(50+39*Math.sin(angle)).toFixed(3)+'%;top:'+(50-39*Math.cos(angle)).toFixed(3)+'%">'+nigiri(wasabi)+'<span>'+(wasabi?'辣':i===0?'起':i===1?'下':'')+'</span></div>';
+    return '<div class="mkSlice'+((done?slot:0)===i?' mkFocus':'')+'" style="left:'+(50+39*Math.sin(angle)).toFixed(3)+'%;top:'+(50-39*Math.cos(angle)).toFixed(3)+'%">'+nigiri(wasabi)+'<span>'+(wasabi?'辣':i===0?'起点':i===1?'下一格':'')+'</span></div>';
    }).join('');
    const title=modes?(adjacent?'两份相邻':'随机摆放'):'';
    const text=done?(spun?'重转后':'挪一格后')+(hot.includes(slot)?'吃到了芥末！':slot===0?'回到原位，安全。':'没吃到芥末。'):'起点没有芥末。';
@@ -443,17 +461,22 @@ add(['5-7','5-8','5-35','5-36'],'斗灯语',(key,kit)=>{
  const yours=key==='5-7'?'阿橘':'你',theirs=key==='5-7'?'小白':'船长';
  const patterns=key==='5-7'?['蓝蓝蓝','红蓝蓝']:key==='5-8'?['蓝红红','红红蓝']:['蓝蓝蓝','红蓝红'];
  const stats=new Map();
- let tail='',steps=0,winner=-1;
+ let tail='',steps=0,winner=-1,manual=false,flashes='';
  const history=()=>stats.get(patterns.join(''))||{n:0,wins:0};
  const record=won=>{
   const prev=history();prev.n++;if(won)prev.wins++;
   stats.set(patterns.join(''),prev);
  };
- function clear(){tail='';steps=0;winner=-1}
- function flash(){
-  tail=(tail+pick(['红','蓝'])).slice(-7);steps++;
-  winner=patterns.findIndex(p=>tail.endsWith(p));
-  if(winner!==-1)record(winner===0);
+ function clear(){tail='';steps=0;winner=-1;flashes=''}
+ function flash(color){
+  if(manual){
+   flashes=color?flashes+color:flashes.slice(0,-1);
+   tail=flashes.slice(-7);steps=flashes.length;
+  }else{
+   tail=(tail+pick(['红','蓝'])).slice(-7);steps++;
+  }
+  winner=lampWinner(tail,patterns);
+  if(!manual&&winner!==-1)record(winner===0);
  }
  function line(p,i){
   const name=i?theirs:yours;
@@ -470,7 +493,10 @@ add(['5-7','5-8','5-35','5-36'],'斗灯语',(key,kit)=>{
     const p=patterns[i];
     patterns[i]=p.slice(0,j)+(p[j]==='红'?'蓝':'红')+p.slice(j+1);
     clear();
-   }else if(id==='reset')clear();
+   }else if(id==='manual'){manual=!manual;clear()}
+   else if(id==='red'||id==='blue')flash(id==='red'?'红':'蓝');
+   else if(id==='undo')flash('');
+   else if(id==='reset')clear();
    else if(id==='once')flash();
    else if(id==='all'){for(let i=0;i<4096&&winner<0;i++)flash()}
    else if(id==='batch')for(let i=0;i<200;i++){
@@ -480,11 +506,13 @@ add(['5-7','5-8','5-35','5-36'],'斗灯语',(key,kit)=>{
   },
   html(){
    const same=patterns[0]===patterns[1],done=winner>=0,{n,wins}=history();
-   const text=same?'双方灯语不能相同。':done?'第 '+steps+' 下，'+(winner===0?yours:theirs)+'赢了！':steps?'已闪 '+steps+' 下':editable?'点灯换色，再比一局。':'哪组灯语先出现？';
+   const text=same?'双方灯语不能相同。':done?'第 '+steps+' 下，'+(winner===0?yours:theirs)+'赢了！':steps?'已闪 '+steps+' 下':manual?'自由演练，不计入随机胜率。':editable?'点灯换色，再比一局。':'哪组灯语先出现？';
    const sequence=[...tail].map((c,i)=>'<span class="mkFlash '+(c==='红'?'mkWarm':'mkCold')+(done&&i>=tail.length-3?' mkLast':'')+'">'+c+'</span>').join('');
    return patterns.map(line).join('')+(steps?'<div class="mkSeq">'+(steps>7?'…':'')+sequence+'</div>':'')+
-    status(text)+(done?action(reset(),sample(200)):action(btn('once','闪一下','gameGo',same),btn('all','闪到决胜','',same)))+
-    (n?info('这组对局中，'+yours+'赢了 '+wins+' / '+n+' 局。'):'');
+    status(text)+(manual?
+      action(done?reset():btn('red','闪红灯','mkManualRed',same),done?'':btn('blue','闪蓝灯','',same),btn('undo','撤销','gameQuiet',!steps),btn('manual','随机闪','gameQuiet')):
+      done?action(reset(),sample(200)):action(btn('once','闪一下','gameGo',same),btn('all','闪到决胜','',same),btn('manual','自己闪','gameQuiet',same)))+
+    (n&&!manual?info('随机闪灯时，'+yours+'赢了 '+wins+' / '+n+' 局。'):'');
   }
  };
 });
@@ -500,6 +528,9 @@ add(['7-12','7-46'],'查灯带',key=>{
  return {
   act(id,v){
    if(id==='mode'){hardest=!hardest;start();return}
+   if(id==='undo'){
+    const prev=trace.pop();if(prev){lo=prev.lo;hi=prev.hi}error='';return;
+   }
    if(id==='reset'){start();return}
    const i=Number(id==='probe'?v:id);
    if(!Number.isSafeInteger(i)||i<1||id==='probe'&&!/^\d+$/.test(v.trim())){
@@ -507,8 +538,8 @@ add(['7-12','7-46'],'查灯带',key=>{
    }
    error='';
    const next=searchLamp(lo,hi,i,target);
+   trace.push({i,lit:next.lit,lo,hi});
    lo=next.lo;hi=next.hi;
-   trace.push({i,lit:next.lit});
   },
   html(){
    const done=lo===hi,latest=trace.at(-1);
@@ -522,7 +553,8 @@ add(['7-12','7-46'],'查灯带',key=>{
    const entry='<div class="mkProbe"><input data-mk="lampField" aria-label="灯号" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="灯号">'+btn('probe','查看','gameGo')+'</div>';
    return (bounded?'<div class="mkToggle">'+(hardest?'最坏情况':'随机灯带')+btn('mode',hardest?'换随机灯带':'挑战最坏情况','gameQuiet')+'</div>':'')+
     (lamps?'<div class="'+(bounded?'mkLights':'mkRecent')+'">'+lamps+'</div>':'')+
-    status(msg)+(done?action(reset()):bounded?'':entry)+
+    status(msg)+(done||bounded?'':entry)+
+    (trace.length?action(btn('undo','撤销','gameQuiet'),done?reset():btn('reset','重来','gameQuiet')):'')+
     (trace.length?info('已查 '+trace.length+' 次'+(!done&&hi?'，剩 '+(hi-lo+1)+' 个可能位置。':'')):'');
   }
  };
@@ -623,7 +655,7 @@ for(const weights of [true,false]){
     box.querySelector('[data-mk="flip"]').textContent=fall?'改为上涨':'改为下跌';
     measure.innerHTML='<div class="mkTrail">股价'+(fall?'跌':'涨')+' 0.1，估算盈亏（币）</div>'+
       meter('期权',signed(options),options,6.5)+meter('股票',signed(stock),stock,6.5)+meter('合计',signed(total),total,6.5);
-    read.innerHTML='<div class="mkTrail">'+move+'，现持 '+shares+' 股</div>'+info('账户 Delta ＝ 40 × 0.65 '+(shares<0?'− ':'＋ ')+Math.abs(shares)+(value?' ＝ '+delta:''));
+    read.innerHTML='<div class="mkTrail">'+move+(shares<0?'，现在卖空 ':'，现持 ')+Math.abs(shares)+' 股</div>'+info('账户 Delta ＝ 40 × 0.65 '+(shares<0?'− ':'＋ ')+Math.abs(shares)+(value?' ＝ '+delta:''));
    }
   }
   slider.oninput=()=>{

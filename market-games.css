@@ -66,6 +66,9 @@
 .mkPlay .mkPattern .mkOrb.mkWarm,.mkPlay .mkSeq .mkFlash.mkWarm{background:#a43950;border-color:#ffad9b}
 .mkPlay .mkPattern .mkOrb.mkCold,.mkPlay .mkSeq .mkFlash.mkCold{background:#245999;border-color:#86cffb}
 .mkPlay .mkSeq{gap:5px}
+.mkPlay .gameActions .mkManualRed{background:#953348;border-color:#e57685}
+.mkPlay .mkSlice span:not(:empty){white-space:nowrap}
+@container(max-width:320px){.mkPlay .mkSlice span:not(:empty){font-size:12px;padding-inline:2px}}
 .mkPlay .mkSeq .mkFlash{width:25px;min-height:25px;font-size:14px}
 .mkPlay .mkSeq .mkFlash.mkLast{outline:2px solid #ffe192;animation:mkPop .24s ease-out}
 @container(max-width:320px){

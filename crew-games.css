@@ -29,9 +29,14 @@
 .crewGame .raceFleet [data-incorrect=true]{outline:2px dashed #ffa199}
 .crewGame .raceFleet [data-eliminated=true][aria-pressed=false]{background:#172d48;color:#b2c7e0;text-decoration:line-through}
 .crewGame [data-eliminated=true] svg{opacity:.3}
+.crewGame .raceFleet [data-rank="1"]{--podium:#ffcd67}
+.crewGame .raceFleet [data-rank="2"]{--podium:#d9e7ff}
+.crewGame .raceFleet [data-rank="3"]{--podium:#ffac85}
+.crewGame .raceFleet [data-rank]:not([data-rank="0"]){border-color:var(--podium);box-shadow:inset 0 -3px var(--podium);opacity:1}
+.raceFleet [data-rank]:not([data-rank="0"]) svg{color:var(--podium)}
 .regatta details{width:fit-content;max-width:100%;margin:6px auto 0;color:#a8e2f3;font-size:15px}
 .regatta summary{text-align:center;cursor:pointer}
-.regatta ol{padding:0 3px 0 28px;max-height:140px;overflow:auto;color:#fff;margin:4px 0 0}
+.regatta ol{padding:0 3px 0 28px;max-height:12em;overflow:auto;color:#fff;margin:4px 0 0}
 @container(max-width:355px){
  .crewMates,.raceFleet{gap:4px}
  .crewGame .crewMates button,.crewGame .raceFleet button{font-size:14px}

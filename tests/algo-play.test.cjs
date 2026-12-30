@@ -125,3 +125,16 @@ test('all registered algorithm scenes render their initial states',()=>{
  assert.equal(spec.length,28);
  for(const g of spec)assert.ok(g.render(g.init(g.n),g.n,{cat:()=>''}).body.length>0);
 });
+
+test('finishing either group first must leave the other comparisons playable',()=>{
+ for(const key of ['a','b']){
+  const s=init(11),other=key==='a'?'b':'a';
+  play(s,11,'box',15);play(s,11,'pairs');
+  assert.equal(s.used.length,16);assert.equal(s.cost,8);
+  for(let j=7;j>0;j--)play(s,11,key,j);
+  assert.equal(s.cost,15);assert.equal(s[other].length,8);
+  assert.ok(game(11).render(s,11).body.includes('data-ap="'+other+':1"'));
+  play(s,11,'finish');
+  assert.equal(s.cost,22);assert.equal(s.w[s.a[0]],1);assert.equal(s.w[s.b[0]],16);
+ }
+});

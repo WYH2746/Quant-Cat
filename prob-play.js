@@ -101,6 +101,61 @@ function pairRound(seeds,pairs){
  if(!ok||pairs.some(p=>p.length!==2))return null;
  return {waiting:seeds.filter(i=>!both.includes(i)),winners:pairs.map(p=>Math.min(...p))};
 }
+// Manual paths teach the transitions. Separate random trials measure frequencies
+// without treating a player's hand-picked route as a random observation.
+function trials(start,max,p,d,repeat=1000,rng=Math.random){
+ let high=0,steps=0;
+ for(let i=0;i<repeat;i++){
+  let x=start;
+  while(x>0&&x<max){x+=rng()<p/d?1:-1;steps++}
+  high+=Number(x===max);
+ }
+ return {high,mean:fmt(steps/repeat)};
+}
+function lightMean(target,repeat=1000,rng=Math.random){
+ const b=target.includes('绿')?'绿':'蓝';
+ const transitions=range(target.length).map(i=>['红',b].map(c=>match(target,target.slice(0,i)+c)));
+ let time=0;
+ for(let i=0;i<repeat;i++){
+  let k=0;
+  while(k<target.length){k=transitions[k][rng()<.5?0:1];time++}
+ }
+ return fmt(time/repeat);
+}
+function netMarkers(points){
+ // Move a crowded label radially, keeping its exact point on the rim marked.
+ const used=[];
+ return points.map(angle=>{
+  const actual=circle(angle),radii=[75,54,92,34,14];
+  const radius=radii.find(r=>{
+   const [x,y]=circle(angle,r);
+   return used.every(([a,b])=>Math.hypot(x-a,y-b)>18);
+  })??75;
+  const pos=circle(angle,radius);
+  used.push(pos);
+  return {pos,actual,radius};
+ });
+}
+function halfChampions(boats){
+ return [Math.min(...boats.slice(0,4)),Math.min(...boats.slice(4))];
+}
+function conditionedRed(n,rng=Math.random){
+ // A uniformly ordered pair copies the second color to the first. Only a
+ // mixed pair changes red count. Keep every run ending red, never the others.
+ let allRed=0,firstThree=0;
+ for(let i=0;i<n;i++){
+  let red=2,first;
+  while(red>0&&red<6){
+   const p=red*(6-red)/30,x=rng();
+   if(x<p)red++;
+   else if(x<2*p)red--;
+   first??=red;
+  }
+  if(red===6){allRed++;if(first===3)firstThree++}
+ }
+ return {allRed,firstThree};
+}
+function diceOutcome(a,b){return a+b===8?0:a+b===5?1:2}
 function queueChance(place){
  let none=1;
  for(let i=0;i<place-1;i++)none*=(10-i)/10;
@@ -113,7 +168,7 @@ function patternValid(id,arr){
  return arr.length===5&&count(0)===2;
 }
 function mirrorCrabs(xs){return xs.map(x=>100-x)}
-if(typeof module!=='undefined'&&module.exports)module.exports={queueChance,patternValid,mirrorCrabs,settle,inside,bestCover,ropeState,slices,qualifications,lampOdds,match,borders,paint,route,fillCounts,fillFuel,splitMatch,combos,pairRound};
+if(typeof module!=='undefined'&&module.exports)module.exports={trials,lightMean,halfChampions,conditionedRed,diceOutcome,queueChance,patternValid,mirrorCrabs,settle,inside,bestCover,ropeState,slices,qualifications,lampOdds,match,borders,paint,route,fillCounts,fillFuel,splitMatch,combos,pairRound};
 if(typeof window==='undefined'||!window.CatGames)return;
 
 const colors=['#ff8d72','#80d2ff','#fbc465','#8eecce','#c3abf1','#f78eca'];
@@ -161,7 +216,7 @@ add(['4-4'],'上船选座',(_,kit)=>{
    return status(text)+grid(4,seats.map((occupant,i)=>
     btn(i,'<b>'+(i+1)+'</b>'+(occupant==null?'空座':kit.cat(occupant)+'<span>'+(occupant+1)+' 号猫</span>'),
      'class="ppSeat'+(occupant!=null?(i===occupant?' ppOK':' ppOff'):'')+'"'+disabled(occupant!=null))))+
-    row(undo(choices.length),go('random','抽签选座',cat===12),again());
+    row(undo(choices.length),cat===12?'':go('random','抽签选座'),again());
   },
   act(a){
    if(a==='undo')choices.pop();
@@ -183,8 +238,8 @@ add(['4-12'],'鱼箱送到哪家店',()=>{
    const good=order.filter((box,i)=>box===i).length;
    return grid(4,range(4).map(i=>'<div class="ppShop '+(order[i]===i?'ppOff':order[i]!=null?'ppOK':'')+'">'+(i+1)+' 号店<b>'+(order[i]==null?'—':(order[i]+1)+' 号箱')+'</b></div>'))+
     status(delivered===4?(good?'送对了 '+good+' 箱。':'全部送错！已找到 '+found.size+' 种不同送法。'):'选一箱送给 '+(delivered+1)+' 号店。')+
-    grid(4,range(4).map(i=>btn(i,(i+1)+' 号箱',disabled(order.includes(i)))))+
-    row(undo(delivered),go('random','随机送完',delivered===4),again());
+    (delivered===4?'':grid(4,range(4).map(i=>btn(i,(i+1)+' 号箱',disabled(order.includes(i))))))+
+    row(undo(delivered),delivered===4?'':go('random','随机送完'),again());
   },
   act(a){
    if(a==='undo')order.pop();
@@ -195,8 +250,39 @@ add(['4-12'],'鱼箱送到哪家店',()=>{
   }
  };
 });
-add(['4-11','4-56'],'淘汰赛抽签',id=>{
- const fixed=id==='4-11';
+// The first tournament fixes the two halves before anyone competes.
+// In the redraw tournament the next round can pair any two survivors.
+add(['4-11'],'分半区抽签',()=>{
+ const initial=[1,2,5,7,3,4,6,8];
+ let boats=initial.slice(),picked=null,played=false,history=[];
+ function change(next){
+  history.push({boats,played});
+  boats=next;played=false;picked=null;
+ }
+ return {
+  view(){
+   const [upper,lower]=halfChampions(boats);
+   const halves=[boats.slice(0,4),boats.slice(4)].map((ids,h)=>
+    '<div class="ppBracket"><b>'+(h?'下':'上')+'半区</b>'+grid(4,ids.map(i=>btn(i,boat+'<span>'+i+' 号</span>',
+    'class="ppBoat'+(played&&i===(h?lower:upper)?' ppWinner':'')+'" '+pressed(i===picked))))+'</div>').join('');
+   const prompt=picked?'要把 '+picked+' 号和哪艘船换位？':'1 号最强。点两艘船换位。';
+   const result='决赛是 '+upper+' 号对 '+lower+' 号，'+(Math.max(upper,lower)===2?'最强两船会师。':'2 号在半区赛出局。');
+   return halves+status(played?result:prompt)+row(undo(picked!==null||history.length),played?'':go('race','开赛'),quiet('draw','重抽签'));
+  },
+  act(a){
+   if(a==='undo'){
+    if(picked!==null)picked=null;
+    else if(history.length)({boats,played}=history.pop());
+   }else if(a==='race'){
+    history.push({boats,played});picked=null;played=true;
+   }else if(a==='draw')change(shuffle(initial));
+   else if(picked===null)picked=+a;
+   else if(picked===+a)picked=null;
+   else change(boats.map(n=>n===picked?+a:n===+a?picked:n));
+  }
+ };
+});
+add(['4-56'],'淘汰赛抽签',()=>{
  let n=8,bracket=[],selected=null,history=[];
  function state(){
   let remaining=range(n),table=[],met=0;
@@ -216,10 +302,10 @@ add(['4-11','4-56'],'淘汰赛抽签',id=>{
    const done=remaining.length===1;
    const label=done?'1 号船夺冠':remaining.length===2?'决赛':remaining.length+' 强';
    const report=met?(met===2?'最强两船在决赛相遇。':'最强两船在 '+met+' 强赛就碰面了。'):'按实力编号，点两艘船配对。';
-   return row('<b>'+label+'</b>',fixed?'':quiet('size','改为 '+(n===8?16:8)+' 艘'))+
+   return row('<b>'+label+'</b>',quiet('size','改为 '+(n===8?16:8)+' 艘'))+
    (!done?grid(Math.min(4,remaining.length),remaining.map(i=>btn(i,boat+(i+1)+' 号','class="ppBoat" '+pressed(selected===i)+disabled(!waiting.includes(i))))):boat.replace('<svg','<svg class="ppTrophy"'))+
    (table.length?'<div class="ppPairs">'+table.map(([a,b])=>'<span>'+(a+1)+' 对 '+(b+1)+'</span>').join('')+'</div>':'')+
-   status(report)+row(undo(history.length||selected!==null),go('random',done?'再赛一轮':'抽签配对'),again());
+   status(report)+row(undo(history.length||selected!==null),go('random',done?'再赛一轮':'抽签配对'),done?'':again());
   },
   act(a){
    if(a==='reset'||a==='size'){if(a==='size')n=n===8?16:8;reset();return}
@@ -279,9 +365,10 @@ add(['4-5','4-52'],'转网捕鱼',(id,kit,root)=>{
   const net='<path d="M100 100L'+from+' A88 88 0 0 1 '+to+'Z" fill="#66e9bc44" stroke="#91ffd4" stroke-width="2"/>';
   return '<circle cx="100" cy="100" r="91" fill="#184968"/><circle cx="100" cy="100" r="75" stroke="#5792b0" stroke-width="2" fill="none"/>'+net+
    '<path d="M100 100L'+from+'" stroke="#ffdc75" stroke-width="4"/>'+
-   points.map((deg,i)=>{
-    const [x,y]=circle(deg);
-    return '<g transform="translate('+x+' '+y+')"><circle r="9" fill="'+(inside(deg,start,span)?'#92ffd5':'#ffb491')+'" stroke="#163551" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" fill="#182744">'+(i+1)+'</text></g>';
+   netMarkers(points).map(({pos:[x,y],actual:[u,v],radius},i)=>{
+    const deg=points[i];
+    const stem=radius===75?'':'<path d="M'+u+' '+v+'L'+x+' '+y+'" stroke="#f7db8d"/><circle fill="#fff" cx="'+u+'" cy="'+v+'" r="3"/>';
+    return stem+'<g transform="translate('+x+' '+y+')"><circle r="9" fill="'+(inside(deg,start,span)?'#92ffd5':'#ffb491')+'" stroke="#163551" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" fill="#182744">'+(i+1)+'</text></g>';
    }).join('')+
    '<text text-anchor="middle" font-size="17" font-weight="700" x="100" y="107" fill="#ffecae" stroke="#15405b" stroke-width="5" paint-order="stroke">'+points.filter(d=>inside(d,start,span)).length+' / '+n+'</text>';
  }
@@ -292,7 +379,7 @@ add(['4-5','4-52'],'转网捕鱼',(id,kit,root)=>{
   const best=bestCover(points,span);
   return best<n&&count===best?'这组浮标最多只能罩住 '+best+' 枚。':'还有 '+(n-count)+' 枚在网外。';
  }
- function rotate(value){start=(value+360)%360;placed=true}
+ function rotate(value){start=value>=0&&value<360?value:((value%360)+360)%360;placed=true}
  function fresh(){points=range(n).map(()=>Math.random()*360).sort((a,b)=>a-b);start=300;placed=false}
  return {
   view(){
@@ -390,7 +477,8 @@ add(['4-35','4-36'],'移动两个位置',(id,kit,root)=>{
   }else lines+=side((i+1)%3,start,75,start+left*span,75)+side((i+2)%3,start+184,75,start+184-right*span,75);
   let x=10;
   const rod=pieces.map((v,j)=>{const from=x;x+=2.2*v;return side(j,from,121,x,121)+'<text x="'+((from+x)/2)+'" y="143" font-size="14" text-anchor="middle" fill="'+colors[j]+'">'+(v>=9?v:'')+'</text>'}).join('');
-  return svg(lines+rod,'240 148')+'<b>三段长 '+pieces.join('、')+'。'+(valid?'可以合拢。':base===50?'只能拉成直线。':'最长的一段太长了。')+'</b>';
+  const cuts=[a,b].map(n=>'<circle cx="'+(10+2.2*n)+'" cy="121" r="6" stroke="#14304e" stroke-width="2" fill="#fff2bc"/>').join('');
+  return svg(lines+rod+cuts,'240 148')+'<b>三段长 '+pieces.join('、')+'。'+(valid?'可以合拢。':base===50?'只能拉成直线。':'最长的一段太长了。')+'</b>';
  }
  const field=(key,name,v)=>'<label><span>'+name+'</span><input data-pp-cut="'+key+'" aria-label="'+name+'" type="range" min="0" max="'+max+'" value="'+v+'"><output>'+format(v)+'</output></label>';
  function format(v){return rope?v:'12:'+String(v).padStart(2,'0')}
@@ -400,11 +488,47 @@ add(['4-35','4-36'],'移动两个位置',(id,kit,root)=>{
     row(quiet('fresh',rope?'换两个切点':'换个到达时间'));
   },
   act(){a=Math.floor(Math.random()*(max+1));b=Math.floor(Math.random()*(max+1))},
-  bind(){root.oninput=e=>{
-   if(e.target.dataset.ppCut==='a')a=Number(e.target.value);else b=Number(e.target.value);
-   e.target.nextElementSibling.textContent=format(+e.target.value);
-   root.querySelector('.ppGeo').innerHTML=diagram();
-  }}
+  bind(){
+   const draw=()=>{
+    const box=document.createElement('div');box.innerHTML=diagram();
+    root.querySelector('.ppGeo svg').replaceChildren(...box.querySelector('svg').childNodes);
+    root.querySelector('.ppGeo b').textContent=box.querySelector('b').textContent;
+   };
+   root.oninput=e=>{
+    if(e.target.dataset.ppCut==='a')a=Number(e.target.value);else b=Number(e.target.value);
+    e.target.nextElementSibling.textContent=format(+e.target.value);
+    draw();
+   };
+   let held=null;
+   function move(e){
+    const svg=root.querySelector('.ppGeo svg'),r=svg.getBoundingClientRect();
+    const x=(e.clientX-r.left)*240/r.width,y=(e.clientY-r.top)*(rope?148:240)/r.height;
+    const value=v=>Math.min(max,Math.max(0,Math.round(v)));
+    if(rope){
+     const pos=value((x-10)/2.2);
+     if(!held){
+      if(y<95)return;
+      const delta=Math.abs(pos-a)-Math.abs(pos-b);
+      held=delta===0?(pos<a?'a':'b'):delta<0?'a':'b';
+     }
+     if(held==='a')a=pos;else b=pos;
+    }else{
+     held='both';a=value(x/8);b=value(30-y/8);
+    }
+    for(const input of root.querySelectorAll('[data-pp-cut]')){
+     input.value=input.dataset.ppCut==='a'?a:b;
+     input.nextElementSibling.textContent=format(+input.value);
+    }
+    draw();kit.explore();
+   }
+   root.onpointerdown=e=>{
+    const board=e.target.closest('.ppGeo svg');
+    if(!board||e.button!==0)return;
+    board.setPointerCapture(e.pointerId);move(e);
+   };
+   root.onpointermove=e=>{if(held&&e.target.closest('.ppGeo svg')?.hasPointerCapture(e.pointerId))move(e)};
+   root.onpointerup=root.onpointercancel=()=>{held=null};
+  }
  };
 });
 add(['4-19'],'设定放行规则',()=>{
@@ -454,11 +578,12 @@ add(['4-32','4-65'],'海鸥选船',id=>{
  return {
   view(){
    const {east,west,chances}=fillCounts(path),n=east+west,done=n===max;
-   const chance=n<=12?frac(1,Math.round(1/chances)):chances.toExponential(2);
+   const progress=n<=12?'这串顺序的概率是 '+frac(1,Math.round(1/chances))+'。':'已有 '+n+' 只，下一只按两船的比例落脚。';
+   const result=max===6?'有 '+combos(4,east-1).length+' 种顺序能这样分，每种概率是 '+frac(1,Math.round(1/chances))+'。':'78 只新海鸥里，有 '+(east-1)+' 只落在东船。';
    return grid(2,[east,west].map((v,i)=>btn(i,boat+'<b>'+(i?'西':'东')+'船 '+v+' 只</b>'+(done?'':'下一只 '+frac(v,n)),'class="ppGull"'+disabled(done))))+
-   (path.length?'<div class="ppTrail">'+path.slice(-18).map(i=>i?'西':'东').join(' ')+'</div>':'')+
-   status(n===2?'点船安排下一只海鸥落脚。':'这整串顺序的概率为 '+chance+'。')+
-   row(undo(path.length),go('random','随机落脚',done),max===80?quiet('fast','补到 80 只',done):'',again());
+   (path.length?'<div class="ppTrail">'+(path.length>10?'… ':'')+path.slice(-10).map(i=>i?'西':'东').join(' ')+'</div>':'')+
+   status(n===2?'点船安排下一只海鸥落脚。':done?result:progress)+
+   row(undo(path.length),done?'':go('random','随机落脚'),max===80&&!done?quiet('fast','补到 80 只'):'',again());
   },
   act(a){
    if(a==='undo')path.pop();
@@ -470,8 +595,9 @@ add(['4-32','4-65'],'海鸥选船',id=>{
  };
 });
 add(['5-9','5-37','5-38'],'浮标换色',id=>{
- let n=id==='5-38'?6:id==='5-37'?5:3,selected=null,history=[];
- const initial=()=>id==='5-38'?[0,0,1,1,1,1]:range(n);
+ const fixedRed=id==='5-38';
+ let n=fixedRed?6:id==='5-37'?5:3,selected=null,history=[],sample=null;
+ const initial=()=>fixedRed?[0,0,1,1,1,1]:range(n);
  const get=()=>history.at(-1)||initial();
  const apply=(from,to)=>{history.push(paint(get(),from,to));selected=null};
  const roll=()=>{
@@ -479,19 +605,26 @@ add(['5-9','5-37','5-38'],'浮标换色',id=>{
   apply(first,second);
  };
  const names=['红','蓝','黄','绿','紫','粉'];
+ const reds=xs=>xs.filter(v=>v===0).length;
  return {
   view(){
-   const items=get(),k=new Set(items).size,done=k===1,red=items.filter(v=>v===0).length;
-   const label=id==='5-38'?'红色 '+red+' 枚':'剩 '+k+' 种颜色';
+   const items=get(),k=new Set(items).size,done=k===1;
+   const label=fixedRed?'红色 '+reds(items)+' 枚':'剩 '+k+' 种颜色';
+   const end=!done?'':!fixedRed?'全部变成'+names[items[0]]+'色了！':
+    items[0]!==0?'最后没有全红，这局不计入。':'最后全红，第一轮后有 '+reds(history[0])+' 枚红色浮标。';
+   const prompt=selected===null?'先选一枚要改色的浮标。':(selected+1)+' 号要变成哪一枚的颜色？';
    return row('<b>第 '+history.length+' 轮　'+label+'</b>',id==='5-37'?quiet('size','换成 '+(n===6?2:n+1)+' 枚'):'')+
     grid(n===6?3:n,items.map((v,i)=>btn(i,buoy(colors[v])+'<span>'+(i+1)+' 号</span>','class="ppPupil" aria-label="'+(i+1)+' 号，'+names[v]+'色" '+pressed(i===selected)+disabled(done))))+
-    status(done?'全部变成'+names[items[0]]+'色了！':selected===null?'先选一枚要改色的浮标。':(selected+1)+' 号要变成哪一枚的颜色？')+
-    row(undo(history.length||selected!==null),go('random','随机一轮',done),quiet('fast','跑到同色',done),again());
+    status(done?end:prompt)+
+    row(undo(history.length||selected!==null),done?'':go('random','随机一轮'),done?'':quiet('fast','跑到同色'),again())+
+    (fixedRed?row(quiet('count','随机试 3,000 局')):'')+
+    (sample?status('有 '+sample.allRed+' 局最后全红，其中 '+sample.firstThree+' 局在首轮后有 3 枚红标。'):'');
   },
   act(a){
-   if(a==='reset'||a==='size'){if(a==='size')n=n===6?2:n+1;selected=null;history=[]}
+   if(a==='reset'||a==='size'){if(a==='size')n=n===6?2:n+1;selected=null;history=[];sample=null}
    else if(a==='undo'){if(selected!==null)selected=null;else history.pop()}
    else if(a==='random')roll();
+   else if(a==='count')sample=conditionedRed(3000);
    else if(a==='fast'){for(let i=0;i<1500&&new Set(get()).size>1;i++)roll()}
    else if(selected===null)selected=+a;
    else if(selected===+a)selected=null;
@@ -501,7 +634,7 @@ add(['5-9','5-37','5-38'],'浮标换色',id=>{
 });
 add(['4-26','5-5','5-6','5-14','5-15','5-34','5-43','5-44'],'接灯语',id=>{
  let target={'4-26':'红蓝','5-5':'红蓝红','5-6':'红蓝蓝','5-14':'绿绿绿绿','5-15':'红蓝红蓝','5-34':'蓝蓝蓝','5-43':'绿绿绿','5-44':'红红蓝蓝蓝红红'}[id];
- let seq='';
+ let seq='',mean=null;
  const duel=id==='4-26',second=target.includes('绿')?'绿':'蓝';
  const dot=(c,i,lit)=>'<span class="'+(lit?'ppLit':'')+'" style="--lamp:'+({红:'#ff8d80',绿:'#79e1b5',蓝:'#8fc6ff'}[c])+'">'+c+'</span>';
  const lights=(s,fn)=>'<div class="ppLights">'+Array.from(s,(c,i)=>dot(c,i,fn(i))).join('')+'</div>';
@@ -510,37 +643,52 @@ add(['4-26','5-5','5-6','5-14','5-15','5-34','5-43','5-44'],'接灯语',id=>{
    const matched=match(target,seq),done=matched===target.length;
    const title=duel?(seq.length%2?'小白':'阿橘')+'按键':'目标';
    const extra=id==='5-34'?quiet('swap','改等'+(target==='蓝蓝蓝'?'红蓝蓝':'蓝蓝蓝')):id==='5-43'?quiet('swap','改等 '+(target.length===7?2:target.length+1)+' 次'):'';
-   const hint=done?(duel?(seq.length%2?'阿橘':'小白')+'赢了！':id==='5-44'?'末尾能对上开头的长度有 '+borders(target).join('、')+'。':'等到了，共闪 '+seq.length+' 次。'):
+   const hint=done?(duel?(seq.length%2?'阿橘':'小白')+'赢了！':id==='5-44'?'共闪 '+seq.length+' 次。末尾和开头相同的长度有 '+borders(target).join('、')+'。':'等到了，共闪 '+seq.length+' 次。'):
     seq.length?'已闪 '+seq.length+' 次，末尾能接上 '+matched+' 盏。':'自己选下一盏灯的颜色。';
    return row('<b>'+(done?'目标':title)+'</b>',lights(target,i=>i<matched))+
     (seq.length?lights(seq.slice(-8),i=>i>=Math.min(seq.length,8)-matched):'')+
-    status(hint)+row(btn('红','红灯',disabled(done)),btn(second,second+'灯',disabled(done)),go('random','随机闪',done))+
-    row(undo(seq.length),extra,again());
+    status(hint)+(done?'':row(btn('红','红灯'),btn(second,second+'灯'),go('random',duel?'随机闪':'随机到命中')))+
+    row(undo(seq.length),extra,done&&!duel?quiet('sample','试千局'):'',again())+
+    (mean===null?'':status('随机试 1,000 局，平均闪 '+mean+' 次。'));
   },
   act(a){
+   if(a==='sample'){mean=lightMean(target);return}
+   mean=null;
    if(a==='reset')seq='';
    else if(a==='swap'){
     target=id==='5-34'?(target==='蓝蓝蓝'?'红蓝蓝':'蓝蓝蓝'):'绿'.repeat(target.length===7?2:target.length+1);seq='';
    }else if(a==='undo')seq=seq.slice(0,-1);
-   else seq+=a==='random'?pick(['红',second]):a;
+   else if(a==='random'){
+    do{seq+=pick(['红',second])}while(!duel&&!seq.endsWith(target)&&seq.length<100000);
+   }else seq+=a;
   }
  };
 });
 add(['5-4','5-33'],'先到先赢',id=>{
- const fish=id==='5-4',labels=fish?['金鱼','银鱼','铜鱼']:['和为 8','和为 5','其他'],weights=fish?[1,2,1]:[1,4,11],outcomes=weights.flatMap((w,i)=>Array(w).fill(i));
+ const fish=id==='5-4',labels=fish?['金鱼','银鱼','铜鱼']:['和为 8','和为 5','其他'];
  let turns=[];
+ const picture=i=>svg('<path d="M15 13L3 6V26L15 20Q28 30 39 16Q31 3 15 13Z" fill="'+['#ffd471','#d5e1ed','#d18d60'][i]+'"/><circle cx="31" cy="14" r="2" fill="#14284a"/>','40 32');
  return {
   view(){
-   const a=turns.at(-1)===0,b=turns.slice(-2).join('')==='11',done=a||b;
-   const hint=a?'阿橘赢了！':b?'小白赢了！':turns.at(-1)===1?'小白再来一次「'+labels[1]+'」就赢了。':'点选一种结果，试走这条分支。';
-   return (turns.length?'<div class="ppTrail">'+turns.slice(-5).map(i=>labels[i]).join(' · ')+'</div>':'')+
-    grid(3,labels.map((s,i)=>btn(i,s+'<b>'+frac(weights[i],outcomes.length)+'</b>','class="ppRule"'+disabled(done))))+
-    status(hint)+row(undo(turns.length),go('random',fish?'随机开箱':'掷骰子',done),again());
+   const a=turns.at(-1)?.kind===0,b=turns.length>=2&&turns.slice(-2).every(x=>x.kind===1),done=a||b;
+   const hint=a?'阿橘赢了！':b?'小白赢了！':turns.at(-1)?.kind===1?'再出一次「'+labels[1]+'」，小白就赢了。':fish?'点一种鱼，试试接下来谁会赢。':'横竖各是一枚骰子，点格子选点数。';
+   const fishGrid=grid(3,labels.map((s,i)=>btn(i,picture(i)+s+'<b>'+['1/4','1/2','1/4'][i]+'</b>','class="ppFish"'+disabled(done))));
+   const diceGrid='<div class="ppDice"><span>＋</span><b>1</b><b>2</b><b>3</b><b>4</b>'+range(4).map(j=>
+    '<b>'+(j+1)+'</b>'+range(4).map(i=>btn((i+1)+'-'+(j+1),i+j+2,
+     'aria-label="'+(i+1)+' 加 '+(j+1)+' 等于 '+(i+j+2)+'" class="ppSum'+diceOutcome(i+1,j+1)+'"'+disabled(done))).join('')).join('')+'</div>';
+   return (turns.length?'<div class="ppTrail">'+turns.slice(-4).map(i=>'<span class="ppEvent">'+i.name+'</span>').join(' · ')+'</div>':'')+
+    (fish?fishGrid:diceGrid)+status(hint)+row(undo(turns.length),done?'':go('random',fish?'随机开箱':'掷骰子'),again());
   },
   act(a){
    if(a==='reset')turns=[];
    else if(a==='undo')turns.pop();
-   else turns.push(a==='random'?pick(outcomes):+a);
+   else if(fish){
+    const kind=a==='random'?pick([0,1,1,2]):+a;
+    turns.push({kind,name:labels[kind]});
+   }else{
+    const [i,j]=a==='random'?[pick([1,2,3,4]),pick([1,2,3,4])]:a.split('-').map(Number);
+    turns.push({kind:diceOutcome(i,j),name:i+'＋'+j+'＝'+(i+j)});
+   }
   }
  };
 });
@@ -565,7 +713,7 @@ add(['5-13','5-41','5-42'],'排队与翻转',id=>{
    return '<div class="ppPath">'+linePlot(track,mirror?reflected:[])+'</div>'+
     (seq.length?'<div class="ppTrail">'+(mirror?reflected.slice(1).map((x,i)=>x-reflected[i]):seq).map(i=>i>0?'＋':'−').join(' ')+'</div>':'')+
     status(mirror?note:report)+
-    row(...counts().map((v,i)=>btn(String(i),labels[i]+' × '+v,disabled(!v))),done&&hit>0?go('flip',mirror?'还原':'翻转路径'):go('random','随机排完',done))+
+    (done?(hit>0?row(go('flip',mirror?'还原':'翻转路径')):''):row(...counts().map((v,i)=>btn(String(i),labels[i]+' × '+v,disabled(!v))),go('random','随机排完')))+
     row(undo(seq.length),mode==='ice'?quiet('n','改为各 '+(n===6?2:n+1)+' 艘'):'',again());
   },
   act(a){
@@ -583,7 +731,7 @@ add(['4-31','4-64','4-89','5-3','5-11','5-40'],'自己走一条路',(id,kit)=>{
  const labels=ice?['取冰','存冰']:cat||boatGame?['向左','向右']:['下移','上移'];
  const ends=ice?['空仓','满仓']:boatGame?['礁石','灯塔']:cat?['左桥头','右桥头']:['第 0 格','第 3 格'];
  const setups={'4-31':[[3,8,1,2]],'4-64':[[2,6,1,3]],'4-89':[[3,7,2,3],[1,5,1,3],[4,8,2,5]],'5-3':[[1,3,3,4]],'5-11':[[3,10,1,2]],'5-40':[[3,7,1,2],[4,6,1,2],[2,8,1,2]]}[id];
- let choice=0,path=[];
+ let choice=0,path=[],sample=null;
  const random=()=>{
   const [start,max,p,d]=setups[choice],next=(path.at(-1)??start)+(Math.random()<p/d?1:-1);
   path.push(next);return next>0&&next<max;
@@ -591,16 +739,19 @@ add(['4-31','4-64','4-89','5-3','5-11','5-40'],'自己走一条路',(id,kit)=>{
  return {
   view(){
    const [start,max,p,d]=setups[choice],here=path.at(-1)??start,done=here===0||here===max;
-   const marker=cat?kit.cat(0):boatGame?boat:ice?'<i class="ppIce"></i>':buoy(colors[0]);
-   const end=done?'到达'+ends[+(here===max)]+'。':'';
+   const marker=cat?kit.cat(0):boatGame?boat:ice?'<i class="ppIce"></i>':svg('<g transform="rotate(28 20 16)"><path d="M16 5H24V11L28 15V28H12V15L16 11Z" fill="#87f2d0" stroke="#204957"/><path d="M16 2H24V7H16Z" fill="#d49a5a"/><path d="M14 18H26V25H14Z" fill="#ffe8bc"/></g>','40 32');
+   const end=done?(ice?ends[+(here===max)]:'到达'+ends[+(here===max)])+'。':'';
    const hereText=ice?'现存 '+here+' 箱':'位置 '+(boatGame?here-start:here);
    return '<div class="ppWalk">'+range(max+1).map(i=>'<span class="'+(here===i?'ppHere':'')+'">'+(i===here?marker:'')+(boatGame?i-start:i)+'</span>').join('')+'</div>'+
     status((end||hereText+'，')+'已走 '+path.length+' 步。')+
-    row(btn('left',labels[0]+' '+frac(d-p,d),disabled(done)),btn('right',labels[1]+' '+frac(p,d),disabled(done)))+
-    row(undo(path.length),go('random','随机一步',done),quiet('fast','跑到终点',done),again())+
+    (done?'':row(btn('left',labels[0]+' '+frac(d-p,d)),btn('right',labels[1]+' '+frac(p,d))))+
+    row(undo(path.length),done?go('sample','随机试千局'):go('random','随机一步'),done?'':quiet('fast','跑到终点'),again())+
+    (sample?status('随机试 1,000 局，'+(cat?'':id==='4-31'?'先空仓 '+(1000-sample.high)+' 局。':(ice?'先满仓':'先到'+ends[1])+' '+sample.high+' 局。')+(cat||boatGame?'平均走 '+sample.mean+' 步。':'')):'')+
     (setups.length>1?row(quiet('example',boatGame?'示例　a＝'+(max-start)+'，b＝'+start+' ↻':'示例　i＝'+start+'，N＝'+max+'，p＝'+frac(p,d)+' ↻')):'');
   },
   act(a){
+   if(a==='sample'){sample=trials(...setups[choice]);return}
+   sample=null;
    if(a==='reset'||a==='example'){path=[];if(a==='example')choice=(choice+1)%setups.length}
    else if(a==='undo')path.pop();
    else if(a==='random')random();
@@ -634,9 +785,9 @@ add(['5-1','5-2','5-57','5-58','5-59'],'路线分支',id=>{
    }else if(id==='5-59')text='已经过了 '+(path.length-1)+' 分钟。';
    else if(absorbed)text='到了'+names[last]+'，之后一直停在这里。';
    else if(path.length>1&&last===path[0])text='第 '+(path.length-1)+' 步回到了起点。';
-   const buttons=choices.map(i=>btn(i,names[i]+(!path.length&&!limit?'':' '+frac(probability(pool,i),pool.length))));
+   const buttons=choices.map(i=>btn(i,(choices.length===1?'去':'')+names[i]+(!path.length&&!limit||choices.length===1?'':' '+frac(probability(pool,i),pool.length))));
    return (path.length?'<div class="ppTrail">'+(path.length>7?'… → ':'')+path.slice(-7).map(i=>names[i]).join(' → ')+'</div>':'')+
-    status(text)+(done?'':row(...buttons))+row(undo(path.length-start.length),done?'':go('roll','随机走'),again());
+    status(text)+(done?'':row(...buttons))+row(undo(path.length-start.length),done||choices.length===1?'':go('roll','随机走'),again());
   },
   act(a){
    if(a==='reset')path=start.slice();
@@ -652,10 +803,10 @@ add(['5-45'],'油舱买卖',()=>{
   view(){
    const {stock,money}=history.at(-1),h=history.length-1,price=prices[h],done=h===prices.length-1;
    const buy=fillFuel(money,stock,price,qty),sell=fillFuel(money,stock,price,-qty);
-   return status('油价 '+price+' 币，'+(done?'最后结算。':'示例手续费 1 币。'))+
+   return status('油价 '+price+' 币'+(done?'。':'，示例手续费 1 币。'))+
     '<div class="ppTank">'+range(5).map(i=>'<i class="'+(i<stock?'ppOil':'')+'"></i>').join('')+'</div>'+
     status('库存 '+stock+' / 5 桶，余额 '+money+' 币。')+
-    (done?status('按现在的油价结算，共 '+(money+stock*price)+' 币。'):
+    (done?status('按油价结算，共 '+(money+stock*price)+' 币。'):
      row(quiet('less','−',qty===1),'<b>'+qty+' 桶</b>',quiet('more','＋',qty===5))+
      row(btn('buy','买入',disabled(!buy)),btn('sell','卖出',disabled(!sell)),go('skip','等一小时')))+
     row(undo(h),again());
@@ -700,10 +851,11 @@ add(['5-47','5-63'],'赛前备币',(id,kit,root)=>{
  function state(){return history.at(-1)?.next||{money:reserve,wins:start,losses:start}}
  const field=(name,key,max,v)=>'<label><span>'+name+'</span><input type="range" data-pp-stake="'+key+'" aria-label="'+name+'" value="'+v+'" min="0" max="'+max+'"><output>'+v+'</output></label>';
  const outcomes=()=>'<div class="ppPair"><span>橘胜 '+(state().money+stake)+' 币</span><span>蓝胜 '+(state().money-stake)+' 币</span></div>';
+ function score(){const {money,wins,losses}=state();return '橘队 '+wins+' 比 '+losses+' 蓝队，现有 '+money+' 币。'}
  return {
   view(){
    const {money,wins,losses}=state(),done=wins===4||losses===4,target=wins===4?64:0;
-   return status('橘队 '+wins+' 比 '+losses+' 蓝队，现有 '+money+' 币。')+
+   return status(score())+
     (done?status('目标 '+target+' 币，'+(target===money?'本条路线达标！':'相差 '+Math.abs(money-target)+' 币。')):
      '<div class="ppSliders">'+(history.length?'':field('备币','reserve',64,reserve))+field('投入','stake',money,stake)+'</div><div class="ppOutcomes">'+outcomes()+'</div>'+
      row(btn('yes','试橘队赢'),btn('no','试蓝队赢')))+row(undo(history.length),again());
@@ -722,6 +874,7 @@ add(['5-47','5-63'],'赛前备币',(id,kit,root)=>{
      const b=root.querySelector('[data-pp-stake=stake]');
      b.max=reserve;b.value=stake;b.nextElementSibling.textContent=stake;
     }else stake=+slider.value;
+    root.querySelector('.gameStatus').textContent=score();
     root.querySelector('.ppOutcomes').innerHTML=outcomes();
    };
   }
@@ -743,7 +896,7 @@ add(['4-21'],'抽签排队',()=>{
    const info=done()?'第 '+winner+' 位免单，和第 '+(draws.indexOf(draws.at(-1))+1)+' 位相同。':slot?'你排第 '+slot+' 位。':'先选自己站第几位。';
    return grid(6,cells)+status(info)+
     (slot?status('第 '+slot+' 位的免单概率为 '+fmt(queueChance(slot)*100)+'%。'):'')+
-    row(go('draw','抽一张',!slot||done()),quiet('run','抽到重复',!slot||done()),again('新一轮'));
+    row(done()?'':go('draw','抽一张',!slot),done()?'':quiet('run','抽到重复',!slot),again('新一轮'));
   },
   act(a){
    if(a==='reset'){draws=[];slot=0}
@@ -788,32 +941,32 @@ add(['4-30','4-87','4-88'],id=>id==='4-30'?'摆金灯':'排灯序',id=>{
  };
 });
 add(['4-96'],'小蟹翻木板',(_,kit,root)=>{
- let xs=[13,37,54,78],index=0,flipped=false;
+ let xs=[13,37,54,78],flipped=false;
  const crab=svg('<g fill="currentColor" stroke="#172844" stroke-width="1.6"><path d="M10 17L4 10L2 3L8 7L12 3L13 11L10 12L17 16ZM30 17L36 10L38 3L32 7L28 3L27 11L30 12L23 16Z"/><path d="M15 16L2 20L13 21L5 27L17 23M25 16L38 20L27 21L35 27L23 23"/><ellipse cx="20" cy="18" rx="11" ry="8"/><g fill="#fff"><circle cx="16" cy="11" r="4"/><circle cx="24" cy="11" r="4"/></g><path d="M16 10v3m8-3v3M17 18q3 4 6 0" fill="none"/></g>','40 30');
  const position=x=>fmt(x/100);
- function board(){
-  const min=Math.min(...xs),max=Math.max(...xs);
-  return '<div class="ppPier">'+xs.map((x,i)=>'<div><span style="left:'+x+'%;color:'+colors[i]+'">'+crab+'</span></div>').join('')+
-   '<div class="ppPierScale"><b>0</b><b>1</b></div></div>'+
-   status('最左 '+position(min)+'，最右 '+position(max)+'。');
+ const names=['红','蓝','黄','绿','紫'];
+ function readout(){
+  return '最左 '+position(Math.min(...xs))+'，最右 '+position(Math.max(...xs))+'。';
+ }
+ function lane(x,i){
+  return '<label data-pp-lane="'+i+'" style="--crab:'+colors[i]+'"><input aria-label="'+names[i]+'蟹的位置" type="range" min="0" max="100" value="'+x+'" aria-valuetext="'+position(x)+'"><span style="left:'+x+'%">'+crab+'</span></label>';
  }
  return {
   view(){
-   return '<div class="ppCrabs">'+board()+'</div>'+
-    grid(xs.length,xs.map((v,i)=>btn(i,crab,pressed(index===i)+' style="color:'+colors[i]+'" aria-label="移动第 '+(i+1)+' 只蟹"')))+
-    '<div class="ppSliders"><label><span>位置</span><input type="range" min="0" max="100" value="'+xs[index]+'" aria-label="位置"><output>'+position(xs[index])+'</output></label></div>'+
+   return '<div class="ppPier">'+xs.map(lane).join('')+'<div class="ppPierScale"><b>0</b><b>1</b></div></div>'+
+    status(readout())+
     row(quiet('n','换成 '+(xs.length===5?2:xs.length+1)+' 只'),go('flip',flipped?'翻回来':'翻转木板'));
   },
   act(a){
    if(a==='flip'){xs=mirrorCrabs(xs);flipped=!flipped}
-   else if(a==='n'){xs=range(xs.length===5?2:xs.length+1).map(()=>Math.floor(Math.random()*101));index=0;flipped=false}
-   else index=+a;
+   else if(a==='n'){xs=range(xs.length===5?2:xs.length+1).map(()=>Math.floor(Math.random()*101));flipped=false}
   },
   bind(){
    root.oninput=e=>{
-    xs[index]=+e.target.value;
-    e.target.nextElementSibling.textContent=position(xs[index]);
-    root.querySelector('.ppCrabs').innerHTML=board();
+    const slider=e.target,i=Number(slider.parentElement.dataset.ppLane);
+    xs[i]=+slider.value;slider.setAttribute('aria-valuetext',position(xs[i]));
+    slider.nextElementSibling.style.left=xs[i]+'%';
+    root.querySelector('.gameStatus').textContent=readout();
    };
   }
  };

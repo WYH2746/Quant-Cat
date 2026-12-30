@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 function positions(starts,t){
- const rank=starts.map(({x},i)=>({x,i})).sort((a,b)=>a.x-b.x);
+ const rank=starts.map(({x,d},i)=>({x,d,i})).sort((a,b)=>a.x-b.x||a.d-b.d);
  const paths=starts.map(({x,d})=>({x:x+d*t,d})).sort((a,b)=>a.x-b.x||a.d-b.d);
  return paths.map(({x,d},j)=>({id:rank[j].i,x,d,off:x<=0||x>=8}));
 }
@@ -81,7 +81,7 @@ function play(root,q,kit){
    btn.setPointerCapture(e.pointerId);
   });
   btn.addEventListener('pointermove',e=>{
-   if(!drag||e.pointerId!==drag.id)return;
+   if(!drag||e.pointerId!==drag.id||frame||t>0)return;
    const dx=e.clientX-drag.x;
    if(Math.abs(dx)>4)drag.moved=true;
    if(drag.moved){setX(i,drag.base+dx*8/rail.clientWidth);kit.explore()}
@@ -98,10 +98,11 @@ function play(root,q,kit){
    e.preventDefault();kit.explore();setX(i,starts[i].x+(e.key==='ArrowLeft'?-.1:.1));
   };
  });
- bar.oninput=()=>{pause();t=Number(bar.value);render()};
+ bar.oninput=()=>{pause();drag=null;t=Number(bar.value);render()};
  reset.onclick=()=>{pause();t=0;render()};
- get('[data-shuffle]').onclick=()=>{pause();t=0;starts=random();render()};
+ get('[data-shuffle]').onclick=()=>{pause();drag=null;t=0;starts=random();render()};
  run.onclick=()=>{
+  drag=null;
   if(frame){pause();render();return}
   const end=finish(starts);
   if(t>=end)t=0;

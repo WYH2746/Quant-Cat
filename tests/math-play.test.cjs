@@ -22,6 +22,17 @@ test('bisection, secant and tangent methods maintain independent trajectories',(
   if(!i)assert.ok(a[0]**2<5&&a[1]**2>5);
  }
 });
+test('bisection stops at display precision and never repeats the same bracket',()=>{
+ let range=[2,3],count=0;
+ while(m.stepRoot('3-42',0,range)!==null){
+  const previous=range;range=m.findNext('3-42',0,range);
+  assert.notDeepEqual(range,previous);
+  assert.ok(++count<30);
+ }
+ assert.ok(range[1]-range[0]<1e-6);
+ assert.ok(range[0]**2<5&&range[1]**2>5);
+ assert.equal(m.findNext('3-42',0,range),range);
+});
 test('the closest point on each ray has an orthogonal residual',()=>{
  for(const [k,x,p,d] of [['3-21',1,[1,2],Math.sqrt(20)],['3-24',4,[2.4,3.2],3]]){
   const r=m.project(k,x);close(r.dot,0);close(r.length,d);assert.deepEqual(r.p,p);

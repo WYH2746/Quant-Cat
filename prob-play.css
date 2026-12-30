@@ -65,15 +65,30 @@
  .ppLights{gap:3px}
  .ppLights span{width:27px;font-size:13px}
 }
+.ppEvent{display:inline-block;white-space:nowrap}
+.ppGame .ppGull:disabled,.ppGame .ppFish:disabled,.ppGame .ppPupil:disabled{opacity:1}
 .ppGame .ppGrid .ppHitSign{background:#185948;border-color:#8de2bd}
 .ppLightBoat{display:flex;flex-direction:column;align-items:center;gap:4px}
 .ppLightBoat svg{width:40px}
 .ppLightBoat button{width:100%}
 .ppGame .ppGrid .ppLightBoat [aria-pressed=true]{color:#ffd775;background:#69452b}
 .ppPier{padding:0 17px}
-.ppPier>div:not(.ppPierScale){position:relative;height:33px;border-bottom:3px solid #ba8557}
-.ppPier span{position:absolute;width:36px;transform:translateX(-50%);line-height:0;bottom:0}
-.ppCrabs+.ppGrid svg{width:34px}
+.ppBracket{display:flex;align-items:center;gap:6px}
+.ppBracket>b{font-size:14px;color:#ffe29b}
+.ppBracket .ppGrid{flex:1;margin:3px 0;min-width:0}
+.ppGame .ppWinner{background:#166052;border-color:#8ee8cd}
+.ppGame .ppFish svg{width:min(55px,80%)}
+.ppDice{display:grid;grid-template-columns:22px repeat(4,minmax(0,1fr));max-width:300px;margin:0 auto 6px;gap:4px;text-align:center;align-items:center}
+.ppDice b,.ppDice span{color:#dae4ff;font-size:14px}
+.ppGame .ppDice .ppSum1{border-color:#7adcd0;background:#1a5054;color:#cefff7}
+.ppGame .ppDice .ppSum0{border-color:#ffbd64;background:#774e28;color:#fff1c6}
+.ppGame .ppDice button:disabled{opacity:.85}
+.ppGeo svg{touch-action:none;cursor:crosshair}
+.ppPier label{position:relative;display:block;height:39px;border-bottom:3px solid #bb8457}
+.ppPier label input{position:absolute;left:-14px;top:0;opacity:0;cursor:ew-resize;width:calc(100% + 28px);height:100%;margin:0;min-width:0;max-width:none;touch-action:pan-y}
+.ppPier input::-webkit-slider-thumb{width:28px}
+.ppPier span{position:absolute;width:36px;transform:translateX(-50%);line-height:0;bottom:0;pointer-events:none;color:var(--crab)}
+.ppPier input:focus-visible+span{outline:2px solid #ffe191;border-radius:6px}
 .ppPierScale{display:flex;justify-content:space-between;font-size:13px;color:#ffe2ab}
 .ppGame .ppGrid button.ppHitSign b{font-size:17px}
 

@@ -41,9 +41,9 @@ function play(root,q,kit){
   return '<div class="tripPerson" style="left:'+x+'%;top:'+y+'%">'+kit.cat(0)+ferry+'</div>';
  }
  function controls(extra='',again='重来'){
-  return '<div class="gameActions">'+button('undo','撤销','gameQuiet',off(!stack.length))+extra+button('again',again,'gameQuiet')+'</div>';
+  return '<div class="gameActions">'+(id==='5-62'?'':button('undo','撤销','gameQuiet',off(!stack.length)))+extra+button('again',again,'gameQuiet')+'</div>';
  }
- function status(text){return '<div role="status" class="gameStatus">'+text+'</div>'}
+ function status(text){return text?'<div role="status" class="gameStatus">'+text+'</div>':''}
  function islands(){
   const [asked,chosen]=state.route,responded=asked!=null,done=chosen!=null;
   const {honest,partner,reply}=answer(state.truth,asked);
@@ -57,13 +57,13 @@ function play(root,q,kit){
  function stones(){
   const {n,route,seen}=state,x=route.reduce((a,b)=>a+b,0),done=x===n;
   const trail=[0];for(const i of route)trail.push(trail.at(-1)+i);
-  const pos=j=>7+j/n*86;
-  const pads=Array.from({length:n+1},(_,j)=>'<div class="tripPad '+(trail.includes(j)?'landed':'')+'" style="left:'+pos(j)+'%;width:'+Math.min(11,78/n)+'%">'+j+'</div>').join('');
+  const pos=j=>9+j/n*82;
+  const pads=Array.from({length:n+1},(_,j)=>button('pad:'+j,j,'tripPad '+(trail.includes(j)?'landed':''),off(j<=x||j>x+2)+' aria-label="第 '+j+' 格" style="left:'+pos(j)+'%;width:'+Math.min(13,80/n)+'%"')).join('');
   const move=done?button('next','另走一条','gameGo'):[1,2].map(j=>button('jump:'+j,'走 '+j+' 格','',off(x+j>n))).join('');
   const factors=done?(state.repeat?'这条走过了。':'')+'最后走 1 格有 '+stepCount(n-1)+' 种，最后走 2 格有 '+stepCount(n-2)+' 种。':'';
   return '<div class="tripGoal">'+button('minus','−','',off(n<=3)+' aria-label="缩短一格"')+'终点在第 '+n+' 格'+button('more','＋','',off(n>=8)+' aria-label="再加一格"')+'</div>'+
-   '<div class="tripMap tripStones">'+tide+pads+person(pos(x),48)+'</div>'+
-   status((route.length?route.join(' ＋ ')+' ＝ '+x+' 格　':'')+'已走出 '+seen.length+' 种'+(done?'<br>'+factors:''))+controls(move);
+   '<div class="tripMap tripStones">'+tide+pads+person(pos(x),40)+'</div>'+
+   status((route.length?route.join(' ＋ ')+' ＝ '+x+' 格　':'')+(seen.length||done?'已走出 '+seen.length+' 种':'')+(done?'<br>'+factors:''))+controls(move);
  }
  function ferry(){
   const {route,seen}=state,step=route.length,done=step===4;
@@ -74,7 +74,7 @@ function play(root,q,kit){
    '<div class="tripShore tripMarket">鱼市</div><div class="tripShore tripDock">码头</div><div class="tripShore tripEnd">对岸</div>'+
    '<div class="tripDeck"></div>'+person([12,50,88,50,12][step],step===1||step===4?38:45,step===1||step===4?route.at(-1):null)+'</div>';
   const links=done?'':Array.from({length:choices(step)},(_,j)=>button('leg:'+j,labels[j]+(step===1||step===2?'栈道':'船'),'',off(!canTravel(route,j)))).join('');
-  const statusLine=done?'这条路线'+(state.repeat?'走过了。':'走通了。')+'共走出 '+seen.length+' 种。':step===3?'去程坐了'+labels[route[0]]+'船，回程要换一条。':'选'+cases[step]+'。';
+  const statusLine=done?'这条路线'+(state.repeat?'走过了。':'走通了。')+'共走出 '+seen.length+' 种。':step===3?'去程坐了'+labels[route[0]]+'船，回程要换一条。':'';
   return board+'<div class="tripRoute">'+path+'</div>'+status(statusLine)+(links?'<div class="gameActions">'+links+'</div>':'')+
    controls(done?button('next','换条路线','gameGo'):'');
  }
@@ -94,11 +94,11 @@ function play(root,q,kit){
  function keeper(){
   const {lights,rule}=state;
   const stop=flash(lights,rule);
-  const rules=['连闪两红','首蓝的前一秒','十秒内最后一红','头两次比颜色'];
+  const rules=['连续两次红灯','首次亮蓝灯前一秒','十秒内最后一次红灯','前两次同色就早停'];
   const tabs=rules.map((t,i)=>button('rule:'+i,t,'','aria-pressed="'+(rule===i)+'"')).join('');
   const sequence=[...lights].map((x,i)=>button('light:'+i,'<i></i>'+(i+1),'tripBulb '+(x==='红'?'red':'blue'),off(!i)+' aria-label="第 '+(i+1)+' 秒，'+x+'灯"')).join('');
-  return '<div class="tripRules">'+tabs+'</div>'+status('第一秒亮红灯。点后面的灯，改变未来。')+'<div class="tripLights">'+sequence+'</div>'+
-   status((stop==null?'前十秒都不停。':'按规则在第 '+stop+' 秒停。')+'第一秒'+(stop===1?'就得停笔。':'要继续。'))+controls();
+  return '<div class="tripRules">'+tabs+'</div>'+status('第一秒固定亮红灯，后面的灯可以改。')+'<div class="tripLights">'+sequence+'</div>'+
+   status(stop==null?(rule===1?'还没亮过蓝灯，无法判断第十秒要不要停。':'十秒内没有连续两次红灯，继续等。'):'第 '+stop+' 秒停笔。'+(rule===0?'看到第二次红灯时就能决定。':rule===1?'要提前知道下一秒是否亮蓝灯。':rule===2?'要先看完十秒，才知道哪次是最后一次。':'第一秒就得知道第二秒的颜色。'))+controls();
  }
  const content={'2-13':islands,'4-54':stones,'4-86':ferry,'5-16':harbor,'5-62':harbor,'5-39':keeper}[id];
  function draw(focus){
@@ -114,7 +114,9 @@ function play(root,q,kit){
  root.onclick=e=>{
   const b=e.target.closest('[data-trip]');
   if(!b||b.disabled)return;
-  const cmd=b.dataset.trip,[action,arg]=cmd.split(':'),i=Number(arg);
+  const cmd=b.dataset.trip,[action,arg]=cmd.split(':');
+  let i=Number(arg);
+  if(action==='pad')i-=state.route.reduce((a,b)=>a+b,0);
   if(action==='undo'){
    if(!stack.length)return;
    state=stack.pop();
@@ -132,7 +134,7 @@ function play(root,q,kit){
     if(action==='road'||action==='port'){r.push(i);if(id==='5-62')state.wind=Math.random()<.5}
     if(action==='arrive')r.push(0);
     if(action==='minus'||action==='more'){state.n+=action==='more'?1:-1;state.route=[];state.seen=[]}
-    if(action==='jump'||action==='leg'){
+    if(action==='pad'||action==='jump'||action==='leg'){
      if(action==='leg'&&!canTravel(r,i))return;
      r.push(i);
      if(action==='leg'?r.length===4:r.reduce((a,b)=>a+b,0)===state.n){

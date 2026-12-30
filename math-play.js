@@ -21,7 +21,11 @@ const curves={
 };
 function stepRoot(key,m,xs){
  const {f,df}=curves[key],a=xs.at(-2),b=xs.at(-1);
- if(m===0)return (a+b)/2;
+ if(m===0){
+  const mid=(a+b)/2;
+  // The chart shows six decimal places. Never add a step that repeats the bracket.
+  return mid===a||mid===b||Math.abs(b-a)<1e-6?null:mid;
+ }
  if(Math.abs(f(b))<1e-12)return null;
  const slope=m===1?(f(b)-f(a))/(b-a):df(b);
  if(!Number.isFinite(slope)||Math.abs(slope)<1e-12)return null;
@@ -183,7 +187,9 @@ register('3-15 3-41 3-42 3-65','找曲线与横轴的交点',key=>{
    if(id==='undo'){const previous=history.pop();if(previous)({paths,method}=previous);return}
    if(id.startsWith('seed')){seed=clamp(seed+delta(id)*.5,-5,6);history=[];paths[2]=[seed];return}
    const m=Number(id);
-   history.push({method,paths:paths.slice()});method=m;paths[m]=findNext(key,m,paths[m]);
+   const prior=paths[m],next=stepRoot(key,m,prior);if(next===null)return;
+   history.push({method,paths:paths.slice()});method=m;
+   paths[m]=findNext(key,m,prior).slice(-3);
   },
   view(){
    const prev=history.at(-1)?.paths[method]||paths[method],a=prev.at(-2),b=prev.at(-1);
@@ -202,17 +208,22 @@ register('3-15 3-41 3-42 3-65','找曲线与横轴的交点',key=>{
     if(method===0)g.line(next,0,next,f(next),gold,2,'3 3');
     else if(method===1)g.line(a,f(a),b,f(b),gold);
     else g.line(b,f(b),next,0,gold);
-    g.dot(next,0);g.text(next,0,fmt(next,6),gold,'middle',gTextY());
+    g.dot(next,0);
    }
-   function gTextY(){return Math.abs(y1)>Math.abs(y0)?-10:17}
    const label=['二分','割线','牛顿'];
-   const blocked=m=>paths[m].length>60||stepRoot(key,m,paths[m])===null;
-   const controls=compare?group(...label.map((n,m)=>button(m,n,'',blocked(m))),button('undo','撤销','gameQuiet',!history.length)):
+   const blocked=m=>stepRoot(key,m,paths[m])===null;
+   const cycle=paths[2].length===3&&paths[2][0]===paths[2][2]&&paths[2][0]!==paths[2][1];
+   const controls=compare?group(...label.map((n,m)=>button(m,n,'',blocked(m))),button('undo','撤销','gameQuiet',!history.length),history.length>1?reset():''):
     edit('seed','起点',fmt(seed),-5,6,seed)+group(button('undo','撤销','gameQuiet',!history.length),button(2,'走一步','gameGo',blocked(2)),reset());
    const prior=method===2?fmt(b,6):fmt(a,5)+' 与 '+fmt(b,5);
    const info=history.length?stat(label[method]+'法 · '+prior+' → '+tag(fmt(next,6))):
     stat(compare?'任选一台仪器，试算一步。':'从 x＝'+fmt(seed)+' 出发，f(x)＝'+fmt(f(seed)));
-   const note=compare?'':blocked(2)?stat(Math.abs(f(paths[2].at(-1)))<1e-12?'已经很接近零点了。':curves[key].df(paths[2].at(-1))===0?'切线水平，换个起点再试。':'请换个起点再试。'):'';
+   const compareRows=compare&&history.length>1?label.map((name,m)=>{
+    const prev=history.findLast(h=>h.paths[m]!==paths[m]);
+    if(!prev)return name+' —';
+    return name+' '+fmt(stepRoot(key,m,prev.paths[m]),6);
+   }).join('　'):'';
+   const note=compare?(blocked(method)?stat('已精确到小数点后六位。'):compareRows?stat(compareRows):''):cycle?stat('又回到了 '+fmt(next)+'，接下来还会重复。'):blocked(2)?stat(Math.abs(f(paths[2].at(-1)))<1e-12?'已经很接近零点了。':curves[key].df(paths[2].at(-1))===0?'切线水平，换个起点再试。':'请换个起点再试。'):'';
    return {image:g.svg(),info:info+note,controls};
   }
  };
@@ -227,11 +238,15 @@ register('3-21 3-24','找到垂线的落点',key=>{
   },
   play(id){n=clamp(n+delta(id),0,qr?60:25)},
   view(){
-   const t=n/10,{u,v,p,dot,length}=project(key,t),g=drawing(-3.6,8.6,-.5,5.5,160);
+   const t=n/10,{u,v,p,rest,dot,length}=project(key,t),g=drawing(-3.6,8.6,-.5,5.5,160);
    g.axes();g.line(0,0,5.5*u[0]/u[1],5.5,mint,3);g.arrow(...v,blue);
    g.line(...p,...v,gold,2,'5 3');g.dot(...p);
+   if(near(dot)){
+    const d=u.map(x=>x*.42/scale),r=rest.map(x=>x*.42/length),a=p.map((x,i)=>x+d[i]),b=p.map((x,i)=>x+r[i]),c=a.map((x,i)=>x+r[i]);
+    g.line(...a,...c,mint,2);g.line(...b,...c,mint,2);
+   }
    g.text(v[0]+.4,v[1],pair(v),blue,'start',-3);
-   const info=stat('剩余向量的长度 '+tag(fmt(length)),'剩余向量与'+(qr?'第一列单位向量':'航道方向')+'的点积 '+tag(fmt(dot),near(dot)?mint:gold));
+   const info=stat('剩余向量 '+pair(rest)+'，长度 '+tag(fmt(length)),near(dot)?tag('两条线垂直，点积为 0。',mint):'它与'+(qr?'第一列单位向量':'航道方向')+'的点积为 '+tag(fmt(dot)));
    return {image:g.svg(),info,controls:edit('t','落点',pair(p),0,qr?60:25,n)};
   }
  };
@@ -244,9 +259,9 @@ register('3-23','拖动直线拟合三个点',()=>{
   play(id){set(k+delta(id))},
   view(){
    const a=k/14,g=drawing(0,3.5,0,8,152);g.axes();g.line(0,0,3,3*a,mint,3);
-   [2,3,6].forEach((v,i)=>{const x=i+1;g.line(x,v,x,x*a,red,4);g.dot(x,v,blue);g.text(x,v,pair([x,v]),blue,'middle',-11)});
+   [2,3,6].forEach((v,i)=>{const x=i+1;g.line(x,v,x,x*a,red,4);g.dot(x,v,blue);g.text(x,v,pair([x,v]),blue,'middle',v<x*a?18:-11)});
    g.dot(3,3*a,gold,6);
-   return {image:g.svg(),info:stat('纵向误差平方和 '+tag(fmt(loss(a)))+'　最低 '+fmt(best)),controls:edit('s','斜率',fraction(k,14),0,35,k)};
+   return {image:g.svg(),info:stat('纵向误差平方和 '+tag(fmt(loss(a))),near(loss(a),best)?'':'目前最低 '+fmt(best)),controls:edit('s','斜率',fraction(k,14),0,35,k)};
   }
  };
 });
@@ -262,19 +277,20 @@ register('3-43','移动锚，缩短锚绳',()=>{
    for(let i=-1;i<=5;i++)g.line(-3,i,8,i,'#22476c',1);
    g.axes();g.line(0,0,x,y,gold,2.5,'4 3');g.dot(0,0,blue);g.text(-.3,0,'原点',blue,'end',4);
    g.dot(x,y,gold,7);g.text(8,5,'俯视图',blue,'end',6);
-   return {image:g.svg(),info:stat('锚绳 '+tag(fmt(length,4))+'　最短记录 '+fmt(best,4),'锚点高度 z＝'+fmt(z)),
+   return {image:g.svg(),info:stat('锚绳 '+tag(fmt(length,4))+'　高度 z＝'+fmt(z),near(length,best)?'':'最短记录 '+fmt(best,4)),
     controls:edit('x','x',fraction(a,7),-21,56,a)+edit('y','y',fraction(b,7),-7,35,b)};
   }
  };
 });
 register('3-26 3-54 3-71 3-72','移动向量，比较变换前后',key=>{
  const step=key==='3-26',ab=key==='3-71';
- let x=1,y=step?-1:0,b=false,turn=0;
- const set=(i,j)=>{if(i||j){x=i;y=j;turn=0}};
+ let x=1,y=step?-1:0,b=false,turn=0;const undo=[];
+ const set=(i,j)=>{if(i||j){x=i;y=j;turn=0;undo.length=0}};
  return {
   drag(u,v){set(Math.round(at(u,-4,4)),Math.round(at(1-v,-2,2,13,162)))},
   play(id){
-   if(id==='step'){[x,y]=mapVector(key,x,y);turn++;return}
+   if(id==='back'){[x,y]=undo.pop();turn--;return}
+   if(id==='step'){undo.push([x,y]);[x,y]=mapVector(key,x,y);turn++;return}
    if(id==='swap'){b=!b;return}
    let i=x,j=y;
    if(id[0]==='x')i+=delta(id);else j+=delta(id);
@@ -288,11 +304,17 @@ register('3-26 3-54 3-71 3-72','移动向量，比较变换前后',key=>{
    g.axes();
    if(!step){g.arrow(a/factor(a,c),c/factor(a,c),gold);g.text(-3.95,1.8,'只看方向',blue,'start',7)}
    g.arrow(x/scale,y/scale,mint);g.dot(x/scale,y/scale,mint);
-   const same=x*c===a*y,unit=key==='3-72'?'单位方向 '+pair([x/n,y/n])+'，':'';
+   if(step&&turn){
+    const [i,j]=undo.at(-1);
+    g.arrow(i/scale,j/scale,gold);g.dot(i/scale,j/scale,gold,3.5);
+   }
+   const dir=Math.abs(x)===Math.abs(y)?'('+(x<0?'−':'')+'1, '+(y<0?'−':'')+'1)/√2':pair([x/n,y/n]);
+   const same=x*c===a*y,unit=key==='3-72'?'单位方向 '+dir:'';
+   const result=same?(a===x&&c===y?'方向和长度都没变':'同向，长度变为原来的 '+fmt(Math.hypot(a,c)/n)+' 倍'):'方向改变了';
    const info=step?stat((turn?'第 '+turn+' 次校准后 ':'起点 ')+tag(pair([x,y]),mint)):
-    stat(tag(pair([x,y]),mint)+' → '+tag(pair([a,c])),unit+(same?'同向，放大 '+fmt(Math.hypot(a,c)/n)+' 倍':'方向改变了'));
+    stat(key==='3-72'?tag(unit,mint):tag(pair([x,y]),mint)+' → '+tag(pair([a,c])),result);
    const axes=edit('x','x',fmt(x),-4,4,x)+edit('y','y',fmt(y),-2,2,y);
-   const controls=step?(!turn?axes:'')+group(button('step','校准一次','gameGo',turn>=8),reset()):axes+(ab?group(button('swap',b?'矩阵 B → A':'矩阵 A → B')):'');
+   const controls=step?(!turn?axes:'')+group(button('back','撤销','gameQuiet',turn===0),button('step','校准一次','gameGo',turn>=8),reset()):axes+(ab?group(button('swap',b?'矩阵 B → A':'矩阵 A → B')):'');
    return {image:g.svg(),info,controls};
   }
  };
@@ -328,7 +350,7 @@ register('3-50 3-55','转动剩余向量',key=>{
    g.arrow(.8,0,mint);g.text(.95,0,'Y 的箭头',mint,'start',5);
    const x=z*Math.cos(r.angle),y=z*Math.sin(r.angle);
    g.arrow(x,y,gold);g.dot(x,y);g.text(-1.95,.82,'拖动 Z 的箭头',gold,'start',0);
-   return {image:g.svg(),info:stat('去掉 X 的影响后，夹角为 '+Math.min(angle,360-angle)+'°。','相关系数 '+fmt(r.common)+' '+(r.corr<r.common?'−':'＋')+' '+fmt(Math.abs(r.corr-r.common))+' ＝ '+tag(fmt(r.corr))),
+   return {image:g.svg(),info:stat('去掉 X 后，两箭头夹角为 '+Math.min(angle,360-angle)+'°。','相关系数 '+fmt(r.common)+' '+(r.corr<r.common?'−':'＋')+' '+fmt(Math.abs(r.corr-r.common))+' ＝ '+tag(fmt(r.corr))),
     controls:group(button('r-','顺时针 5°'),button('r+','逆时针 5°'))};
   }
  };
@@ -350,7 +372,7 @@ register('3-3','试灯，挑战最远距离',()=>{
     '<path fill="#f9da71" d="M17 25H36V36H17Z"/><path fill="#152f4a" d="M8 81H42L46 88H3ZM14 35H39V39H14Z"/>'+
     '<path d="M'+(35+best*332)+' 66v28" stroke="'+mint+'" stroke-width="3"/>'+
     '<path d="M2 112H298" stroke="#487eac" stroke-width="4"/><circle cx="'+clamp(300*power/80,6,294)+'" cy="111" r="6" fill="'+gold+'"/></svg>';
-   const info=stat('照射距离 '+tag(sample===null?'—':fmt(sample,5)),best===null?'':'最远 '+tag(fmt(best,5),mint)+'，当时功率是 '+fmt(record/10)+'。');
+   const info=stat('照射距离 '+tag(sample===null?'—':fmt(sample,5)),best===null||sample===best?'':'最远 '+tag(fmt(best,5),mint)+'，当时功率是 '+fmt(record/10)+'。');
    return {image,info,controls:edit('p','功率',fmt(x),0,80,power)+group(button('beam','试灯','gameGo'),reset())};
   }
  };
@@ -385,11 +407,11 @@ register('6-4 6-44 6-64 6-79 6-80','自由组合买卖，检验到期金额',key
    const {labels,goal,pay,good,knots,initial,min}=checkPlan(key,a,b);
    const curves=[[pay,gold],...(goal?[[goal,mint,'5 5']]:[])];
    const image=payoffGraph(knots,curves,s);
-   const today=goal?'目标 '+tag(goal(s)+' 币',mint):'今天'+(initial>=0?'收 ':'付 ')+Math.abs(initial)+' 币';
-   const result=good?tag(goal?'所有到期价都吻合。':'今天和到期的收支都符合要求。',mint):
+   const today=goal?'目标 '+tag(goal(s)+' 币',mint):'今天净'+(initial>=0?'收 ':'付 ')+Math.abs(initial)+' 币';
+   const result=good?tag(goal?'所有到期价都吻合。':'今天的收支符合要求，到期不会亏。',mint):
     !goal&&(a||b)?(min<0?'到期最多赔 ':'到期最少收 ')+tag(fmt(Math.abs(min))+' 币',min<0?red:mint):'';
    const slots=labels.map((n,i)=>edit(i?'b':'a',n,numberOf(i?b:a),-9,9,i?b:a,'卖','买')).join('');
-   return {image,info:stat(today+(pay(s)<0?'　到期付 ':'　到期收 ')+tag(fmt(Math.abs(pay(s)))+' 币'),result),controls:
+   return {image,info:stat(today+(pay(s)<0?'　到期净付 ':'　到期净收 ')+tag(fmt(Math.abs(pay(s)))+' 币'),result),controls:
     edit('s','到期价',s,0,max,s)+slots+group(reset())};
   }
  };
@@ -432,17 +454,17 @@ register('6-24 6-26 6-78','选择行权或放弃',key=>{
    const {left,right,miss}=exercise(key,s,buy,other);
    const pick=(id,who,on)=>button(id,who+(on?'行权':'放弃'),on?'mpChosen':'',false,'aria-pressed="'+on+'"');
    const result=peers?'阿橘 '+fmt(left)+' 币，阿白 '+fmt(right)+' 币':half?'组合 '+fmt(left)+' 币，数字期权 '+right+' 币':'扣除 7 币后，'+(left<0?'亏 ':'赚 ')+tag(fmt(Math.abs(left))+' 币',left<0?red:mint);
-   const note=near(miss)?'这次没有错过收益。':'换个决定能多收 '+fmt(miss)+' 币。';
-   const summary=peers?'对方会在有利时行使看涨期权。':half?'对方会在有利时行权。':'每张都可以单独决定。';
+   const note=near(miss)?'':'改选行权或放弃，能多收 '+fmt(miss)+' 币。';
+   const summary=peers?'阿橘的对手只在股价高于 50 时行权。':half?'卖出的半张由买方决定是否行权。':'';
    const lo=half?47:0,hi=half?53:100;
    const g=drawing(lo,hi,-1,1,67);g.axes();
    for(const k of half?[49,50,51]:[50]){
     g.line(k,-.4,k,.4,mint);g.text(k,-.4,k,mint,'middle',15);
    }
    g.dot(s,0,gold,7);g.text(s,0,fmt(s),gold,'middle',-11);
-   return {image:g.svg(),info:settled?stat(result,note):stat(summary),
+   return {image:g.svg(),info:settled?stat(result,note):summary?stat(summary):'',
     controls:edit('p','到期价',fmt(s),lo,hi,s)+group(peers?'':pick('buy','看涨 · ',buy),half?'':pick('other',peers?'阿白看跌 · ':'看跌 · ',other))+
-     group(button('settle',settled?'再选':'结算','gameGo'),reset())};
+     group(settled?'':button('settle','结算','gameGo'),reset())};
   }
  };
 });
@@ -475,15 +497,15 @@ register('6-14 6-77','调整股票和期权数量',key=>{
    const {delta:d,gamma,shares}=hedge(key,options,stock);
    const row=(n,v,max)=>'<div class="mpMeter"><span>'+n+'</span><em><i style="width:'+Math.min(50,Math.abs(v)/max*50)+'%;'+(v<0?'right':'left')+':50%;background:'+(v<0?red:mint)+'"></i></em>'+tag(fmt(v),near(v)?mint:gold)+'</div>';
    const trade=(id,n,v,unit)=>'<div class="mpTrade">'+button(id+'10-','卖 10','',v<=-60,'aria-label="卖 10 '+unit+n+'"')+button(id+'-','卖 1','',v<=-60,'aria-label="卖 1 '+unit+n+'"')+
-    '<b>'+n+'<br>'+sign(v)+unit+'</b>'+button(id+'+','买 1','',v>=60,'aria-label="买 1 '+unit+n+'"')+button(id+'10+','买 10','',v>=60,'aria-label="买 10 '+unit+n+'"')+'</div>';
-   const note=dual?(near(d)&&near(gamma)?'两项都抵消了。':''):shares<0?'现在卖空 '+(-shares)+' 股。':'现在持有 '+shares+' 股。';
+    '<b>'+(dual?n:'本次交易')+'<br>'+(v===0?'未交易':(v<0?'卖出':!dual&&v<=55?'买回':'买入')+Math.abs(v)+unit)+'</b>'+button(id+'+','买 1','',v>=60,'aria-label="买 1 '+unit+n+'"')+button(id+'10+','买 10','',v>=60,'aria-label="买 10 '+unit+n+'"')+'</div>';
+   const note=dual?(near(d)&&near(gamma)?'两项都抵消了。':''):shares<0?'目前卖空 '+(-shares)+' 股。':'现在持有 '+shares+' 股。';
    return {image:(!dual&&!stock?stat('期权的 Delta 合计 38。'):row('Delta',d,dual?120:77))+(dual?row('Gamma',gamma,18):''),info:note?stat(note):'',
     controls:(dual?trade('o','期权',options,'张'):'')+trade('s','股票',stock,'股')+group(reset())};
   }
  };
 });
 register('6-29 6-68','把资金分到两边', (key,kit)=>{
- const fleet=key==='6-68',name=fleet?'队':'渔场',size=fleet?14:20;
+ const fleet=key==='6-68',name=fleet?'队':'个渔场',size=fleet?14:20;
  let n=size/2,best=variance(key,.5);
  function set(v){n=clamp(v,0,size);best=Math.min(best,variance(key,n/size))}
  return {
@@ -493,8 +515,8 @@ register('6-29 6-68','把资金分到两边', (key,kit)=>{
    const value=variance(key,n/size),x=n/size;
    const pile=i=>'<div class="mpStack">'+kit.cat(i)+'<span>第'+(i?'二':'一')+name+' '+tag(fleet?fraction(i?size-n:n,size):fmt((i?1-x:x)*100)+'%',i?blue:gold)+'</span></div>';
    const image='<div class="mpSplit">'+pile(0)+pile(1)+'</div><div class="mpChips">'+Array.from({length:size},(_,i)=>'<b style="background:'+(i<n?gold:blue)+'"></b>').join('')+'</div>';
-   return {image,info:stat('组合方差 '+tag(fmt(value,6)),'试过的最低方差 '+fmt(best,6)),
-    controls:group(button('w-','移到右边','',n===0),button('w+','移到左边','',n===size),reset())};
+   return {image,info:stat('组合方差 '+tag(fmt(value,6)),near(value,best)?'':'试过的最低方差 '+fmt(best,6)),
+    controls:group(button('w+','左边加一份','',n===size),button('w-','右边加一份','',n===0),reset())};
   }
  };
 });
@@ -510,8 +532,8 @@ register('6-30 6-31','留多少钱才够',key=>{
    const rows=exposure(key,grouped),limit=dual?20:50;
    const percent=rows.reduce((p,[v,r])=>p+(n>=v?r:0),0);
    const image='<div class="mpLoss">'+rows.map(([v,r])=>'<div style="background:'+(n>=v?'#1c605b':'#344565')+'"><span>亏 '+v+' 币</span><b>'+r+'%</b><span>'+(n>=v?'够付':'不够')+'</span></div>').join('')+'</div>';
-   return {image,info:stat('够付的概率 '+tag(fmt(percent)+'%',percent>=95?mint:gold)+'　目标 95%'),
-    controls:edit('n','预留',n+' 币',0,limit,n)+group(button('n5-','−5','',n<=0),button('n5+','＋5','',n>=limit),dual?button('pool',grouped?'合算两船 → 单船':'单船 → 合算两船'):'')};
+   return {image,info:stat((dual?(grouped?'两船合算':'单船')+'够付概率 ':'够付的概率 ')+tag(fmt(percent)+'%',percent>=95?mint:gold)+'　目标 95%'),
+    controls:edit('n','预留',n+' 币',0,limit,n)+group(button('n5-','−5','',n<=0),button('n5+','＋5','',n>=limit),dual?button('pool',grouped?'看单船':'两船合算'):'')};
   }
  };
 });
@@ -523,7 +545,7 @@ register('6-86','凑齐损失最大的五天',()=>{
   view(){
    const k=total(),v=count.flatMap((n,i)=>Array(n).fill(losses[i])),sum=v.reduce((a,b)=>a+b,0);
    const image='<div class="mpTail">'+Array.from({length:5},(_,i)=>'<b>'+(v[i]??'·')+'</b>').join('')+'</div>';
-   const info=stat('已选 '+k+' 天，共亏 '+sum+' 币。',k===5?sum===100?'这五天平均亏 '+tag(sum/5)+' 币，其余天数都没亏。':'还有损失更大的日子没选。':'');
+   const info=stat('已选 '+k+' 天，共亏 '+sum+' 币。',k===5?sum===100?'平均亏 '+tag(sum/5)+' 币，另 95 天没亏。':'还有损失更大的日子没选。':'');
    return {image,info,controls:count.map((n,i)=>edit(i,'亏 '+losses[i]+' 币',n+' / '+cap[i],0,k===5?n:cap[i],n)).join('')};
   }
  };
@@ -544,7 +566,7 @@ register('6-81','改收盘价，比较两张期权',()=>{
    g.line(0,mean,2,mean,mint,1.6,'3 3');
    for(let i=0;i<3;i++){if(i)g.line(i-1,path[i-1],i,path[i],blue,2);g.dot(i,path[i],i===day?gold:blue,6)}
    const image=g.svg();
-   const info=checked?stat('第一张'+(alive?'支付 ':'作废，支付 ')+tag(fmt(barrier)+' 币'),'均价 '+fmt(mean)+'，第二张支付 '+tag(fmt(asian)+' 币',mint)):stat('点一天，改它的收盘价。');
+   const info=checked?stat((alive?'未触线，第一张支付 ':'第 '+(path.findIndex(x=>x>=65)+1)+' 天触线，第一张支付 ')+tag(fmt(barrier)+' 币'),'均价 '+fmt(mean)+'，第二张支付 '+tag(fmt(asian)+' 币',mint)):stat('点一天，改它的收盘价。');
    const days=path.map((s,i)=>button('d'+i,'第'+(i+1)+'天 '+s,i===day?'mpChosen':'',false,'aria-pressed="'+(i===day)+'"'));
    return {image,info,controls:group(...days)+group(button('p-','−1','',path[day]===30),button('p+','＋1','',path[day]===90),checked?reset():button('settle','结算','gameGo'))};
   }

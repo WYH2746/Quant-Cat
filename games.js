@@ -47,17 +47,32 @@ function mount(before,q){
  root.className='gameBoard';root.dataset.game=q.key;
  root.setAttribute('aria-label',game.name);
  before.before(root);
+ // Hide only housekeeping buttons that cannot change the initial position.
+ // Shuffle, change example and other controls with a distinct effect stay visible.
+ function deferIdleControls(){
+  for(const el of root.querySelectorAll('button.gameQuiet')){
+   if(/^(重来|复位)$/.test(el.textContent.trim()))el.setAttribute('data-after-play','');
+  }
+ }
  let explored=false;
  function explore(){
+  for(const el of root.querySelectorAll('[data-after-play]'))el.removeAttribute('data-after-play');
   if(explored||!root.isConnected)return;
   explored=true;
   window.CatMedals?.event('explore',q.key);
  }
- root.addEventListener('click',e=>{if(e.target.closest('button:not(:disabled)'))explore()},true);
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button:enabled');
+  if(!b)return;
+  explore();
+  if(b.matches('.gameQuiet')&&/^(重来|复位)$/.test(b.textContent.trim()))queueMicrotask(deferIdleControls);
+ },true);
+ root.addEventListener('change',explore);
  root.addEventListener('input',explore);
  try{
   const cleanup=game.play(root,q,{cat,escape,motion,explore});
   if(typeof cleanup==='function')dispose=cleanup;
+  deferIdleControls();
  }catch(err){
   root.remove();
   console.error('Cannot start '+q.key,err);

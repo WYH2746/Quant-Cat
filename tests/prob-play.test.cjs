@@ -111,3 +111,42 @@ test('a race excludes double entries and selects the stronger boat',()=>{
  assert.deepEqual(pairRound([0,1,2,3],[[2,0]]),{waiting:[1,3],winners:[0]});
  assert.equal(pairRound([0,1,2,3],[[0,1],[1,2]]),null);
 });
+test('the fixed draw admits four final-meeting positions out of seven for boat two',()=>{
+ const {halfChampions}=require('../prob-play.js');
+ let finals=0;
+ for(let slot=1;slot<8;slot++){
+  const boats=[1,3,4,5,6,7,8];boats.splice(slot,0,2);
+  const [top,bottom]=halfChampions(boats);
+  assert.equal(top,1);if(bottom===2)finals++;
+ }
+ assert.equal(finals,4);
+});
+test('the two tetrahedral dice give one eight, four fives and eleven resets',()=>{
+ const {diceOutcome}=require('../prob-play.js');
+ const counts=[0,0,0];
+ for(let a=1;a<=4;a++)for(let b=1;b<=4;b++)counts[diceOutcome(a,b)]++;
+ assert.deepEqual(counts,[1,4,11]);
+});
+test('conditioning excludes blue finishes and distinguishes a first-round hold',()=>{
+ const {conditionedRed}=require('../prob-play.js');
+ // First game gains four reds. Second game holds first, then gains four.
+ // The third loses both reds and cannot enter the denominator.
+ const sequence=[0,0,0,0, .75,0,0,0,0, .35,.2];
+ const rng=()=>{assert.ok(sequence.length);return sequence.shift()};
+ assert.deepEqual(conditionedRed(3,rng),{allRed:2,firstThree:1});
+ assert.equal(sequence.length,0);
+});
+test('new trials start at the original position and preserve overlapping prefixes',()=>{
+ const {trials,lightMean}=require('../prob-play.js');
+ const rng=values=>()=>{assert.ok(values.length);return values.shift()};
+ assert.deepEqual(trials(1,3,3,4,2,rng([0,0,.9])),{high:1,mean:1.5});
+ assert.equal(lightMean('红蓝红',1,rng([0,.6,.7,0,.8,0])),6);
+ assert.equal(lightMean('红蓝蓝',1,rng([0,.8,0,.6,.6])),5);
+});
+test('dragging crabs to the same starting point preserves their chosen directions',()=>{
+ const {positions}=require('../pier-games.js');
+ const config=[{x:2,d:1},{x:2,d:-1},{x:5,d:1},{x:7,d:-1}];
+ const read=t=>positions(config,t).sort((a,b)=>a.id-b.id);
+ assert.deepEqual(read(0).map(c=>c.d),[1,-1,1,-1]);
+ assert.deepEqual(read(.5).map(c=>c.x),[2.5,1.5,5.5,6.5]);
+});

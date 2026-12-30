@@ -79,8 +79,9 @@ function coins(root,q,kit){
   const name=seats[skip+selected],value=shares[selected];
   slider.max=shares[0]+value;slider.value=value;slider.setAttribute('aria-label','给'+name+'的金币数');
   get('[data-less]').disabled=value===0;get('[data-more]').disabled=!shares[0];
+  const gain=selected?value-r.next[selected-1]:0;
   const message=!polled?(shares[0]===total?'点一只猫，给它 1 枚。':'给'+name+' '+value+' 枚。'):
-   name+'现在拿 '+value+' 枚，下轮拿 '+r.next[selected-1]+' 枚，投'+(r.yes[selected]?'赞成':'反对')+'票。';
+   gain>0?name+'这轮比下轮多拿 '+gain+' 枚，赞成。':gain<0?name+'下轮比这轮多拿 '+(-gain)+' 枚，反对。':name+'两轮拿得一样多，所以反对。';
   get('.gameStatus').textContent=shares.length===1?captain+'独得全部金币。':message;
  }
  function pay(value){
@@ -128,10 +129,11 @@ function tower(root,q,kit){
   if(end)result=arrived===n?'报齐了，所有猫都来过。':'误报！还有 '+(n-arrived)+' 只没来过。';
   else if(trial&&rule.selectedIndex>=2){
    const missed=s.visits.findIndex((v,j)=>j&&v>=rule.selectedIndex-1&&!s.signals[j]);
-   if(missed>0)result+=name(missed)+'错过了唯一的开灯机会。';
+   if(missed>0)result=(missed===i?'':result)+name(missed)+'错过了唯一的开灯机会。';
   }
   get('.gameStatus').textContent=result;
   get('[data-roll]').disabled=end;
+  get('[data-roll]').hidden=end;
   get('[data-backtrack]').disabled=history.length===1;
   get('[data-restart]').disabled=history.length===1;
  }
@@ -170,11 +172,12 @@ function boats(root,q,kit){
  function show(){
   const {faster,candidates,winners}=standings(n,puzzle?given:history);
   const leader=puzzle?0:null;
-  get('.crewHead').textContent=puzzle?'选出 A1 以外可能进前三的船':('已赛 '+history.length+' 场　还有 '+candidates.length+' 艘可能进前三');
+  get('.crewHead').textContent=puzzle?'选出 A1 以外可能进前三的船':('已赛 '+history.length+' 场　'+(winners?'前三名已确定':'还有 '+candidates.length+' 艘可能进前三'));
   buttons.forEach((btn,i)=>{
    const chosen=picked.has(i);
    btn.setAttribute('aria-pressed',String(chosen));
    btn.dataset.eliminated=String(!puzzle&&!candidates.includes(i));
+   btn.dataset.rank=String(winners?winners.indexOf(i)+1:0);
    btn.dataset.faster=String(puzzle&&inspected!==null&&faster[inspected].has(i));
    btn.dataset.incorrect=String(puzzle&&mark&&i!==leader&&chosen!==candidates.includes(i));
    btn.disabled=i===leader||!puzzle&&(!!winners||(!chosen&&picked.size>=5));
@@ -189,6 +192,7 @@ function boats(root,q,kit){
    status.textContent=mark?(errors?'还有 '+errors+' 艘要再想想。':'全找到了！共有 '+picked.size+' 艘。'):inspected===null?'已选 '+picked.size+' 艘':'有 '+faster[inspected].size+' 艘一定比 '+name(inspected)+' 快。已选 '+picked.size+' 艘。';
   }else{
    undo.disabled=!history.length&&!picked.size;
+   go.hidden=!!winners;
    go.disabled=picked.size<2;
    go.textContent=picked.size?'比赛（'+picked.size+'/5）':'比赛';
    status.textContent=winners?'前三名：'+line(winners):picked.size?'参赛船号　'+[...picked].map(name).join('、'):history.length?'第 '+history.length+' 场　'+line(history.at(-1)):'选 2 到 5 艘船参赛。';

@@ -19,7 +19,7 @@
 .mpGame .mpMeter em{border-radius:3px;height:12px;position:relative;background:#0d1f35}
 .mpGame .mpMeter em::after{content:'';position:absolute;left:50%;inset-block:-2px;background:white;width:1px}
 .mpGame .mpMeter i{position:absolute;height:100%;border-radius:3px}
-.mpGame .mpTrade{display:grid;gap:4px;grid-template-columns:1fr .9fr 1.1fr .9fr 1fr;align-items:center}
+.mpGame .mpTrade{display:grid;gap:4px;grid-template-columns:1fr .9fr minmax(68px,1.25fr) .9fr 1fr;align-items:center}
 .mpGame .mpTrade button{padding:3px 0}
 .mpGame .mpTrade b{font-size:14px}
 .mpGame .mpSplit{display:flex;justify-content:space-between;font-size:15px;margin:8px 8%}
@@ -37,5 +37,6 @@
  .mpGame .mpKeys button{padding-inline:5px}
  .mpGame .mpTrade button{font-size:13px;padding-inline:0}
  .mpGame .mpTrade{gap:2px}
+ .mpGame .mpTrade b{font-size:13px}
  .mpGame .mpKeys .gameActions{gap:4px}
 }

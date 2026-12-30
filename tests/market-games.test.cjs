@@ -2,11 +2,35 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   captain, quoteMean, gullMean, drawGull, cardMean, sushiPair,
-  matchStep, verifiedPaths, stairPaths, lampRun, searchLamp, priceTable, excluded, validPriceStep, weightLoss, stockTrade
+  matchStep, verifiedPaths, stairPaths, lampRun, lampWinner, trialRatio, nextCardMean, searchLamp, priceTable, excluded, validPriceStep, weightLoss, stockTrade
 } = require('../market-games.js');
 
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-10, `${x} ≠ ${y}`);
 
+test('人工演练必须恰好以目标灯语结尾，允许共享前缀',()=>{
+ const patterns=['蓝红红','红红蓝'];
+ assert.equal(lampWinner('蓝红',patterns),-1);
+ assert.equal(lampWinner('蓝蓝红红',patterns),0);
+ assert.equal(lampWinner('红红蓝',patterns),1);
+ assert.equal(lampWinner('红红',patterns),-1);
+});
+test('比较门槛时保留可读的精确均值',()=>{
+ assert.equal(trialRatio(quoteMean([2,4,6,8,10,12],10,8),216),'28/3');
+ assert.equal(trialRatio(quoteMean([1,2,3,4],3,3),64),'3.25');
+ assert.equal(trialRatio(cardMean(2,1),6),'2/3');
+});
+test('抽签后若继续，计算的是包含已赚金额的最优期望',()=>{
+ for(let b=0;b<=3;b++)for(let r=0;r<=3;r++){
+  if(!b&&!r)continue;
+  const best=(x,y)=>Math.max(x-y,nextCardMean(x,y));
+  const gain=((b?b*best(b-1,r):0)+(r?r*best(b,r-1):0))/(b+r);
+  close(nextCardMean(b,r),gain);
+  if(!b)close(gain,0);
+  if(!r)close(gain,b-1);
+ }
+ close(nextCardMean(2,2),2/3);
+ close(nextCardMean(3,3),.85);
+});
 test('七级台阶及四箱换选', () => {
   assert.equal(stairPaths(), 9);
   for (let first = 0; first < 4; first++) {

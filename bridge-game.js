@@ -78,7 +78,7 @@ function play(root,q,kit){
  const current=()=>history.at(-1);
  const bank=s=>s?'右岸':'左岸';
  function row(state){
-  return state.who.map(i=>times[i]+' 分猫').join('、')+' → '+bank(state.side)+'　+'+state.cost+' 分';
+  return state.who.map(i=>times[i]+' 分').join('、')+' → '+bank(state.side)+'　+'+state.cost+' 分钟';
  }
  function show(){
   const s=current(),done=!moving&&s.positions.every(Boolean),out=s.side===1;
@@ -98,10 +98,10 @@ function play(root,q,kit){
   get('[data-reset]').hidden=done;
   get('[data-reset]').disabled=history.length===1&&!chosen.length;
   const cost=Math.max(0,...chosen.map(i=>times[i]));
-  const record=!moving&&best!==null?'最快 '+best+' 分':'';
+  const record=!moving&&best!==null?'纪录 '+best+' 分':'';
   get('.crossGain').textContent=cost?'＋'+cost+' 分钟':done?(s.time===22?'★ 最快走法':'全员到岸'):record;
   go.disabled=moving||(!done&&!chosen.length);
-  go.textContent=done?'再试一次':moving?'过桥中':chosen.length?(out?'← 回左岸':'去右岸 →'):'选猫过桥';
+  go.textContent=done?'再试一次':moving?'过桥中':chosen.length?(out?'← 回左岸':'去右岸 →'):out?'选猫送灯':'选猫过桥';
   if(!log.hidden)log.innerHTML=history.slice(1).map(h=>'<li>'+row(h)+'</li>').join('');
  }
  function stop(){
