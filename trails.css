@@ -1,0 +1,117 @@
+/* A filmstrip between the story and its instrument. The experiment always
+   remains usable when the strip is folded away. */
+.trailPic{display:inline-block;width:48px;flex:none;aspect-ratio:1;background:url(trails.webp) var(--tx) var(--ty)/300% 300% no-repeat;border-radius:7px;box-shadow:0 0 0 2px #fff1ce,0 3px 0 1px #0f1e3650}
+.trailSheet{margin:0 0 9px;line-height:1.5;font-size:15px}
+.trailFoot[hidden],dialog.study [data-trail-next][hidden]{display:none}
+.trailSheet.unfolded{color:#ffedcc;background:radial-gradient(#ffffff08 1px,transparent 1.4px) 0 0/8px 8px,linear-gradient(113deg,#443452,#263751 80%);border:1.5px solid #ab8366;border-radius:14px;padding:7px 13px 11px}
+.trailHead,.trailTask,.trailCaption,.trailFoot,.trailActions,.trailLinks{display:flex;align-items:center;gap:10px}
+.trailHead,.trailActions,.trailFoot{justify-content:space-between}
+.trailHead{color:#ffdc9e;font-size:14px;letter-spacing:.06em;font-weight:800}
+dialog.study [data-trail-fold]{background:transparent;padding:3px 7px;min-height:32px;font-size:13px;color:#ebddff;border:1px solid #a999bd66}
+.trailTask,.trailCaption{margin:5px 3px 9px;gap:15px}
+.trailTask .trailPic,.trailCaption .trailPic{width:56px;transform:rotate(-4deg)}
+.trailTask b,dialog.study .trailCaption h3{color:#ffdb8b;font-size:17px}
+dialog.study .trailTask p,dialog.study .trailClue p{color:#f7f9ff;margin:3px 0 0}
+.trailClue{border:1px dashed #b493aa;background:#2b2445a3;border-radius:7px;margin:5px 0 10px;padding:6px 10px;font-size:14px}
+.trailSheet summary{cursor:pointer}
+.trailActions,.trailFoot{font-size:14px;color:#c3d9f9;border-top:1px dashed #8594b275;padding-top:8px}
+.trailActions .trailLive{font-variant-numeric:tabular-nums}
+.onTarget .trailLive{color:#9df8dc}
+dialog.study [data-trail-do],dialog.study [data-trail-play],dialog.study [data-trail-proof],.clueFoot [data-trail-wrong],dialog.study [data-check-clue]{background:#ffdb91;color:#402948;border:1px solid #ffedc3;font-weight:800;flex:none}
+dialog.study [data-trail-do].trailReady{color:#103542;background:#98f0cf;border-color:#cdffe0}
+.trailFoot{background:#222f50;border:1px solid #526785;border-radius:10px;margin-top:7px;padding:7px 12px}
+dialog.study button.trailTarget{outline:2px dashed #ffdd8d;outline-offset:2px}
+dialog.study [data-trail-start],dialog.study [data-trail-album]{text-align:left;display:flex;gap:13px;width:100%;padding:9px 13px;background:linear-gradient(110deg,#4c3c5c,#2c3854);border-color:#967992;color:#ffdfa2;border-radius:12px}
+dialog.study [data-trail-album]{margin-top:9px}
+[data-trail-start] small,[data-trail-album] small{color:#eadff6;font-weight:500;font-size:13px;display:block;margin-top:2px}
+[data-trail-start] .trailPic,[data-trail-album] .trailPic{width:38px;transform:rotate(-3deg)}
+[data-trail-start] i,[data-trail-album] strong{font-style:normal;margin-left:auto;flex:none}
+.trailCaption{margin-top:9px}
+.trailCaption small{font-size:14px;color:#e1d0ff}
+.trailPair{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}
+.trailPair>div{display:flex;flex-direction:column;align-self:start;background:#12263e;border-radius:9px;color:#b5cce9;overflow:hidden}
+dialog.study [data-trail-show]{display:flex;align-items:flex-start;text-align:left;flex-direction:column;gap:3px;background:#1d3851;color:#c8ddf8;padding:9px 11px;font-size:15px}
+dialog.study [data-trail-show][aria-pressed=true]{background:#1c5056;border-color:#88e1c8}
+[data-trail-show] b{color:#afffe2;white-space:pre-line;font-variant-numeric:tabular-nums}
+[data-trail-show] small,.trailPair details{font-size:14px}
+.trailPair summary{padding:3px 0;margin:0;line-height:1.55;color:#ffdfae;font-size:14px}
+[data-trail-show] span{font-size:13px;color:#ffe9bc}
+.trailPair details{padding:6px 11px}
+dialog.study .trailPair p{white-space:pre-line;color:#f2f6ff;line-height:1.6}
+dialog.study .trailResult{margin-top:10px;padding:10px 12px;border-radius:9px;color:#3a2943;background:repeating-linear-gradient(#0000 0 26px,#bca68a44 26px 27px) 0 6px,#fff2d2;font-size:16px;line-height:27px}
+.trailLinks{justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.draggableDemo .mathGraph{touch-action:none;cursor:ew-resize;user-select:none}
+dialog.study [data-check-clue]{margin-top:10px}
+.trailBody{padding:14px 15px 16px}
+.trailDeck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+dialog.study .trailDeck button,.trailReward{display:grid;grid-template-columns:1fr;justify-items:center;align-content:start;padding:7px;background:#f9eccf;color:#422d48;border:2px solid #ddc49f;border-radius:10px;gap:4px;line-height:1.35;text-align:center;min-width:0;font-size:15px;box-shadow:0 3px #0c1729}
+dialog.study .trailDeck [aria-pressed=true]{border-color:#93ffe2;box-shadow:0 0 0 2px #258a82,0 3px #0c1729;background:#acffe3}
+.trailDeck .trailPic{width:100%;box-shadow:none;border-radius:5px}
+.trailDeck small{font-size:13px;color:#613f5c;font-weight:700}
+.blankPhoto .trailPic{filter:grayscale(.9) sepia(.3);opacity:.65}
+.trailReward{background:#ffe3a5}
+.trailSelect{display:flex;gap:16px;align-items:flex-start;margin:15px 0 0;background:#102340;padding:15px;border-radius:12px}
+.trailScene{flex:0 0 26%;background:#fff0c8;padding:7px;transform:rotate(-2deg);color:#422748;font-size:14px;text-align:center;border-radius:6px}
+.trailScene .trailPic{display:block;width:100%;margin-bottom:6px;border-radius:2px;box-shadow:none}
+.trailChoose{flex:1;min-width:0}
+dialog.study .trailChoose h3{font-size:17px;color:#ffe1a4}
+.trailChoose select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;background:#253f5e;border:1px solid #7b97b7;border-radius:7px;color:#f4f6ff;font:inherit;font-size:16px;padding:6px 7px;margin:8px 0}
+dialog.study .trailQuestion{font-size:15px;white-space:pre-wrap;line-height:1.7}
+dialog.study .trailTip:not(:empty){font-size:14px;color:#bfd2ea;margin-top:12px}
+@media(max-width:560px){
+ .trailSheet.unfolded,.trailBody{padding:7px 9px 10px}
+ .trailTask .trailPic,.trailCaption .trailPic{width:43px}
+ .trailTask,.trailCaption{gap:11px}
+ .trailTask b,.trailCaption h3{font-size:16px}
+ .trailActions,.trailFoot{font-size:13px}
+ dialog.study [data-trail-start],dialog.study [data-trail-album]{font-size:14px;gap:9px;padding:9px}
+ [data-trail-start] small,[data-trail-album] small{font-size:12px}
+ .trailDeck{gap:6px}
+ dialog.study .trailDeck button,.trailReward{font-size:12px;padding:3px;gap:3px}
+ .trailDeck small{font-size:11px}
+ .trailSelect{padding:10px;margin-top:10px}
+ .trailScene{display:none}
+ .trailPair details,dialog.study [data-trail-show]{padding:7px}
+ .trailPair details,[data-trail-show] small{font-size:13px}
+ .trailLinks{gap:7px}
+ dialog.study .trailLinks button,dialog.study [data-trail-do]{padding:7px 9px;font-size:14px}
+}
+@media(max-width:390px){
+ .trailDeck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog.study .trailDeck button,.trailReward{grid-template-columns:38px 1fr;align-items:center;gap:2px;padding:4px}
+ .trailDeck .trailPic{grid-row:span 2}
+ .trailPair{grid-template-columns:1fr}
+ dialog.study [data-trail-show]{gap:1px}
+ .trailPair details{padding:5px 8px}
+ dialog.study .trailResult{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .trailCaption .trailPic{animation:trailSnap .36s ease-out}
+ @keyframes trailSnap{from{transform:rotate(-12deg) scale(.77);filter:brightness(1.35)}}
+}
+dialog.study .trailCaption button[data-trail-zoom]{border:0;padding:5px;margin:-5px;background:none;cursor:zoom-in}
+dialog.trailAlbum button[hidden],.trailSaved[hidden]{display:none}
+dialog.study .trailDeck .trailReward{background:#ffe3ac;opacity:1}
+.trailDeck .blankPhoto[aria-pressed=true] .trailPic{filter:none;opacity:1}
+.trailDeck .blankPhoto:not([aria-pressed=true]) .trailPic{filter:saturate(.45) sepia(.12);opacity:.77}
+.trailSaved{font-size:15px;margin-top:9px;padding:6px 10px;background:#1f3852;border:1px solid #496885;border-radius:8px}
+.trailSaved summary{cursor:pointer;color:#a2ffe2}
+dialog.study .trailSaved p{margin:5px 0;color:#f3f8ff;line-height:1.7}
+dialog.study.trailPostcard{width:min(520px,95vw)}
+.trailStamp{padding:14px;display:grid;justify-items:center;gap:15px}
+.trailPaper{padding:12px;background:#fff0ce;border-radius:11px;box-shadow:0 4px #bd8c5b;color:#3b2943;font-size:16px;line-height:1.68}
+.trailPaper .trailPic{display:block;width:min(100%,345px,45dvh);margin:0 auto 12px;box-shadow:0 0 0 3px #fffcf2,0 4px #6e412a44}
+.trailPaper em{font-weight:bold;display:block;text-align:right;font-style:normal}
+dialog.study .trailPaper p{margin-top:4px}
+dialog.study .trailLinks{gap:7px}
+@media(max-width:450px){
+ dialog.study .trailLinks button{font-size:13px;padding:6px 8px}
+ dialog.study .trailStamp{padding:10px}
+ .trailPaper{font-size:15px}
+}
+@media(max-height:460px) and (min-width:500px){
+ dialog.study.trailPostcard{width:min(720px,96vw)}
+ .trailPaper{display:flex;align-items:center;gap:13px;font-size:14px}
+ .trailPaper .trailPic{width:min(32%,175px);margin-bottom:0}
+}
+

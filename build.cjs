@@ -6,17 +6,23 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const data=file=>'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,file)).toString('base64');
 const dist=path.join(__dirname,'dist');
 fs.mkdirSync(dist,{recursive:true});
-const art='.mate{background-image:url('+data('crew.png')+')!important}'+'.art.scenes{background-image:url('+data('assets/scenes.png')+')!important}.art.harbor,.sceneArt,.logbook .dusk{background-image:url('+data('assets/harbor.png')+')!important}';
+const art='.pupil{background-image:url(data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'classroom.webp')).toString('base64')+')!important}.mate{background-image:url('+data('crew.png')+')!important}'+'.art.scenes{background-image:url('+data('assets/scenes.png')+')!important}.art.harbor,.sceneArt,.logbook .dusk{background-image:url('+data('assets/harbor.png')+')!important}';
 function study(html){
- return html.replace('<link rel="stylesheet" href="study.css">',()=>'<style>'+read('study.css').replace('url(crew.png)','none')+'</style>')
+ return html.replace('<link rel="stylesheet" href="study.css">',()=>'<style>'+read('study.css').replace('url(crew.png)','none').replace('url(classroom.webp)','none')+'</style>')
+ .replace('<script src="js/mentor.js"></script>',()=>'<script type="text/javascript">'+read('js/mentor.js')+'</script>')
  .replace('<script src="study.js"></script>',()=>'<script type="text/javascript">'+read('study.js')+'</script>');
 }
 function lessons(html){
- for(const file of ['figures.js','atlas-ui.js','manga.js','post.js']){
+ for(const file of ['lesson-parts.js','answer-lines.js','figures.js','atlas-ui.js','collection.js','manga.js','post.js','detective.js','proof-pieces.js','puzzle.js','teach-123.js','teach-45.js','teach-67.js','classroom.js','trails-123.js','trails-45.js','trails-67.js','trails.js','chalk-math.js','chalk-123.js','chalk-45.js','chalk-67.js','chalk.js','press-art.js','edit-123.js','edit-45.js','edit-67.js','front-page.js','press.js','stage-123.js','stage-45.js','stage-67.js','stage-book.js','stage-art.js','stage-ticket.js','stage.js','mark-model.js','mark-123.js','mark-45.js','mark-67.js','marks.js','pair-cross.js','pair-123.js','pair-45.js','pair-67.js','pair-book.js','pairs.js','zoom-123.js','zoom-45.js','zoom-67.js','zoom-model.js','zoom.js','plain-123.js','plain-45.js','plain-67.js','lens-123.js','lens-45.js','lens-67.js','plain-extra.js','plain-hints.js','plain-view.js','lens-extra.js','lens-model.js','lens.js']){
+  if(!html.includes('<script src="'+file+'"></script>'))continue;
   html=html.replace('<script src="'+file+'"></script>',()=>'<script type="text/javascript">'+read(file)+'</script>');
  }
- const manga=read('manga.css').replace(/url\(((?:manga-(?:harbor|islands|props)|postmarks)\.webp)\)/g,(_,file)=>'url(data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,file)).toString('base64')+')');
- html=html.replace('<link rel="stylesheet" href="manga.css">',()=>'<style>'+manga+'</style>');
+ for(const file of ['manga.css','detective.css','puzzle.css','classroom.css','trails.css','mail-compare.css','chalk.css','press.css','stage.css','marks.css','pairs.css','zoom.css','lens.css','plain-view.css']){
+  if(!html.includes('href="'+file+'"'))continue;
+  const embedded=read(file).replace(/url\(([a-z-]+\.webp)\)/g,(_,img)=>
+   'url(data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,img)).toString('base64')+')');
+  html=html.replace('<link rel="stylesheet" href="'+file+'">',()=>'<style>'+embedded+'</style>');
+ }
  return html.replace('<link rel="stylesheet" href="atlas-ui.css">',()=>'<style>'+read('atlas-ui.css').replace('url(medals.png)','url('+data('medals.png')+')')+'</style>');
 }
 const main=lessons(study(read('index.html')))
@@ -26,11 +32,12 @@ const main=lessons(study(read('index.html')))
  .replace('href="lab.html"','href="#lab"')
  .replace("preload('scenes','assets/scenes.png');preload('harbor','assets/harbor.png');","art.scenes=true;art.harbor=true;")
  .replace("background:url(assets/'+k+'.png) ","background:none ");
-const local=study(read('lab.html'))
+const local=lessons(study(read('lab.html')))
  .replace('href="index.html"','href="#map"')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css').replace('url("assets/harbor.png")','none')+'</style>')
  .replace(/<script src="(js\/[a-z]+\.js)"><\/script>/g,(_,name)=>'<script>'+read(name)+'</script>');
-if(/src="(atlas-ui|figures|study|manga|post)\.js|href="(atlas-ui|study|manga)\.css|url\((?:manga-|postmarks)|url\((medals|crew)\.png\)/.test(main+local)||(main+local).includes('url(assets/') || main.includes("preload('scenes',") || /src="js\/|href="style.css"|href="index.html"|href="lab.html"/.test(local+main)) throw Error('Unbundled resource');
+if(/src="(atlas-ui|figures|study|manga|post|detective|proof-pieces|puzzle)\.js|href="(atlas-ui|study|manga|detective|puzzle)\.css|url\((?:manga-|postmarks|detectives|graduation)|url\((medals|crew)\.png\)/.test(main+local)||(main+local).includes('url(assets/') || main.includes("preload('scenes',") || /src="js\/|href="style.css"|href="index.html"|href="lab.html"/.test(local+main)) throw Error('Unbundled resource');
+if(/<script[^>]+src=|<link rel="stylesheet"|url\([a-z-]+\.webp\)/.test(main+local))throw Error('Unbundled script, style or illustration');
 const safe=t=>JSON.stringify(t).replaceAll('<','\\u003c');
 const offline='<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>量化猫猫 · 橘港</title></head><body><script>\n'+
   'const edition = location.hash === "#lab" ? '+safe(local)+' : '+safe(main)+';\n'+
@@ -39,5 +46,5 @@ const offline='<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><me
   'window.addEventListener("hashchange",()=>location.reload());\n'+
   '</script></body></html>';
 const output=path.join(dist,'Quant-Cat.html');
-fs.writeFileSync(output,offline);
+require('./save-edition.cjs')(output,offline);
 console.log('Offline edition:',output,fs.statSync(output).size,'bytes');

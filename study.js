@@ -18,18 +18,19 @@ const portrait = (n,label='') => '<span class="mate mate'+n+'" '+(label?'role="i
 function pop(title,kind,body){
  const d=document.createElement('dialog');
  d.className='study '+kind;
- const hid='studyTitle'+(document.querySelectorAll('dialog.study[open]').length||'');
+ const hid='studyTitle'+(++dialogNumber);
  d.setAttribute('aria-labelledby',hid);
  d.innerHTML='<div class="studyHeading">'+glyph('cat')+'<h2 id="'+hid+'">'+html(title)+'</h2><button autofocus class="shut" aria-label="关闭">'+svg('close')+'</button></div>'+body;
  document.body.append(d);
  d.querySelector('.shut').onclick=()=>d.close();
- d.addEventListener('close',()=>d.remove(),{once:true});
+ d.addEventListener('close',()=>{if(!d.open)d.remove()});
  // Keep tool clicks separate from the game and the trading lab.
  d.addEventListener('click',event=>event.stopPropagation());
  d.showModal();
  return d;
 }
-const promptBox=(q,open=false)=>'<details class="promptBox" '+(open?'open':'')+'><summary>查看题目 · '+html(q.title)+'</summary><p>'+html(q.q)+'</p></details>';
+let dialogNumber=0;
+const promptBox=(q,open=false)=>'<details class="promptBox" '+(open?'open':'')+'><summary>原题</summary><p>'+html(q.q)+'</p></details>';
 
 // Per-question vector strokes, separate from the much smaller game save.
 // A failed write leaves a recoverable copy in the current tab.
@@ -115,8 +116,8 @@ const colors=['#23375a','#c7453e','#107968','#6745b1','#b0640b'];
 const colorNames=['墨蓝','珊瑚红','松绿','葡萄紫','焦糖'];
 const tools=[['pen','画笔'],['line','直线'],['erase','橡皮'],['undo','撤销'],['redo','重做'],['clean','清空'],['image','导出图片']];
 const inkButton=([t,label])=>'<button type="button" data-tool="'+t+'" title="'+label+'" aria-label="'+label+'">'+svg(t)+'<span>'+label+'</span></button>';
-async function draw(q){
- const d=pop('猫爪草稿纸','drawing',promptBox(q,true)+
+async function draw(q,firstLine='',caption='小铃的第一步'){
+ const d=pop('猫爪草稿纸','drawing',promptBox(q,!window.matchMedia('(max-height:530px) and (orientation:landscape)').matches)+
   '<div class="inkBar"><div class="inkTools">'+tools.slice(0,3).map(inkButton).join('')+
   '<button type="button" data-tool="size" aria-label="切换笔尖粗细"><i></i><span>细</span></button></div>'+
   '<div class="inkColors">'+colors.map((v,i)=>'<button aria-label="'+colorNames[i]+'" title="'+colorNames[i]+'" style="--swatch:'+v+'" data-color="'+i+'"></button>').join('')+'</div>'+
@@ -124,6 +125,11 @@ async function draw(q){
   '<div class="inkFrame">'+portrait(2)+'<div class="paper"><canvas tabindex="0" aria-label="手绘草稿区，支持鼠标、触控笔和手指"></canvas></div>'+portrait(1)+'</div>'+
   '<div class="inkFoot">'+portrait(4)+'<span role="status">正在翻开草稿…</span><button class="studyGo">完成</button></div>');
  const $=s=>d.querySelector(s);
+ if(firstLine){
+  const note=document.createElement('span');
+  note.className='mkScratch';note.textContent=caption+'　'+firstLine;
+  $('.promptBox summary').after(note);
+ }
  const canvas=$('canvas'),ctx=canvas.getContext('2d'),status=$('.inkFoot [role=status]'),ops=$('.inkBar');
  const key=q.key;
  $('.studyGo').onclick=()=>d.close();
@@ -184,7 +190,7 @@ async function draw(q){
   pending=writeInk(key,{ratio,strokes:strokes.slice(start)});
   const ok=await pending;
   if(id!==revision)return;
-  status.textContent=ok?(start===strokes.length?'画布已清空，可以撤销':'已保存到本机 · '+q.key):'仅本次有效，请导出图片';
+  status.textContent=ok?(!strokes.length?'已撤销全部笔画，可以重做':start===strokes.length?'画布已清空，可以撤销':'已保存到本机 · '+q.key):'仅本次有效，请导出图片';
  }
  const point=e=>{
   const box=canvas.getBoundingClientRect();
@@ -249,7 +255,7 @@ async function draw(q){
   e.preventDefault();action(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');
  };
  restore();update();canvas.inert=ops.inert=false;
- status.textContent=strokes.length?'已打开这道题的草稿':'落笔就能画，松手自动保存';
+ status.textContent='';
 }
 
 // Each subgame uses its own captain's cheapest winning coalition.
@@ -265,14 +271,31 @@ function allocations(n,total){
  }
  return rounds;
 }
+const changed=box=>box.dispatchEvent(new Event('trail-change',{bubbles:true}));
 const pirates=new Set(['2-1','2-38','2-55']);
-function comic(box,q,last){
+function comic(box,q,last,backLabel){
  const count=q.key==='2-55'?11:5,total=q.key==='2-55'?60:q.key==='2-38'?40:30;
  const stacks=allocations(count,total);
  const who=i=>count===5?'甲乙丙丁戊'[i]:(i+1)+'号';
  const names=['阿橘','白帆','小黑','灰灰','花卷'];
  const full=i=>count===5?who(i)+'·'+names[i]:who(i);
  let round=1,focus=0,plan=[],practice=false;
+ // Keep all recipients if the player chose a complete proposal.
+ const picked=String(last??'').split('、').map(Number);
+ const exact=picked.length===count&&picked.every(x=>Number.isInteger(x)&&x>=0)&&picked.reduce((a,b)=>a+b,0)===total;
+ const captain=last==null?NaN:parseInt(last,10);
+ const canReplay=exact||Number.isInteger(captain)&&captain>=0&&captain<=total;
+ function replay(){
+  if(exact)return [...picked];
+  const amount=[...stacks[count]];
+  let diff=amount[0]-captain;
+  amount[0]=captain;
+  // A captain-only choice specifies a budget. Demonstrate one feasible allocation.
+  for(let j=count-1;j>0&&diff<0;j--)if(amount[j]){amount[j]--;diff++}
+  if(diff>0)amount[count-2]+=diff;
+  return amount;
+ }
+ const example=canReplay?replay():null;
  const story=n=>{
   if(n===1)return [(count===5?'五':'十一')+'张选票，先看最后两只','如果船长下船，下一只猫会怎么分？从最后两只猫开始推，每次把一只资历更老的猫请回甲板。'];
   const a=count-n,need=Math.ceil(n/2);
@@ -305,30 +328,37 @@ function comic(box,q,last){
     ${practice&&j?'<div class="give"><button data-pay="'+j+'" data-step="-1" aria-label="从'+who(i)+'收回一枚" '+(!v?'disabled':'')+'>−</button><button data-pay="'+j+'" data-step="1" aria-label="给'+who(i)+'一枚" '+(!plan[0]?'disabled':'')+'>＋</button></div>':''}
    </div>`;
   }).join('');
-  const foot=practice?(optimal?'通过！已经是船长能留下的最多金币。':passed?'能通过。试着收回多给的金币，看哪一票还在。':'还差 '+(need-votes)+' 票。谁在下一轮会拿 0 枚？'):'点一下头像，听听它怎么想。';
+  const foot=practice?(optimal?'通过！已经是船长能留下的最多金币。':passed?'能通过。试着收回多给的金币，看哪一票还在。':'还差 '+(need-votes)+' 票。谁在下一轮会拿 0 枚？'):'';
   box.innerHTML=`<div class="comicTop"><span>${practice?'自由分配':'第 '+round+' 幕 / '+count}</span><strong>${portrait(5)}${total} 枚金币</strong></div>
   <div class="comicTitle">${practice?'你来当船长':heading}</div>
-  <p class="comicDesc">${practice?'给船员加减金币，余下的都归船长。让提案通过，再想想还能不能多留一枚。':desc}</p>
+  <p class="comicDesc">${practice?(example&&plan.every((v,i)=>v===example[i])?(exact?'这是你选过的分法。':'按你选的 '+captain+' 枚试分一次。'):'')+'剩下的金币归船长。':desc}</p>
   <div class="crew ${amount.length>5?'many':''}" style="--cats:${Math.min(5,amount.length)}">${positions}</div>
   <div class="speech" aria-live="polite">${portrait((start+focus)%5)}<p>${voice(start+focus)}</p></div>
-  <div class="voteLine">${intro?'按资历从左到右，否决后由下一位接手。':'<b class="'+(passed?'yay':'nay')+'">'+votes+' 票赞成 / 需要 '+need+' 票 · '+(passed?'通过':'否决')+'</b>'}<span>${foot}</span></div>
-  ${practice?'<div class="presets"><button data-preset="zero">重新分</button><button data-preset="best">看最优分法</button>'+(count===5?'<button data-preset="short">少给一枚</button><button data-preset="extra">多给一枚</button>':'')+'</div>':''}
-  <div class="stripNav"><button data-turn="-1" ${intro?'disabled':''}>上一幕</button>
-  <button data-practice>${practice?'回到漫画':'自己分金币'}</button>
-  <button class="studyGo" data-turn="1">${practice?'回到题目':intro?'从两只开始':round===count?'试试分配':'请回'+who(start-1)}</button></div>`;
+  <div class="voteLine">${intro?'按资历从左到右，否决后由下一位接手。':'<b class="'+(passed?'yay':'nay')+'">'+votes+' 票赞成 / 需要 '+need+' 票 · '+(passed?'通过':'否决')+'</b>'}${foot?'<span>'+foot+'</span>':''}</div>
+  ${practice?'<div class="presets">'+(canReplay?'<button data-preset="replay">再试我的方案</button>':'')+'<button data-preset="zero">重新分</button><button data-preset="best">看最优分法</button>'+(count===5?'<button data-preset="short">少给一枚</button><button data-preset="extra">多给一枚</button>':'')+'</div>':''}
+  <div class="stripNav">
+  ${intro||practice?'':'<button data-turn="-1">上一幕</button>'}
+  <button data-practice ${round===count&&!practice?'class="studyGo"':''}>${practice?'回看分法':'自己分金币'}</button>
+  ${practice?'<button class="studyGo" data-turn="1" data-exit-comic>'+backLabel+'</button>':round!==count?'<button class="studyGo" data-turn="1">'+(intro?'从两只开始':'请回'+who(start-1))+'</button>':''}</div>`;
  }
  function go(n,play=false,preset='zero'){
   round=n;practice=play;plan=[...stacks[n]];
   if(practice){
+   if(preset==='replay')plan=[...example];
    if(preset==='zero')plan=[total,...Array(n-1).fill(0)];
    if(preset==='short'){plan[0]++;plan[4]--;}
    if(preset==='extra'){plan[0]--;plan[3]++;}
   }
   focus=practice&&preset==='extra'?3:practice&&preset==='short'?4:round>2?plan.findIndex((v,i)=>i&&v>0):0;
+  if(practice&&preset==='replay'){
+   const best=stacks[n];
+   const off=plan.findIndex((v,j)=>j>0&&v>best[j]);
+   focus=off>0?off:plan.findIndex((v,j)=>j>0&&v<best[j]);
+  }
   if(focus<0)focus=0;
-  render();
+  render();changed(box);
  }
- const trySplit=()=>go(count,true,count===5&&last===total-3?'extra':count===5&&last===total-1?'short':'zero');
+ const trySplit=()=>go(count,true,canReplay?'replay':'zero');
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const t=b.dataset;
@@ -342,16 +372,22 @@ function comic(box,q,last){
    plan[j]+=a;plan[0]-=a;focus=j;render();
    const next=box.querySelector('[data-pay="'+j+'"][data-step="'+a+'"]');
    (next.disabled?box.querySelector('[data-mate="'+j+'"]'):next).focus({preventScroll:true});
-  }else if(t.preset)go(count,true,t.preset);
+  }else if(t.preset){
+   go(count,true,t.preset);
+   box.querySelector('[data-preset="'+t.preset+'"]').focus({preventScroll:true});
+  }
   else if('practice'in t){if(practice)go(count);else trySplit();box.closest('dialog').scrollTop=0;}
   else if(t.turn){
    if(practice&&t.turn==='1'){box.closest('dialog').close();return;}
-   if(practice)go(count);
-   else if(round===count&&t.turn==='1')trySplit();
-   else go(round+Number(t.turn));box.closest('dialog').scrollTop=0;
+   go(round+Number(t.turn));box.closest('dialog').scrollTop=0;
   }
  });
  go(1);
+ return {
+  value:()=>practice?null:round,go:n=>go(n),
+  label:n=>n===1?'第 1 幕 · 全员登船':'第 '+n+' 幕 · '+who(count-n)+'当船长',
+  snapshot:()=>[plan.map((v,i)=>who(count-round+i)+' '+v).join('、'),box.querySelector('.comicDesc').textContent]
+ };
 }
 
 const visuals={
@@ -367,10 +403,39 @@ function visualize(box,q){
  function range(label,min,max,step,v,show,points){
   tools.innerHTML=`<label>${label}<output></output><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${v}"></label><div class="presets">${points.map(x=>'<button data-v="'+x+'">'+x+'</button>').join('')}</div>`;
   const input=tools.querySelector('input');
-  const set=n=>{input.value=n;tools.querySelector('output').textContent=n;display.innerHTML=show(n);};
+  const set=n=>{input.value=n;tools.querySelector('output').textContent=n;display.innerHTML=show(n);changed(box);};
   input.oninput=()=>set(+input.value);
   tools.onclick=e=>{if(e.target.dataset.v)set(+e.target.dataset.v)};
   set(v);
+  if(display.querySelector('.mathGraph')){
+   // The SVG is redrawn on each move. Capture on its stable parent.
+   display.classList.add('draggableDemo');
+   let drag=null;
+   function point(e){
+    const graph=display.querySelector('svg.mathGraph');
+    const {x}=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse());
+    const k=Math.round(Math.min(1,Math.max(0,(x-20)/320))*(max-min)/step);
+    const next=Number((min+step*k).toFixed(6));
+    if(next!==+input.value){input.value=next;input.dispatchEvent(new Event('input',{bubbles:true}))}
+   }
+   display.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||!e.target.closest('.mathGraph'))return;
+    drag=e.pointerId;display.setPointerCapture(drag);point(e);
+   };
+   display.onpointermove=e=>{if(e.pointerId===drag)point(e)};
+   display.onlostpointercapture=display.onpointercancel=display.onpointerup=e=>{if(e.pointerId===drag)drag=null};
+  }
+  return {value:()=>+input.value,go:set,label:n=>label+' = '+n,
+   snapshot:()=>{
+    const n=+input.value,short={
+     '4-18':2**n+'/'+(2**n+9),
+     '4-57':'撞号 '+display.querySelector('b')?.textContent,
+     '3-61':'斜率 '+fmt(3*n*n-3)+' · 二阶导数 '+fmt(6*n),
+     '5-11':n*(10-n)+' 步',
+     '6-80':display.querySelector('b')?.textContent+' 币'
+    };
+    return [short[id],display.querySelector('p').innerText];
+   }};
  }
  const chart=(x0,x1,y0,y1,f,x,mark)=>{
   const X=n=>20+(n-x0)*320/(x1-x0),Y=n=>140-(n-y0)*126/(y1-y0);
@@ -389,10 +454,16 @@ function visualize(box,q){
    const b=tools.querySelector('button'),on=b.getAttribute('aria-pressed')==='true';
    display.innerHTML='<div class="pairs">'+labels.map((s,i)=>'<span class="'+(i===3&&on?'removed':i===0?'picked':'')+'">'+(fish?glyph(i===0?'fish2':'fish0'):glyph('coin'))+s+'</span>').join('')+'</div><p>'+ (on?'最后一种被排除。剩下三种仍然等可能，目标只占一种，所以是 1/3。':'还没有得到消息时，四种结果等可能，目标占 1/4。')+'</p>';
    b.textContent=on?'撤回这条消息':fish?'仪器亮灯了':'至少有一个正面';
+   changed(box);
   };
   tools.innerHTML='<button class="studyGo" aria-pressed="false"></button>';
   tools.querySelector('button').onclick=e=>{const b=e.target;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));filter()};
-  filter();return;
+  filter();
+  const value=()=>Number(tools.querySelector('button').getAttribute('aria-pressed')==='true');
+  return {value,go:n=>{if(value()!==n)tools.querySelector('button').click()},
+   label:n=>fish?(n?'仪器亮灯后':'还没看仪器'):(n?'听见“有正面”':'船长开口前'),
+   snapshot:()=>[labels[0]+' · '+(value()?'1/3':'1/4'),display.querySelector('p').textContent]};
+
  }
  if(id==='4-18')return range('连续抽到金签的次数',0,9,1,3,n=>{
   const s=2**n,p=s/(s+9);
@@ -400,11 +471,15 @@ function visualize(box,q){
  },[0,1,3,6]);
  if(id==='4-57')return range('购买张数',1,21,1,6,n=>{
   let p=1;for(let k=1;k<n;k++)p*=1-k/20;
-  return '<div class="chance"><i style="width:'+(1-p)*100+'%"></i></div><p>所有票号都不同的概率是 '+(100*p).toFixed(3)+'%。至少撞一次的概率是 <b>'+(100*(1-p)).toFixed(3)+'%</b>，'+(p<.5?'已经':'还没')+'超过一半。</p>';
+  // Rounding must not make a collision look certain before ticket 21.
+  const digits=p>0&&p<.000005?10:3;
+  return '<div class="chance"><i style="width:'+(1-p)*100+'%"></i></div><p>所有票号都不同的概率是 '+(100*p).toFixed(digits)+'%。至少撞一次的概率是 <b>'+(100*(1-p)).toFixed(digits)+'%</b>，'+(p<.5?'已经':'还没')+'超过一半。</p>';
  },[2,5,6,10]);
  if(id==='3-61')return range('横坐标 x',-2,2,.1,-1,x=>{
   const f=t=>t*t*t-3*t,m=3*x*x-3;
-  return chart(-2,2,-2.5,2.5,f,x,[-2,-1,0,1,2]).replace('</svg>',`<path d="M${180+80*x-30} ${77-25.2*(f(x)-.375*m)}l60 ${-18.9*m}" stroke="#ffcf55" stroke-width="2"/></svg>`)+
+  const half=Math.min(.375,(2.5-Math.abs(f(x)))/Math.max(1,Math.abs(m)));
+  const tangent=t=>fmt(180+80*(x+t))+' '+fmt(77-25.2*(f(x)+t*m));
+  return chart(-2,2,-2.5,2.5,f,x,[-2,-1,0,1,2]).replace('</svg>',`<path d="M${tangent(Math.max(-half,-2-x))} L${tangent(Math.min(half,2-x))}" stroke="#ffcf55" stroke-width="2"/></svg>`)+
    '<p>斜率 '+fmt(m)+'，二阶导数 '+fmt(6*x)+'。<b>'+(x===-1?'切线水平，向下弯，是峰顶。':x===1?'切线水平，向上弯，是谷底。':m>0?'这一段向右上升。':'这一段向右下降。')+'</b></p>';
  },[-1,0,1]);
  if(id==='5-11')return range('起点所在格',0,10,1,3,n=>{
@@ -421,40 +496,307 @@ function visualize(box,q){
   const paint=()=>{
    tools.innerHTML=values.map((v,j)=>'<button data-pos="'+j+'" aria-pressed="'+(j>=a&&j<=(b??a))+'">第'+(j+1)+'天<br>'+(v>0?'+':'')+v+'</button>').join('');
    display.innerHTML='<p>'+(b==null?'从第 '+(a+1)+' 天开始。再点一天作为终点。':'第 '+(a+1)+' 至 '+(b+1)+' 天，累计收益之差为 <b>'+sum(b+1)+' − ('+sum(a)+') ＝ '+(sum(b+1)-sum(a))+'</b> 币。')+'</p>';
+   changed(box);
   };
   tools.className+=' runDays';
   tools.onclick=e=>{const t=e.target.closest('button');if(!t)return;const j=+t.dataset.pos;
-   if(b!=null||j<a){a=j;b=null;}else b=j;paint()};
+   if(b!=null||j<a){a=j;b=null;}else b=j;
+   paint();tools.querySelector('[data-pos="'+j+'"]').focus({preventScroll:true});
+  };
   paint();
+  return {
+   value:()=>b==null?null:(a+1)+'-'+(b+1),
+   go:s=>{[a,b]=s.split('-').map(i=>i-1);paint()},
+   label:s=>'第 '+s.replace('-',' 至 ')+' 天',
+   snapshot:()=>[(sum(b+1)-sum(a))+' 币',display.textContent]
+  };
  }
 }
-function lesson(q,last){
- const story=pirates.has(q.key),demo=visuals[q.key],figure=window.CatFigures?.data.has(q.key);
- const d=pop(story?'海盗猫的分金大会':q.title,story?'comic':'lesson',
-  '<div class="readBody">'+promptBox(q)+
+// These short explanations already contain the entire calculation.
+const briefOnly=q=>!!window.CatPlain?.[q.key]&&!!window.CatCompleteBrief?.includes(q.key);
+function statesAnswer(line,answer){
+ // The option may use a full-width slash or spaces around operators.
+ const normal=s=>s.replace(/\s+/g,'').replaceAll('／','/');
+ const text=normal(line).replace(/[。！？.!]$/u,'');
+ answer=normal(answer);
+ const tail=text.endsWith(answer)?text:text.replace(/ *(?:枚|度|天|只|币|分钟|次|种|人|元|步|面|格|轮|条|张|小时|年|秒|个)$/u,'');
+ return !!answer&&tail.endsWith(answer)&&!/[\d.\-−/+×÷]/.test(tail.slice(0,-answer.length).slice(-1));
+}
+const parts=q=>window.CatLessonParts?.[q.key]||'';
+const replaysChoice=q=>pirates.has(q.key)&&parts(q).includes('e');
+const experimentLabel=q=>pirates.has(q.key)?'分金币':'动手试';
+function activities(q){
+ const views=parts(q);
+ const button=(i,label)=>'<button type="button" data-open-lesson="'+i+'" aria-haspopup="dialog">'+label+'</button>';
+ return (views.includes('c')?button(0,'漫画'):'')+(views.includes('e')?button(1,experimentLabel(q)):'');
+}
+// The same phrase can cross a formula span or a glossary button. Highlight
+// only the text, keeping those controls and the original sentence intact.
+function markParts(brief,phrases){
+ const text=brief.textContent,ranges=[];
+ let offset=0;
+ for(const phrase of phrases){
+  const at=text.indexOf(phrase,offset);
+  if(at<0)return;
+  offset=at+phrase.length;
+  ranges.push([at,offset]);
+ }
+ const walker=document.createTreeWalker(brief,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ offset=0;
+ for(const node of nodes){
+  const start=offset;
+  offset+=node.length;
+  // Split from right to left so earlier offsets remain valid.
+  for(let i=ranges.length-1;i>=0;i--){
+   const [a,b]=ranges[i];
+   if(a>=offset||b<=start)continue;
+   const end=Math.min(b,offset)-start;
+   if(end<node.length)node.splitText(end);
+   const piece=a>start?node.splitText(a-start):node;
+   const span=document.createElement('span');
+   span.className='answerPart';
+   piece.replaceWith(span);
+   span.append(piece);
+  }
+ }
+ return brief.querySelector('.answerPart')?.closest('.cpLine');
+}
+function answerSentence(brief,q,quiz){
+ if(!brief)return;
+ const phrases=quiz&&window.CatAnswerParts?.[q.key];
+ if(phrases)return markParts(brief,phrases);
+ const lines=brief.querySelectorAll(':scope > .cpLine');
+ const last=lines[lines.length-1];
+ if(last&&statesAnswer(last.textContent,q.options[0]))return last;
+ return lines[window.CatAnswerLines?.[q.key]-1];
+}
+function markSolution(box,q){
+ const brief=box.querySelector('.lnShort');
+ if(!brief||window.CatCompareChoices?.includes(q.key))return false;
+ const line=answerSentence(brief,q,true);
+ if(line)line.classList.add('solvedAnswer');
+ else{
+  const result=document.createElement('div');
+  result.className='solvedAnswer';
+  result.textContent=q.options[0];
+  brief.after(result);
+ }
+ return true;
+}
+function fillReading(box,q,short,quiz=false){
+ const plain=window.CatPlain?.[q.key];
+ const proof=short?'':q.explain.split(/\n+/).filter(Boolean).map(s=>'<p>'+html(s)+'</p>').join('');
+ box.innerHTML='<section class="reading">'+
+  (plain?'<p class="lead lnPlain cpBrief">'+(window.CatPlainView?.inline(plain,q.key)||html(plain))+'</p>':
+  '<p class="lead">'+html(q.hint)+'</p>')+
+  (short?'':'<div class="answerKey">答案　'+html(q.options[0])+'</div>')+
+  (proof&&plain?'<div class="cpReadTools"><details class="cpStudyProof" data-cp-proof="'+html(q.key)+'"><summary>'+(quiz?'推导':'看完整推导')+'</summary>'+proof+'</details></div>':proof)+
+  '</section>';
+ const answer=answerSentence(box.querySelector('.lnPlain'),q,quiz);
+ if(answer){
+  box.querySelector('.answerKey')?.remove();
+  answer.classList.add('answerKey');
+ }
+ if(proof)window.CatZoom?.lesson(box,q);
+}
+function lesson(q,last,options={}){
+ const inline=options.inline;
+ if(inline){
+  fillReading(inline,q,briefOnly(q),true);
+  const links=activities(q);
+  if(links){
+   const tools=inline.querySelector('.cpReadTools');
+   if(tools)tools.insertAdjacentHTML('beforeend',links);
+   else inline.querySelector('.reading').insertAdjacentHTML('beforeend','<div class="cpReadTools">'+links+'</div>');
+  }
+  return inline;
+ }
+ const parent=Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+ const backLabel=parent?.matches('.duDesk')?'回到对照课':parent?.matches('.reelDesk')?'回到剧场':parent?.matches('.newsroom')?'回到报社':parent?.matches('.chalkDesk')?'回到黑板':parent?.matches('.trailAlbum')?'回到实验册':parent?.matches('.caseDesk')?'回到错选回放':parent?.matches('.classroom')?'回到小猫举爪':parent?.matches('.mailDesk')?'回到来信':'回到题目';
+ // The quiz already shows the explanation. Only open the requested activity.
+ const single=options.activity;
+ const views=single??options.parts??parts(q);
+ const experiment=views.includes('e');
+ const story=experiment&&pirates.has(q.key),demo=experiment&&visuals[q.key],figure=experiment&&window.CatFigures?.data.has(q.key);
+ const d=pop(q.title,story?'comic':'lesson',
+  '<div class="readBody">'+
   (story?'<section class="comicPanel"></section>':demo||figure?'<section class="experimentBox"></section>':'')+
-  '<section class="reading"><h3>'+glyph('bulb')+'一起推一遍</h3><p class="lead">'+html(q.hint)+'</p>'+
-  q.explain.split(/\n+/).filter(Boolean).map(s=>'<p>'+html(s)+'</p>').join('')+
-  '<div class="answerKey">答案　'+html(q.options[0])+'</div></section>'+
-  '<button class="studyGo returnQ">回到题目</button></div>');
- if(story)comic(d.querySelector('.comicPanel'),q,last);
- if(demo)visualize(d.querySelector('.experimentBox'),q);
- if(figure)window.CatDiagrams.draw(d.querySelector('.experimentBox'),q);
+  (single?'':'<div class="readingSlot"></div>')+promptBox(q)+
+  (parent?'<button class="studyGo returnQ">'+backLabel+'</button>':'')+'</div>');
+ d.classList.add('hasEpisode');
+ const slot=d.querySelector('.readingSlot');
+ if(slot){
+  fillReading(slot,q,briefOnly(q)&&!parent&&!views);
+  slot.replaceWith(slot.firstElementChild);
+ }
+ const lab=d.querySelector('.comicPanel,.experimentBox');
+ const controls=story?comic(lab,q,last,backLabel):demo?visualize(lab,q):figure?window.CatDiagrams.draw(lab,q,{compact:!!single}):null;
  if(story||demo){
-  const box=d.querySelector('.experimentBox,.comicPanel');
   const record=()=>window.CatMedals?.event('explore',q.key);
-  box.addEventListener('input',record);
-  box.addEventListener('click',e=>{
+  lab.addEventListener('input',record);
+  lab.addEventListener('click',e=>{
    const b=e.target.closest('button');
-   if(b&&!b.disabled&&b.textContent!=='回到题目')record();
+   if(b&&!b.disabled&&!b.hasAttribute('data-exit-comic'))record();
   },true);
  }
- window.CatManga?.bind(d,q);
- d.querySelector('.returnQ').onclick=()=>d.close();
+ window.CatMark?.lesson(d,q);
+ const back=d.querySelector('.returnQ');
+ if(back)back.onclick=()=>d.close();
+ // Only build views that have a role in this question or were explicitly opened from an activity.
+ const reading=d.querySelector('.reading');
+ const card=views.includes('c')?window.CatManga?.bind(d,q,!!single):null;
+ if(!lab&&!card){d.classList.add('readingOnly');return d}
+ let experimentPage=null;
+ if(lab){
+  experimentPage=document.createElement('div');
+  experimentPage.className='experimentPage';
+  lab.before(experimentPage);experimentPage.append(lab);
+  if(controls&&options.worksheet)window.CatTrail?.bind(d,q,lab,controls);
+ }
+ if(single){
+  if(story){
+   lab.tabIndex=-1;
+   lab.addEventListener('click',e=>{
+    if(e.target.closest('[data-turn],[data-practice]')&&d.open)lab.focus({preventScroll:true});
+   });
+  }
+  return d;
+ }
+ const pages=[card,experimentPage,reading],labels=['漫画',experimentLabel(q),'讲解'];
+ const nav=document.createElement('div');nav.className='storyNav';
+ nav.setAttribute('role','group');
+ nav.setAttribute('aria-label','讲解方式');
+ const buttons=[];
+ for(const i of [2,0,1]){
+  if(!pages[i])continue;
+  const b=document.createElement('button');
+  b.dataset.strip=i;b.textContent=labels[i];b.onclick=()=>jump(i);
+  nav.append(b);buttons[i]=b;
+ }
+ d.querySelector('.studyHeading').append(nav);
+ function jump(n,focus=true){
+  pages.forEach((page,i)=>{
+   if(!page)return;
+   page.hidden=i!==n;
+   buttons[i].setAttribute('aria-pressed',String(n===i));
+  });
+  const target=n===1?lab:pages[n];
+  if(focus){target.tabIndex=-1;target.focus({preventScroll:true})}
+  d.scrollTop=0;
+ }
+ jump(pages[options.initial]?options.initial:2,false);
+ if(story)lab.addEventListener('click',e=>{
+  if(e.target.closest('[data-turn],[data-practice]')&&d.open)jump(1);
+ });
+ return d;
 }
-function buttons(q){
- const manga=window.CatEpisodes?.[q.key]&&window.CatManga,pirate=pirates.has(q.key),label=manga||pirate?'看猫猫漫画':visuals[q.key]||window.CatFigures?.data.has(q.key)?'互动讲解':'看详细讲解';
- return '<div class="studyTools"><button data-draw>'+svg('pen')+'画草稿</button><button data-learn class="'+(manga?'withComic':pirate?'pirateBtn':'')+'">'+(manga?manga.cover(q):pirate?portrait(0):svg('book'))+label+'</button></div>';
+function originalComic(q){
+ return lesson(q,null,{parts:parts(q).includes('e')?'ce':'c',initial:0});
 }
-window.CatStudy={draw,lesson,buttons,allocations,pop};
+function buttons(){
+ return '<button data-learn>讲解</button>';
+}
+function quizTools(glossary,hide){
+ const panel=(id,name)=>'<button data-show-panel="'+id+'" aria-controls="'+id+'">'+name+'</button>';
+ return '<div id="moreStudy" role="group" aria-label="本题工具">'+
+  '<button data-draw>画草稿</button>'+panel('qDraft','文字草稿')+
+  (glossary?panel('qTerms','术语'):'')+
+  '<button data-action="hide">'+(hide?'显示选项':'隐藏选项')+'</button></div>';
+}
+function mentor(q){
+ const key=q.mentorKey||q.key;
+ const [ask,hint,why]=window.CatMentor[key];
+ const say=text=>window.CatPlainView?.phrase(text,key)||html(text);
+ const [yes,no,rethink]=window.CatMentorChoices[key];
+ const options=Math.random()<.5?[yes,no]:[no,yes];
+ const d=pop('小猫举爪','mentor','<div class="mentorBody">'+promptBox(q,true)+
+  '<div class="mentorLine"><span class="pupil" aria-hidden="true"></span><div><b>阿橘举爪</b><p>'+say(ask)+'</p></div></div>'+
+  '<div class="mentorTry">'+
+  '<div class="mentorPicks">'+options.map((s,i)=>'<button data-mentor-pick="'+i+'" aria-pressed="false"><b>'+'AB'[i]+'</b><span>'+html(s)+'</span></button>').join('')+'</div>'+
+  '<div class="mentorClue" role="status" hidden>'+say(rethink)+'</div></div>'+
+  '<p hidden class="tipLine" tabindex="-1">'+say(hint)+'</p>'+
+  '<div class="mentorActions"><button data-mentor-hint aria-expanded="false">给点提示</button><button data-mentor-show class="studyGo">看示范回答 ↓</button></div>'+
+  '<div hidden class="mentorLine reply" tabindex="-1"><div><div class="teachHead"><b>可以这样讲</b><button type="button" data-mentor-repeat>遮住再讲</button></div>'+
+  (window.CatPlainView?.sample(why,key)||'<p>'+html(why)+'</p>')+'</div><span class="pupil mood2" aria-hidden="true"></span></div>'+
+  '<button data-mentor-back>回去试一试</button></div>');
+ const $=s=>d.querySelector(s);
+ function show(el){
+  el.focus({preventScroll:true});
+  const top=d.querySelector('.studyHeading').getBoundingClientRect().bottom+8;
+  const gap=$('[data-mentor-back]').getBoundingClientRect().bottom-d.getBoundingClientRect().bottom+12;
+  d.scrollTop+=Math.min(el.getBoundingClientRect().top-top,Math.max(0,gap));
+ }
+ const picks=[...d.querySelectorAll('[data-mentor-pick]')];
+ picks.forEach((b,i)=>b.onclick=()=>{
+  const hit=options[i]===yes;
+  picks.forEach((p,j)=>{
+   p.setAttribute('aria-pressed',String(j===i));
+   p.classList.toggle('mentorHit',hit&&j===i);
+   p.classList.toggle('mentorMiss',!hit&&j===i);
+   p.querySelector('b').textContent=j===i?(hit?'✓':'×'):'AB'[j];
+  });
+  $('.mentorClue').hidden=hit;
+  if(hit){$('[data-mentor-show]').click();return}
+  $('.pupil').className='pupil mood1';
+  const gap=$('.mentorClue').getBoundingClientRect().bottom-d.getBoundingClientRect().bottom+14;
+  if(gap>0)d.scrollTop+=gap;
+ });
+ $('[data-mentor-hint]').onclick=e=>{
+  const tip=$('.tipLine');
+  if(!tip.hidden)tip.querySelector('[data-cp-term][aria-expanded=true]')?.click();
+  tip.hidden=!tip.hidden;
+  $('.pupil').classList.toggle('mood1',!tip.hidden);
+  e.currentTarget.textContent=tip.hidden?'给点提示':'收起提示';
+  e.currentTarget.setAttribute('aria-expanded',String(!tip.hidden));
+  if(!tip.hidden)show(tip);
+ };
+ $('[data-mentor-show]').onclick=()=>{
+  $('.mentorActions').hidden=true;
+  $('.tipLine').hidden=true;
+  $('.mentorClue').hidden=true;
+  $('[data-mentor-hint]').setAttribute('aria-expanded','false');
+  $('[data-mentor-hint]').textContent='给点提示';
+  picks.forEach((b,i)=>{
+   b.disabled=true;
+   if(options[i]===yes){
+    b.classList.add('mentorHit');
+    b.querySelector('b').textContent='✓';
+   }
+  });
+  $('.pupil').className='pupil mood3';
+  $('.mentorLine.reply').hidden=false;
+  show($('.mentorLine.reply'));
+ };
+ $('[data-mentor-repeat]').onclick=()=>{
+  for(const term of d.querySelectorAll('[data-cp-term][aria-expanded=true]'))term.click();
+  $('.mentorLine.reply').hidden=true;
+  $('.mentorActions').hidden=false;
+  $('.pupil').className='pupil';
+  picks.forEach((b,i)=>{
+   b.disabled=false;
+   b.classList.remove('mentorMiss','mentorHit');
+   b.setAttribute('aria-pressed','false');
+   b.querySelector('b').textContent='AB'[i];
+  });
+  picks[0].focus({preventScroll:true});
+  const top=d.querySelector('.studyHeading').getBoundingClientRect().bottom+8;
+  d.scrollTop+=Math.min(0,$('.mentorLine').getBoundingClientRect().top-top);
+ };
+ $('[data-mentor-back]').onclick=()=>d.close();
+}
+// A link explicitly labelled 完整推导 opens the proof. The normal reading tab stays brief.
+function showProof(dialog){
+ const full=dialog.querySelector('.reading .cpStudyProof');
+ if(full)full.open=true;
+ dialog.querySelector('[data-strip="2"]')?.click();
+ if(!full)return;
+ const head=dialog.querySelector('.studyHeading');
+ const top=getComputedStyle(head).position==='sticky'?head.getBoundingClientRect().bottom:dialog.getBoundingClientRect().top;
+ // On a short screen, leave the summary and the first few lines of proof in view.
+ if(full.getBoundingClientRect().top+104>dialog.getBoundingClientRect().bottom)
+  dialog.scrollTop+=full.getBoundingClientRect().top-top-8;
+}
+window.CatStudy={draw,lesson,parts,experimentLabel,activities,briefOnly,markSolution,replaysChoice,originalComic,showProof,buttons,quizTools,allocations,pop,mentor};
 })();

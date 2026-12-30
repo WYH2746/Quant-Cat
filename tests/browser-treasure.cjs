@@ -15,6 +15,13 @@ const {pathToFileURL}=require('node:url');
   const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('quant-cat.routes.v1')));
   const tap=action=>p.locator('[data-action="'+action+'"]').tap();
   const map=()=>p.locator('nav [data-action="home"]').tap();
+  const treasure=async()=>{
+   const hub=p.locator('#practiceHub');
+   assert.ok(await hub.isHidden());
+   await p.locator('[data-practice-hub]').tap();
+   assert.ok(await hub.locator('[data-action="random"]').isVisible());
+   await hub.locator('[data-action="treasure"]').tap();
+  };
   const choose=async answer=>{
    const opts=await p.locator('.choice span').allTextContents();
    assert.ok(opts.includes(answer));
@@ -25,11 +32,12 @@ const {pathToFileURL}=require('node:url');
   assert.equal(new Set(fresh).size,74);
   assert.ok(fresh.every(k=>questions.get(k).added));
   await p.locator('[data-bq="3-73"]').tap();
-  await p.locator('.terms summary').tap();
+  await p.locator('[data-quiz-menu]').tap();
+  await p.locator('[data-show-panel=qTerms]').tap();
   assert.match(await p.locator('.terms').innerText(),/半正定/);
   await p.locator('.route [data-action=back]').tap();
   assert.equal(await p.locator('#bookTerm').inputValue(),'本次新增');
-  await map();await tap('treasure');
+  await map();await treasure();
   for(let lap=0;lap<7;lap++){
    await tap('hunt');
    const keys=(await state()).hunt.keys;
@@ -44,7 +52,7 @@ const {pathToFileURL}=require('node:url');
     }
     await choose(q.options[0]);
     if(i===0){
-     await p.reload();await tap('treasure');await tap('hunt');
+     await p.reload();await treasure();await tap('hunt');
      assert.equal((await state()).hunt.at,1);
     }else await tap('next');
    }

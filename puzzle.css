@@ -1,0 +1,104 @@
+/* The solution remains on its page even when the optional puzzle is closed. */
+.study .reading h3{flex-wrap:wrap;gap:6px}
+dialog.study button[data-story-puzzle]{margin-left:auto;padding:3px 9px 3px 5px;background:#354465;color:#ffedb3;border-color:#253752;font-size:14px;min-height:35px}
+dialog.study button[data-story-puzzle].lit{background:#16565b;color:#dcfff1}
+[data-story-puzzle] .inkToken{width:24px;border-radius:5px;box-shadow:none}
+dialog.study [data-puzzle-album]{display:flex;width:100%;background:linear-gradient(105deg,#1b545b,#25395c);border-color:#549894;color:#baffec;margin-top:9px;padding:8px 13px;gap:12px;flex-wrap:wrap}
+[data-puzzle-album] .inkTile{width:34px;border-radius:7px;box-shadow:0 0 0 2px #84eacc}
+[data-puzzle-album] [data-photo-score]{margin-left:auto}
+[data-photo-score]{color:#fff1bc;font-size:14px;font-weight:700}
+dialog.study.proofTable,dialog.study.photoAlbum{width:min(690px,96vw);background:#122643;overflow-anchor:none}
+.proofBody,.photoBody{padding:12px 16px 16px;background:radial-gradient(#7097ca26 1px,transparent 1.2px) 0 0/9px 9px}
+.proofTopic,.proofMeters,.proofCoach,.proofFinish,.proofReward,.proofControls,.photoFilters{display:flex;align-items:center;gap:8px}
+.proofTopic{justify-content:space-between;font-size:16px;color:#ffe5a5;line-height:1.5;margin-bottom:9px}
+.proofTopic span{flex:none;color:#93ebdd;font-size:14px;font-weight:750}
+dialog.study .proofQuestion{max-height:25dvh;margin:0 0 10px;background:#20395b}
+.proofMeters{gap:4px}
+.proofMeters i{flex:1;height:7px;border:1px solid #6581a3;border-radius:6px;background:#223755}
+.proofMeters .lit{background:#73e9bf;border-color:#b0ffdb;box-shadow:0 0 6px #83ffe463}
+.proofCoach{margin:12px 1px 7px;gap:14px;color:#ffedce;font-weight:bold;font-size:15px}
+.proofPortrait{width:59px;flex:none;overflow:hidden;border-radius:13px;box-shadow:0 0 0 2px #ffd893,0 4px #66516b;transform:rotate(-4deg)}
+dialog.study .proofCoach p{background:#543c54;border:1px solid #b98085;border-radius:12px;padding:9px 13px;position:relative}
+.proofCoach p::before{content:"";position:absolute;top:calc(50% - 7px);left:-8px;border:1px solid #b98085;border-top:0;border-right:0;width:12px;height:12px;background:#543c54;transform:rotate(45deg)}
+.proofSteps,.proofDeck{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.proofSteps:not(:empty){margin-top:13px}
+.proofDeck:not(:empty){margin-top:13px;padding-top:11px;border-top:2px dashed #7696b980}
+dialog.study .proofPiece{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:start;gap:9px;padding:10px 12px 12px;border:1.5px solid #eacb8d;box-shadow:inset 0 -3px #dfba86,0 2px 0 #091731;border-radius:10px;color:#262946;background:#fff4d8;line-height:1.67;text-align:left;font-size:16px;font-weight:520;white-space:pre-line;overflow-wrap:anywhere}
+.proofPiece>span:first-child{display:grid;place-items:center;background:#564660;color:#fff1ba;border-radius:6px;line-height:25px;min-height:25px;font-weight:800;font-size:15px}
+dialog.study .proofPiece.placed{border-color:#458e8d;background:#173f50;color:#dcfff4;box-shadow:0 2px #091731}
+.proofPiece.placed>span{background:#7ae3c5;color:#0e3841}
+dialog.study .proofPiece.later{background:#f7e3e6;border-color:#f0a3ab;box-shadow:inset 0 -3px #e4aeb0}
+dialog.study .proofPiece.suggested{background:#ceffeb;border-color:#24aa8e;box-shadow:0 0 0 3px #7ef0bc}
+.proofAside{font-size:14px;color:#ffd4b9;margin:0 4px}
+.proofControls,.proofReward{justify-content:space-between;margin-top:15px;flex-wrap:wrap}
+dialog.study .proofControls button{padding:7px 10px;flex:1 0 max-content;font-size:14px}
+dialog.study [data-proof-hint]{background:#694653;color:#ffefba;border-color:#c28986}
+dialog.study [data-proof-exit]{flex:0 0 auto}
+dialog.study .photoText:empty{display:none}
+dialog.study .photoText{color:#b8d0ec;font-size:14px;margin:12px 0 0}
+.proofFinish{background:#164c4b;border:2px solid #dba168;border-radius:11px;box-shadow:0 3px #82533f;margin:13px 0 10px;padding:10px 14px;gap:14px;color:#ffefbc;font-weight:700;font-size:17px}
+.proofFinish>.inkTile{width:56px;border-radius:11px;box-shadow:0 0 0 2px #ffd780}
+.proofFinish strong{display:block;color:#9effd7;font-size:14px}
+.studyTools [data-story-puzzle]{background:#1b5058;color:#b3ffde;border-color:#478b85;padding:4px 10px 4px 6px;min-height:41px}
+.studyTools [data-story-puzzle].lit{background:#3f4555;color:#ffe099;border-color:#ad9064}
+@media(max-width:600px){
+ .mainq .studyTools{gap:6px}
+ .mainq .studyTools button{font-size:14px;gap:4px;padding:4px 7px;min-height:41px}
+ .mainq .studyTools .withComic{padding-left:4px}
+ .mainq .studyTools .withComic .inkTile{width:28px}
+}
+@media(max-width:370px){
+ .mainq .studyTools button{font-size:13px;padding:4px 6px}
+ .mainq .studyTools .inkToken{display:none}
+}
+.proofFinal{color:#baffeb;font-weight:700;padding:5px}
+.proofReward .studyGo{flex:1}
+.proofTable [hidden]{display:none!important}
+.photoArt{position:relative;border:4px solid #fff0c8;box-shadow:0 4px #b9895d,0 7px #0c182f;border-radius:9px;overflow:hidden;background:#26455c;aspect-ratio:1672/941}
+.photoArt::before,.photoArt::after,.photoGrid{position:absolute;inset:0}
+.photoArt::before,.photoArt::after{content:"";background:url(graduation.webp) center / 100% 100% no-repeat}
+.photoArt::before{filter:grayscale(1)}
+.photoArt::after{clip-path:var(--lit-area,inset(100%))}
+.photoGrid{z-index:1;display:grid;grid-template-columns:repeat(29,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr))}
+.photoGrid i:not(.lit){background:#152a4abe;box-shadow:inset 1px 1px #bcd5ff24}
+.photoGrid .newTile{outline:2px solid #ffe58e;box-shadow:0 0 20px 4px #ffe58e;z-index:1}
+.photoFilters{margin-top:12px}
+.photoFilters select{padding:9px 5px;min-width:0;flex:1;color:#fff5dd;background:#223d63;border:1px solid #6885ad;border-radius:8px;font:inherit;font-size:15px;min-height:41px}
+.photoFilters button{flex:none}
+dialog.study .photoBack{display:flex;margin:14px auto 0}
+@media(prefers-reduced-motion:no-preference){
+ .proofSteps .placed:last-child,.proofPrize:not(:empty){animation:proof-in .24s ease-out}
+ .newTile{animation:light-photo 1s ease-out 2}
+ @keyframes light-photo{50%{box-shadow:0 0 9px 2px #ffe16f;outline-color:white}}
+ @keyframes proof-in{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:500px){
+ .proofBody,.photoBody{padding:9px 9px 12px}
+ .proofPortrait{width:45px}
+ dialog.study .proofPiece{padding:8px 9px 10px;font-size:15px;gap:7px}
+ dialog.study .proofReward button{font-size:14px;padding:7px}
+ dialog.study .proofControls button{padding:7px;font-size:13px}
+ dialog.study [data-puzzle-album]{font-size:14px;gap:7px;padding:7px}
+ [data-puzzle-album] .inkTile{width:28px}
+ [data-puzzle-album] strong,[data-puzzle-album] [data-photo-score]{font-size:12px}
+ .study .reading h3{font-size:16px}
+}
+@media(max-width:355px){.readActions [data-story-puzzle] .inkToken{display:none}.proofFinish{font-size:15px}.photoFilters select{font-size:14px}}
+.hasEpisode.study{overflow-anchor:none}
+.hasEpisode :is(.inkStory,.comicPanel,.experimentBox,.reading):focus{outline:none}
+@media(max-height:530px) and (orientation:landscape){
+ .study.drawing{max-height:99dvh}
+ .drawing .studyHeading{padding:3px 8px}
+ .drawing .promptBox{padding:3px 9px;margin:3px 6px;max-height:31dvh}
+ .drawing .inkTools{width:auto}
+ .drawing .inkTools button:not([data-tool=size]) span,.drawing .inkOps button span{display:none}
+ .drawing .inkTools,.drawing .inkColors,.drawing .inkOps{gap:4px}
+ .drawing .inkBar{gap:5px 9px;margin:5px 6px;justify-content:space-evenly}
+ .drawing .inkBar button:not([data-color]){min-width:34px;padding:4px 6px;min-height:35px}
+ .drawing .inkColors button{width:26px;min-height:26px}
+ .drawing .inkFrame{margin:0 6px;padding:4px}
+ .drawing .inkFrame .paper{width:min(100%,calc((98dvh - 132px) * var(--ratio)))}
+ .drawing .inkFoot{padding:5px 8px}
+ .proofTable .studyHeading{padding:4px 8px}
+}
+@media(max-height:280px){.drawing .inkFrame .paper{width:min(100%,calc(54dvh * var(--ratio)))}}

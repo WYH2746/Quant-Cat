@@ -1,0 +1,108 @@
+/* A small classroom on the harbour map and in each lesson. */
+.afterSchool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:15px 0 18px}
+.afterSchool .mailDoor,.classDoor{display:grid;grid-template-columns:auto 1fr auto;gap:2px 15px;margin:0;padding:12px 18px;min-width:0}
+.afterSchool .mailDoor .mailFrame,.afterSchool .mailDoor i{grid-row:1/3}
+.afterSchool .mailDoor i{grid-column:3}
+.afterSchool .mailDoor strong{grid-column:2;margin:0;font-size:14px}
+.afterSchool .mailDoor b,.classDoor b{display:block;font-size:18px}
+.afterSchool .mailDoor small{font-size:14px;color:#d6e7fa;margin:2px 0;display:block;font-weight:500}
+.classDoor{position:relative;text-align:left;line-height:1.42;overflow:hidden;background:repeating-linear-gradient(0deg,#89dcd90a 0 1px,transparent 1px 24px),linear-gradient(115deg,#204e55,#164049 60%,#163547);border:2px solid #53898b;border-radius:14px;box-shadow:0 3px 0 #0a1930;color:#ffdf90;grid-template-rows:1fr}
+.classDoor:after{content:"";position:absolute;right:0;top:0;bottom:0;width:7px;background:repeating-linear-gradient(-40deg,#5bd8bb 0 9px,#fff0c7 9px 18px,#eda33d 18px 27px,#fff0c7 27px 36px)}
+.classDoor:hover{border-color:#ffdf90}
+.classDoor strong{display:block;color:#aef5db;font-size:14px}
+.classDoor .pupil{width:68px;box-shadow:0 0 0 3px #ffe3a0,0 4px 0 2px #865436;transform:rotate(4deg)}
+.studyTools [data-teach],dialog.study .readActions [data-teach]{padding:3px 11px 3px 5px;color:#ffdfcd;background:#54394a;border-color:#a56a68;min-height:41px}
+.studyTools [data-teach].taught,dialog.study .readActions [data-teach].taught{background:#48415c;color:#ffe193;border-color:#daa169}
+dialog.study .readActions [data-teach]{display:flex;width:100%;margin-top:10px;justify-content:start;text-align:left;padding:7px 12px;gap:11px}
+.readActions [data-teach] small{display:block;font-weight:500;color:#ffe4de;font-size:13px}
+.readActions [data-teach]:after{content:"›";margin-left:auto;font-size:23px}
+.readActions [data-teach] .pupil{width:40px}
+dialog.classroom{width:min(704px,96vw);background:#182d48}
+.classBody{padding:15px 18px 18px}
+.classFilters{display:grid;grid-template-columns:1fr 1fr 2.4fr;gap:8px}
+.classFilters select{border:1px solid #507093;border-radius:8px;background:#0e213d;color:#fff5dc;padding:7px;font:inherit;font-size:15px;width:100%;min-width:0;min-height:40px;text-overflow:ellipsis}
+.classMeta,.classHint,.classTry label,.classSteps,.classEnd,.classRates{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.classMeta{font-size:14px;margin-bottom:10px;color:#c6daee}
+.classFilters+.classMeta{margin-top:10px}
+.classMeta b{color:#93f1d6}
+.classPage{display:grid;gap:13px}
+.classroom .classStem{position:relative;padding:0;margin:0;line-height:1.68;border-radius:10px;background:#10223b;border:1px solid #3f5a78;overflow:visible}
+.classroom .classStem summary{cursor:pointer;color:#ffdd93;padding:9px 13px;font-size:15px;line-height:1.5}
+.classStem summary small{float:right;margin-left:6px;font-size:13px;color:#a9dcf8}
+dialog.study .classStem p{padding:0 14px 12px;white-space:pre-line;color:#f0f6ff;font-size:16px}
+.classAsk,.classReply{position:relative;display:flex;gap:17px;align-items:center;isolation:isolate}
+.classAsk{padding:13px 16px;background:radial-gradient(circle,#fff3cc40 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(135deg,#dd874b,#ffc87b);border-radius:14px;box-shadow:inset 0 0 0 2px #ffdf9b,0 3px #9b5039;color:#372432}
+.classAsk .pupil,.classReply .inkTile{width:clamp(84px,21vw,131px);border-radius:13px;box-shadow:0 0 0 2px #442b35,0 4px #40232c62;transform:rotate(-2deg)}
+.classBubble,.classReply>div{position:relative;min-width:0;flex:1;background:#fffaed;border:2px solid #48303e;padding:11px 16px;border-radius:15px;box-shadow:0 3px #40232c40}
+.classBubble:before,.classReply>div:before{content:"";width:13px;height:13px;position:absolute;top:calc(50% - 7px);left:-9px;background:inherit;border-left:2px solid #48303e;border-bottom:2px solid #48303e;transform:rotate(45deg)}
+.classBubble b,.classReply b,.classHint b{display:block;font-size:14px;color:#9b3c21;margin-bottom:2px}
+dialog.classroom .classBubble p{font-size:18px;font-weight:700;line-height:1.55}
+.classHint{justify-content:start;line-height:1.48;background:#2c445d;border-radius:11px;padding:8px 12px}
+.classHint b{color:#ffdc83}
+.classHint .inkToken{width:36px;margin:1px 3px}
+.classTry{background:repeating-linear-gradient(0deg,#d8ffe80d 0 1px,transparent 1px 26px),#154c4b;color:#ffe6aa;border:3px solid #dba869;box-shadow:inset 0 0 0 2px #0c313c,0 2px #75452a;border-radius:10px;padding:10px 15px}
+.classTry label{font-size:16px;font-weight:700}
+.classroom .classTry textarea{display:block;margin:7px 0 3px;padding:7px 10px;background:#0a393b;border-radius:7px;border:1px dashed #73ad9f;width:100%;font-size:16px;line-height:1.6;color:#fff;resize:vertical;min-height:68px;max-height:50vh}
+.classTry textarea::placeholder{color:#abcfc7}
+.classroom .classSteps button,.classroom .classRates button{flex:1;min-height:44px}
+.classReply{border-radius:12px;background:radial-gradient(circle,#fff3cc30 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(135deg,#48a3a0,#92e1ca);color:#143c41;padding:13px 16px;box-shadow:0 3px #265957,inset 0 0 0 2px #aeffdf}
+.classReply>div{background:#f4fff8;border-color:#193344}
+.classReply>div:before{left:auto;right:-9px;transform:rotate(225deg);border-color:#193344}
+.classReply b{color:#166455}
+.classReply .inkTile{width:clamp(78px,17vw,106px);transform:rotate(3deg);box-shadow:0 0 0 2px #193344,0 4px #10223b55}
+.classroom .classRates{margin-top:12px}
+dialog.study [data-rate=clear]{background:#175252;color:#ccffe5;border-color:#71c3ac}
+dialog.study [data-rate=clear][aria-pressed=true]{background:#8be7c7;color:#15373a;border-color:#bffdea}
+dialog.study [data-rate=again][aria-pressed=true]{background:#ffd697;color:#3d293f;border-color:#ffe2ba}
+.classEnd{padding-top:11px;border-top:1px dashed #4e698b}
+.classEnd [data-class-manga]{margin-right:auto}
+.classEmpty{display:grid;justify-items:center;gap:15px;padding:18px 0}
+.classEmpty .pupil{width:min(155px,50%)}
+@media(prefers-reduced-motion:no-preference){
+ .classAsk .pupil,.classReply,.classEmpty .pupil,.classHint{animation:raisePaw .28s ease-out}
+ .classDoor:hover .pupil{transform:rotate(-3deg) translateY(-2px)}
+ @keyframes raisePaw{from{opacity:.45;translate:0 5px}to{opacity:1;translate:0 0}}
+}
+@media(max-width:970px){
+ .afterSchool .mailDoor,.classDoor{gap:3px 11px;padding:10px 15px 10px 11px}
+ .afterSchool .mailDoor .mailFrame,.classDoor .pupil{width:54px}
+ .afterSchool .mailDoor small{font-size:12px}
+ .afterSchool .mailDoor b,.classDoor b{font-size:16px}
+ .afterSchool .mailDoor i{padding:5px 7px;font-size:14px}
+}
+@media(max-width:825px){
+ .afterSchool{grid-template-columns:1fr;gap:11px}
+}
+@media(min-width:701px) and (max-width:921px),(max-width:545px){
+
+
+ .mainq .studyTools .pupil{width:29px}
+}
+@media(max-width:570px){
+ .classBody{padding:10px}
+ .classFilters{grid-template-columns:1fr 1fr;gap:6px}
+ .classFilters select{min-height:38px;font-size:14px}
+ .classFilters select:last-child{grid-column:1/-1}
+ .classPage{gap:11px}
+ .classMeta{font-size:13px}
+ .classroom .classStem summary{font-size:14px;padding:7px 10px}
+ .classStem summary small{font-size:12px}
+ dialog.study .classStem p{padding:0 10px 10px;font-size:15px}
+ .classAsk,.classReply{padding:10px;gap:12px}
+ .classAsk .pupil,.classReply .inkTile{width:clamp(67px,20vw,94px);border-radius:9px}
+ .classBubble,.classReply>div{padding:8px 10px;border-radius:10px}
+ dialog.classroom .classBubble p{font-size:16px}
+ .classReply{font-size:15px}
+ .classTry{padding:8px 10px}
+ .classEnd,.classSteps,.classRates{gap:6px}
+ .classroom .classEnd button{padding:6px;font-size:14px;flex:auto}
+}
+@media(max-width:365px){
+ .classReply .inkTile{width:53px}
+ .classReply,.classAsk{padding:8px}
+ .afterSchool .mailDoor small{display:none}
+ .classroom .classEnd button{font-size:13px;padding:5px 3px}
+ .classTry label{font-size:15px;flex-wrap:wrap;gap:1px}
+
+}
+@media(max-height:480px){.classroom .classBody{padding-block:8px}}

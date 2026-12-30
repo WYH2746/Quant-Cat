@@ -34,6 +34,9 @@ async function play(browser, width, height) {
     viewport: {width, height}, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce',
   });
   p.setDefaultTimeout(5500);
+  // Three viewports parse the entire self-contained edition on each load.
+  // Allow extra time for offline navigation only. Keep the interaction budget above.
+  if (process.argv.includes('--offline')) p.setDefaultNavigationTimeout(30000);
   p.on('pageerror', err => issues.add('JS ' + err.message));
   p.on('requestfailed', request => issues.add('Failed resource ' + request.url().slice(0, 120)));
   const loc = s => p.locator(s);
@@ -78,6 +81,7 @@ async function play(browser, width, height) {
     assert.equal(await loc('#audio').getAttribute('aria-pressed'), 'true');
     await click('#map');
     assert.equal(await loc('.leveltile').count(), 12);
+    assert.equal(await loc('#modal .fine').count(), 0);
     await checkWidth(p, 'map');
     await click('.leveltile[data-go="11"]');
     assert.equal(await text('h1'), level(11, false).title);
@@ -101,8 +105,27 @@ async function play(browser, width, height) {
       assert.equal(await loc('.leveltag.bonus').count(), Number(b));
       assert.equal(await loc('.dots .current').getAttribute('data-go'), String(i));
       await checkWidth(p, stage);
+      if (i === 1) assert.equal(await loc('.prob').filter({hasText:'占比'}).count(), 3);
+      if (i === 8 && !b) {
+        assert.ok(await loc('.rules').isHidden());
+        await click('.tradeRules summary');
+        assert.ok(await loc('.rules').isVisible());
+        assert.equal(await text('.rules'), engines[2].rules);
+        await checkWidth(p, stage + ' expanded rules');
+        await click('.tradeRules summary');
+      }
       await action('hint');
-      assert.equal(await text('#modal .explain'), L.hint);
+      assert.equal(await loc('#modal .fine').count(), 0);
+      const hintKey = 'trade-' + (i + (b ? 12 : 0));
+      assert.equal(await text('#modal .cpStart'), await p.evaluate(k => CatFirstExtra[k],hintKey));
+      assert.ok(await loc('#modal .cpOriginal').isHidden());
+      await click('#modal .cpNext');
+      assert.ok(await loc('#modal .cpOriginal').isVisible());
+      assert.equal(await text('#modal .cpOriginal'), L.hint);
+      await checkWidth(p, stage + ' second hint');
+      await click('#modal .cpNext');
+      assert.ok(await loc('#modal .cpOriginal').isHidden());
+      await score(before);
       await checkWidth(p, stage + ' hint');
       await close();
       if (i < 8) {
@@ -124,16 +147,37 @@ async function play(browser, width, height) {
       }
       await click('#submit');
       assert.ok(await loc('#feedback').isVisible(), 'wrong attempt ' + stage);
-      assert.ok((await text('#feedback')).trim());
+      const tip = await text('#feedback .cpClue');
+      assert.ok(tip.trim() && tip.length <= 55, stage + ' ' + tip);
+      if (i === 3) {
+        const cell = loc('[data-policy][aria-invalid=true]');
+        assert.equal(await cell.count(), 1);
+        assert.equal(await cell.getAttribute('aria-describedby'), 'feedback');
+        assert.notEqual(await cell.evaluate(b => getComputedStyle(b).backgroundColor),
+          await loc('[data-policy="0,0"]').evaluate(b => getComputedStyle(b).backgroundColor));
+        assert.equal(await cell.getAttribute('data-policy'), '1,0');
+        assert.match(tip, /第二网的沙丁鱼.*最后一网/);
+      }
       await score(before);
       await checkWidth(p, stage + ' feedback');
       await answer(i, L);
       assert.ok(await loc('#feedback').isHidden());
+      assert.equal(await loc('.policy [aria-invalid]').count(), 0);
       await click('#submit');
       await loc('#modal.result[open]').waitFor();
       await score(before + 1);
+      assert.doesNotMatch(await text('#modal .won'), /已记入|已经拿到过/);
       assert.equal(normalize(await text('#modal .explain')), normalize(L.explain));
+      const key = 'trade-' + (i + (b ? 12 : 0));
+      assert.equal(await text('#modal .cpBrief'), await p.evaluate(k => CatPlainExtra[k], key));
+      assert.ok(await loc('#modal .explain').isHidden());
       await checkWidth(p, stage + ' result');
+      if (i === 0) {
+        await click('#modal .cpMore > summary');
+        assert.ok(await loc('#modal .explain').isVisible());
+        await checkWidth(p, stage + ' proof');
+        await click('#modal .cpMore > summary');
+      }
       if (!b) {
         await modalAction('variant');
         if (i === 0) {
@@ -157,7 +201,9 @@ async function play(browser, width, height) {
     for (const [k, value] of explanations.entries()) {
       assert.equal(normalize(value), normalize(level(Math.floor(k / 2), !!(k % 2)).explain));
     }
-    await click('#modal details:first-of-type summary');
+    await click('#modal .modalbody > details:first-of-type > summary');
+    await click('#modal .modalbody > details:first-of-type .entry:first-of-type .cpMore > summary');
+    assert.ok(await loc('#modal .entry .explain').first().isVisible());
     await checkWidth(p, 'journal');
     await click('#modal .entry [data-go="0"][data-bonus="1"]');
     assert.equal(await loc('.leveltag.bonus').count(), 1);
@@ -165,6 +211,7 @@ async function play(browser, width, height) {
     await click('#submit');
     await loc('#modal.result[open]').waitFor();
     await score(24);
+    assert.equal(await loc('#modal .won span').count(), 0, 'no duplicate rewards on replay');
     await close();
     await action('variant');
     assert.equal(await loc('.leveltag.bonus').count(), 0);

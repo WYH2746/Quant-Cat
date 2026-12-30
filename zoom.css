@@ -1,0 +1,163 @@
+/* 小刻的推导慢放 */
+.zkCat{position:relative;display:inline-block;isolation:isolate;overflow:hidden;vertical-align:middle;width:68px;aspect-ratio:1;flex:none;border-radius:15px;box-shadow:0 0 0 2px #432746,0 4px 0 #593650;background:#dfb7fb}
+.zkCat:before{content:"";position:absolute;inset:-1%;background:url(tick.webp) 0 0/200% 300% no-repeat}
+.zkFace1:before{background-position:100% 0}.zkFace2:before{background-position:0 50%}.zkFace3:before{background-position:100% 50%}.zkFace4:before{background-position:0 100%}.zkFace5:before{background-position:100% 100%}
+.zkAnchor{cursor:pointer;touch-action:manipulation;font-weight:700;background:#ffe59b;color:#4f284d;border-radius:4px;border-bottom:2px dashed #aa582b;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.zkAnchor.zkShort{display:inline-block;max-width:100%;overflow-wrap:anywhere;line-height:1.4}
+.zkAnchor:focus-visible,.zkAnchor:hover{outline:2px solid #ec884a;outline-offset:2px}
+button.zkInvite,dialog.study button.zkInvite{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:9px;width:100%;padding:6px 11px;border:1.5px solid #c993c9;border-radius:12px;background:#f4e5ff;color:#39274c;box-shadow:0 3px #c7a3c1;font-size:15px;line-height:1.5;cursor:pointer;margin:12px 0 7px;font-weight:650;overflow-wrap:anywhere}
+.zkInvite .zkCat{width:32px;border-radius:9px;box-shadow:0 0 0 1px #512b59}
+.zkInvite strong,.zkInvite i{display:block;font-style:normal;color:#7a3975}
+.zkInvite strong{font-size:inherit}
+.zkInvite i{font-size:24px;line-height:1;margin-left:auto}
+.explanation button.zkInvite,dialog.proofTable button.zkInvite{background:#49345c;color:#fff7fd;box-shadow:0 3px #251f39;border-color:#a27fbf}
+.explanation .zkInvite :is(strong,i),.proofTable .zkInvite :is(strong,i){color:#ffdd93}
+dialog.study button[data-zoom-album]{width:100%;justify-content:flex-start;gap:12px;padding:9px 13px;margin:10px 0;text-align:left;background:#46315d;color:#ffe7b2;border:2px solid #926ca5;box-shadow:0 3px #0e1b32;font-size:16px;flex-wrap:wrap}
+[data-zoom-album] .zkCat{width:43px;border-radius:10px;box-shadow:0 0 0 1px #ffd587}
+[data-zoom-album] [data-z-count]{margin-left:auto;font-size:14px}
+dialog.study.zkDesk{width:min(804px,96vw);max-height:95dvh;border:2px solid #c79bce;background:#2c2446;scrollbar-color:#9d78af #201834;overflow-anchor:none;color:#fef3f7;line-height:1.6;overflow-wrap:anywhere}
+.zkDesk .studyHeading{background:linear-gradient(120deg,#622e68,#413263);border-color:#a17fb2}
+.zkDesk .studyHeading h2{color:#ffe0a3;letter-spacing:.04em}
+.zkDesk .studyHeading button.shut{background:#463564;border-color:#997faf}
+.zkWrap{padding:13px 18px 18px}
+.zkWrap *, .zkWrap{box-sizing:border-box;min-width:0}
+.zkDesk [hidden]{display:none!important}
+.zkDesk [tabindex="-1"]:focus{outline:none}
+.zkDesk .zkWrap button,.zkDesk .zkWrap :is(select,input){min-height:40px;border:1.5px solid #9178ad;background:#473459;color:#fff6e4;border-radius:9px;cursor:pointer;font-size:15px;line-height:1.42;padding:7px 12px;font-family:inherit}
+.zkDesk .zkWrap :is(button,input,select,summary):focus-visible{outline:3px solid #ff943e;outline-offset:2px}
+.zkWrap :is(p,h4){margin:0;font-size:inherit;color:inherit;line-height:inherit}
+.zkStatus,.zkTopic,.zkActions,.zkFound,.zkPages,.zkFilters{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.zkStatus{color:#ebdafb;font-weight:650;font-size:14px}
+.zkStatus [data-z-total]{color:#ffdc9d}
+.zkDesk .zkWrap :is(.zkTopic,.zkStatus) button{min-height:34px;padding:5px 12px;font-size:14px}
+.zkTopic{margin:13px 0 4px;color:#ffd998;font-size:18px}
+.zkTopic button{flex:none}
+.zkDesk .zkWrap [data-z-pin][aria-pressed=true]{background:#ffde91;color:#522b3a;border-color:#f0c47b}
+.zkWrap [data-z-save]:not(:empty){padding-top:10px;color:#ffdc8c;font-size:14px}
+.zkWrap details.zkText{background:transparent;margin:0 0 9px;padding:0;color:#f7eafe}
+.zkText summary{font-size:14px;cursor:pointer;color:#d9cbf3;padding:5px 0;width:fit-content}
+.zkText>div{background:#241e39;padding:12px 15px;border-radius:10px;margin:4px 0 10px;line-height:1.8}
+.zkText b{color:#ffc779}
+.zkText p{white-space:pre-line}
+.zkText p+b{display:block;margin-top:10px}
+.zkText mark{background:#ffde95;color:#492139;border-radius:4px}
+.zkFilm{border:2px solid #ebbb8b;background:radial-gradient(circle,#e4b99360 1px,transparent 1.4px) 0 0/11px 11px,#fff1d5;color:#332438;border-radius:17px;padding:14px;box-shadow:0 4px #9d6056}
+.zkScene{display:flex;align-items:center;gap:20px;background:radial-gradient(circle,#fff6 1px,transparent 1.4px) 0 0/7px 7px,linear-gradient(135deg,#b481d4,#fec4ae 78%,#ffe7a4);border:2px solid #402a49;border-radius:14px;padding:15px;box-shadow:0 3px #8e5a63}
+.zkScene .zkCat{width:102px;border-radius:18px}
+.zkScene>div{position:relative;flex:1;background:#fffdf4;border:2px solid #492742;border-radius:17px;padding:10px 15px;box-shadow:0 3px #93557266}
+.zkScene>div:before{content:"";position:absolute;left:-9px;top:calc(50% - 7px);transform:rotate(-45deg);width:13px;height:13px;background:#fffdf4;border-top:2px solid #492742;border-left:2px solid #492742}
+.zkLine{box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.8;font-size:18px;color:#613143;font-weight:750;background:linear-gradient(transparent 62%,#ffe09a 62%);width:fit-content}
+.zkScene b{margin-top:3px;font-size:19px;line-height:1.45;display:block}
+.zkStep{position:relative;background:#fffdf7;border:1.5px solid #dcbc92;border-radius:12px;padding:12px 15px;box-shadow:0 2px #d6ad81;margin-top:14px}
+.zkStep h4{display:flex;align-items:center;gap:9px;line-height:1.5;font-size:16px;color:#694570}
+.zkStep h4 i,.zkChoices i{font-style:normal;display:grid;place-items:center;border-radius:8px;background:#744982;color:#ffedaa;font-weight:800;font-size:15px;min-width:25px;height:25px}
+.zkStep>p{margin:6px 0 0;font-weight:550;font-size:17px}
+.zkChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;margin-top:11px}
+.zkDesk .zkFilm button{background:#fff9ee;border-color:#c09a76;color:#5b3945;font-size:15px;box-shadow:0 2px #b78b6d}
+.zkDesk .zkChoices button{font-size:16px;padding:11px;gap:10px;text-align:left;justify-content:flex-start;background:#f4e7fb;color:#48284e;border-color:#c297d1;box-shadow:0 3px #a97aa9;line-height:1.5}
+.zkChoices i{background:#5d366d;color:#fcf2ff}
+.zkDesk .zkChoices button.zkStruck{opacity:1;background:#fff0e4;color:#8a3b36;border-color:#d49171;box-shadow:none;cursor:default}
+.zkChoices .zkStruck i{background:#97382b}
+.zkStruck span{text-decoration:line-through}
+.zkReply,.zkBlank,.zkCheck{display:flex;align-items:center;gap:14px;padding:12px 15px;border-radius:11px;margin-top:12px}
+.zkReply{background:#def7e9;color:#164339;border:1.5px solid #9fc6b5}
+.zkReply b{color:#0a6554}
+.zkReply .zkCat{width:63px}
+.zkMiss{background:#ffefe1;color:#6f3530;border-color:#d49777}
+.zkMiss b{color:#94361d}
+.zkRight{font-weight:700!important;color:#144e57}
+.zkActions{margin-top:13px;flex-wrap:wrap}
+.zkDesk .zkActions .zkNext{background:#694074;color:#fff9ea;border-color:#553354;box-shadow:0 3px #43203c;margin-left:auto}
+.zkDesk .zkFilm button[data-z-fold]{position:absolute;right:12px;top:8px;padding:5px 9px;font-size:14px;min-height:33px}
+.zkMethod h4{padding-right:98px;margin-bottom:10px}
+.zkBlank{background:#ffefc9;color:#64364a;padding:10px 14px}
+.zkBlank .zkCat{width:49px}
+.zkCheck{padding:0 1px;margin:9px 0 3px}
+.zkCheck .zkCat{order:1;width:56px;margin-left:auto}
+.zkFilters{margin:13px 0}
+.zkFilters select{flex:1}
+.zkDesk .zkWrap input{flex:1.6;cursor:text;background:#221d35}
+.zkDesk input::placeholder{color:#e5d5f7}
+.zkFound{margin:12px 0;color:#ffe4ae}
+.zkIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zkDesk .zkIndex button{text-align:left;background:#fff1d5;color:#412946;border-color:#dbb793;justify-content:space-between;padding:11px 13px;line-height:1.6;box-shadow:0 2px #9c6b5e}
+.zkIndex small{display:block;color:#7e3f65;font-size:13px}
+.zkIndex i{font-style:normal;white-space:nowrap;flex:none;color:#782c4b}
+.zkPages{margin-top:16px}
+.zkEmpty{display:flex;align-items:center;gap:14px;padding:22px 10px}
+@media(hover:hover){
+ .zkDesk .zkWrap button:enabled:hover,button.zkInvite:hover{filter:none;outline:2px solid #e09455;outline-offset:1px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .zkReply,.zkVerify{animation:zkRise .2s ease-out}
+ @keyframes zkRise{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+ .zkMiss .zkCat{animation:zkShake .27s ease}
+ @keyframes zkShake{30%{transform:rotate(6deg)}70%{transform:rotate(-5deg)}}
+}
+@media(max-width:700px){
+ .zkChoices,.zkIndex{grid-template-columns:1fr}
+ .zkWrap{padding:10px}
+ .zkFilm{padding:9px}
+ .zkScene{padding:10px;gap:12px}
+ .zkScene .zkCat{width:64px;border-radius:12px}
+ .zkScene>div{padding:8px 11px;border-radius:12px}
+ .zkScene b,.zkLine{font-size:16px}
+ .zkStep{padding:10px 11px}
+ .zkStep>p,.zkDesk .zkChoices button{font-size:16px}
+ .zkDesk .zkChoices button{padding:9px}
+ .zkTopic{margin-top:10px;font-size:16px}
+ .zkReply,.zkBlank{gap:11px;padding:10px}
+ .zkCheck{gap:10px}
+ .zkReply .zkCat,.zkCheck .zkCat{width:46px;border-radius:9px}
+ .zkReply,.zkStep,.zkCheck{font-size:15px}
+ .zkDesk .zkFilm button:not([data-z-pick]){padding:6px 9px;font-size:14px}
+ .zkActions{gap:8px}
+ .zkFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .zkFilters input{width:100%;grid-column:1/-1}
+ .zkStatus{font-size:13px;gap:5px}
+ .zkActions button{flex:auto}
+ .zkInvite .zkCat{width:35px}
+}
+@media(max-width:450px){
+ .zkStatus{font-size:12px}
+ .zkDesk .zkWrap .zkStatus button{padding:4px 7px;font-size:13px}
+ .zkInvite strong{font-size:13px}
+ .zkScene .zkCat{width:49px}
+ .zkScene b,.zkLine,.zkDesk .zkChoices button,.zkStep h4,.zkStep>p{font-size:15px}
+ .zkMethod h4{padding-right:87px}
+ .zkDesk .zkFilm button[data-z-fold]{font-size:13px;padding:5px 7px}
+ button.zkInvite,dialog.study button.zkInvite{gap:9px;padding:8px 10px;font-size:14px}
+ dialog.study button[data-zoom-album]{font-size:14px;gap:8px;padding:9px}
+ .zkDesk .zkWrap .zkActions:has([data-z-next]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .zkDesk .zkWrap .zkActions .zkNext{margin-left:0}
+}
+@media(max-width:360px){
+ .zkDesk .studyHeading h2{font-size:16px}
+ .zkScene{padding:8px}
+ .zkScene .zkCat{width:42px}
+ .zkScene>div{padding:7px}
+ .zkCheck .zkCat{width:38px}
+ .zkReply .zkCat{width:39px}
+ .zkStep{padding:9px}
+ .zkMethod h4{font-size:14px}
+ .zkInvite .zkCat{width:30px}
+}
+
+
+/* Keep the reading and the definition together in each frame. */
+.zkFilm :is(.cpHint,.cpNote){--cp-accent:#09586a;--cp-paper:#e1f1f7;--cp-ink:#133f55}
+.zkFilm .cpHint .cpLine{display:block;text-wrap:pretty}
+.zkFilm .cpHint .cpLine+.cpLine{margin-top:.28em}
+.zkFilm .cpNote{font-size:14px;line-height:1.6;padding:7px 9px;text-align:left}
+.zkFilm .zkReply>div,.zkFilm .zkCheck>div,.zkFilm .zkScene>div{min-width:0}
+.zkFilm .zkReply>div,.zkFilm .zkCheck>div{flex:1}
+.zkFilm .zkReply p{margin-top:4px}
+.zkFilm .zkCheck p{margin:0}
+.zkDesk .zkWrap .zkFilm .cpHint .cpLine [data-cp-term]{font:inherit;padding:0;min-height:0;box-shadow:none}
+@media(max-width:500px){
+ .zkFilm .zkReply{position:relative;display:block}
+ .zkFilm .zkReply .zkCat{position:absolute;top:9px;left:10px;width:36px;border-radius:8px}
+ .zkFilm .zkReply b{display:flex;align-items:center;padding-left:45px;min-height:36px;font-size:14px}
+ .zkFilm .zkReply p{margin-top:8px}
+ .zkFilm .zkCheck{align-items:flex-start}
+}

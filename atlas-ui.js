@@ -9,6 +9,20 @@ const num=(v,p=6)=>{
  return String(+v.toPrecision(p));
 };
 const fmt=n=>+n.toFixed(2);
+// Use a relative error budget. Symmetric samples can differ in their last few
+// bits, but an absolute tolerance would flatten genuine tails (e.g. 3-33).
+function direction(from,to){
+ const roundoff=64*Number.EPSILON*Math.max(Math.abs(from),Math.abs(to));
+ return Math.abs(to-from)<=roundoff?0:Math.sign(to-from);
+}
+function revealControl(el){
+ const d=el.closest('dialog');
+ el.focus({preventScroll:true});
+ const top=Math.max(d.getBoundingClientRect().top,d.querySelector('.studyHeading').getBoundingClientRect().bottom)+10;
+ const bottom=d.getBoundingClientRect().bottom-10;
+ const rect=el.getBoundingClientRect();
+ if(rect.top<top||rect.bottom>bottom)d.scrollTop+=Math.min(rect.top-top,rect.bottom-bottom);
+}
 const glyph=k=>window.sprite?.(k)||'';
 const svg=(body,w=420,h=178)=>`<svg class="qPicture" viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
 const label=(x,y,text,anchor='middle',color='#cce2fa',size=14)=>`<text x="${fmt(x)}" y="${fmt(y)}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${html(text)}</text>`;
@@ -50,7 +64,7 @@ function graph(points,{discrete=false,chart=false,bar=false}={}){
   return line(x,top,x,top+h,col,1.6,'4 4')+dot(x,y,rr+3,'#092139')+dot(x,y,rr,col)+dot(x,y,2.2,'#152845');
  };
  return {nearest:f=>Math.max(0,Math.min(n-1,Math.round((f*420-left)/w*(bar?n:n-1)-(bar?.5:0)))),
-  draw:(i,ref)=>svg(back+(ref!=null?mark(ref,purple,6):'')+mark(i,gold,7))};
+  draw:(i,ref,compact=false)=>svg(back+(ref!=null?mark(ref,purple,6):'')+mark(i,compact&&i===ref?purple:gold,7))};
 }
 function handlePointer(area,act){
  let pointer=null;
@@ -62,51 +76,125 @@ function handlePointer(area,act){
  area.onpointermove=e=>{if(pointer===e.pointerId)take(e)};
  area.onpointerup=area.onpointercancel=area.onlostpointercapture=()=>{pointer=null};
 }
-function makeRange(box,d,record){
+// Only these lessons need two simultaneous readings. The experiment album
+// still offers comparisons and predictions for every diagram.
+const comparePoints=new Set([
+ '2-26','3-2','3-50','3-55','4-21','4-49','4-64','4-71','4-76',
+ '5-23','5-65','6-11','6-16','6-18','6-62'
+]);
+const compareTables=new Set([
+ '2-11','2-42','3-52','3-57','3-68','3-71','3-73','4-96','7-54','7-55'
+]);
+function makeRange(box,d,record,compact){
  const points=window.CatFigures.samples(d),end=points.length-1;
  const initial=Math.min(end,Math.max(0,Math.round((d.start-d.min)/d.step)));
  const chart=graph(points,{discrete:d.discrete});
- let idx=initial,ref=null;
+ const canCompare=!compact||comparePoints.has(d.key);
+ const name=html(d.label);
+ const pinButton=canCompare?'<button data-compare aria-pressed="false">固定此点作对照</button>':'';
+ let idx=initial,ref=null,lastTarget=-1;
  box.innerHTML=`<div class="figHeader"><span>${html(d.axis)}</span><b class="figY"></b></div>
   <div class="figSurface touchPlot"></div>
-  <div class="figRange"><label>${html(d.label)} <output></output></label>
-  <div class="sliderRow"><button data-stepx="-1" aria-label="减小参数">−</button>
-  <input type="range" aria-label="${html(d.label)}" min="${d.min}" max="${d.max}" step="${d.step}">
-  <button data-stepx="1" aria-label="增大参数">＋</button></div></div>
-  <div class="figCmd"><button data-compare>固定此点作对照</button><button data-origin>恢复初值</button></div>
-  <p class="figDelta" hidden></p><div class="extraFig"></div><div class="figNote" aria-live="polite"></div>`;
+  <div class="figRange">${compact?
+   `<div class="figReadout"><span>${name}</span><output aria-live="off"></output><button data-origin hidden aria-label="重置${name}">重置</button></div>`:
+   `<label>${name} <output></output></label>`}
+  <div class="sliderRow"><button data-stepx="-1" aria-label="减小${compact?name:'参数'}">−</button>
+  <input type="range" aria-label="${name}" min="${d.min}" max="${d.max}" step="${d.step}">
+  <button data-stepx="1" aria-label="增大${compact?name:'参数'}">＋</button></div></div>
+  ${compact?(canCompare?'<div class="figCmd">'+pinButton+'</div>':''):
+   `<div class="figCmd">${pinButton}<button data-origin>恢复初值</button><button data-predict>猜一猜 ↗</button></div>
+    <div class="figGuess" hidden tabindex="-1"></div>`}
+  ${canCompare?'<p class="figDelta" aria-live="polite" hidden></p>':''}
+  <div class="extraFig"></div><div class="figNote" aria-live="polite"></div>`;
  const $=s=>box.querySelector(s);
- const input=$('input'),surface=$('.figSurface');
+ const input=$('input'),surface=$('.figSurface'),guess=$('.figGuess');
+ const reset=$('[data-origin]'),pinControl=$('[data-compare]'),line=$('.figDelta');
  function set(i,user=true){
+  if(guess){box.classList.remove('guessing');guess.hidden=true;guess.replaceChildren()}
   idx=Math.min(end,Math.max(0,i));
   const {x,y}=points[idx];
   input.value=x;
+  if(compact){
+   input.setAttribute('aria-valuetext',num(x,9)+'，'+d.axis+' '+num(y,8));
+   reset.hidden=idx===initial;
+  }
   $('output').textContent=num(x,9);
   $('.figY').textContent=num(y,8);
-  surface.innerHTML=chart.draw(idx,ref);
+  surface.innerHTML=chart.draw(idx,ref,compact);
   $('.figNote').textContent=d.note(x);
   $('[data-stepx="-1"]').disabled=!idx;
   $('[data-stepx="1"]').disabled=idx===end;
-  const line=$('.figDelta');
-  line.hidden=ref===null;
-  if(ref!=null){
-   const pin=points[ref],change=y-pin.y;
-   line.textContent='紫点 '+num(pin.x)+' → '+num(pin.y,8)+'　与紫点相比，纵轴读数'+(change===0?'不变':(change>0?'增加 ':'减少 ')+num(Math.abs(change)));
+  if(pinControl){
+   line.hidden=ref===null||compact&&idx===ref;
+   if(!line.hidden){
+    const pin=points[ref],change=y-pin.y;
+    const delta=!direction(pin.y,y)?'不变':(change>0?'增加 ':'减少 ')+num(Math.abs(change));
+    if(compact){
+     const row=(label,from,to)=>'<span>'+html(label)+'　<b>'+from+'</b> → <b>'+to+'</b></span>';
+     line.innerHTML=row(d.label,num(pin.x,9),num(x,9))+
+      row(d.axis,num(pin.y,8),num(y,8))+'<span class="figChange">（'+delta+'）</span>';
+    }else line.textContent='紫点 '+num(pin.x)+' → '+num(pin.y,8)+'　与紫点相比，纵轴读数'+delta;
+   }else line.textContent='';
+   pinControl.textContent=ref==null?(compact?'固定此点':'固定此点作对照'):'取消对照';
+   pinControl.setAttribute('aria-pressed',String(ref!=null));
   }
-  $('[data-compare]').textContent=ref==null?'固定此点作对照':'取消对照';
-  $('[data-compare]').setAttribute('aria-pressed',String(ref!=null));
   $('.extraFig').innerHTML=scene(d,x,y);
   if(user)record();
  }
  input.oninput=()=>set(Math.round((Number(input.value)-d.min)/d.step));
- box.querySelectorAll('[data-stepx]').forEach(b=>b.onclick=()=>set(idx+Number(b.dataset.stepx)));
- $('[data-compare]').onclick=()=>{ref=ref===null?idx:null;set(idx)};
- $('[data-origin]').onclick=()=>{ref=null;set(initial)};
+ box.querySelectorAll('[data-stepx]').forEach(b=>b.onclick=()=>{
+  set(idx+Number(b.dataset.stepx));
+  if(compact&&b.disabled)input.focus({preventScroll:true});
+ });
+ if(pinControl)pinControl.onclick=()=>{ref=ref===null?idx:null;set(idx)};
+ reset.onclick=()=>{
+  if(compact)input.focus({preventScroll:true});
+  ref=null;set(initial);
+ };
+ if(guess)$('[data-predict]').onclick=()=>{
+  const from=idx,a=points[from];
+  // Prefer a visible step. Vary direction and include plateaus and ties.
+  const gap=Math.max(1,Math.floor(end/6));
+  let pool=points.map((_,i)=>i).filter(i=>Math.abs(from-i)>=gap);
+  if(pool.length>1)pool=pool.filter(i=>i!==lastTarget);
+  const target=pool[Math.floor(Math.random()*pool.length)],b=points[target];
+  lastTarget=target;
+  const sign=direction(a.y,b.y),words=['变小','不变','变大'];
+  box.classList.add('guessing');guess.hidden=false;box.dispatchEvent(new Event('trail-change',{bubbles:true}));
+  guess.innerHTML=`<div class="figQuiz">${window.CatManga?.face(0,1)||''}<div>
+   <b>${html(d.label)}　${num(a.x,9)} → ${num(b.x,9)}</b>
+   <p>「${html(d.axis)}」现在是 ${num(a.y,8)}。换到新位置，读数会怎样？</p>
+   </div></div><div class="figPick">${words.map((s,j)=>'<button data-guess="'+(j-1)+'">'+s+'</button>').join('')}</div>
+   <button data-give-up>回到图上</button>`;
+  $('[data-give-up]').onclick=()=>{
+   box.classList.remove('guessing');guess.hidden=true;guess.replaceChildren();
+   box.dispatchEvent(new Event('trail-change',{bubbles:true}));
+   revealControl($('[data-predict]'));
+  };
+  for(const button of guess.querySelectorAll('[data-guess]'))button.onclick=()=>{
+   const hit=+button.dataset.guess===sign;
+   box.classList.remove('guessing');ref=from;set(target);
+   guess.hidden=false;
+   guess.innerHTML=`<div class="figQuiz ${hit?'hit':'miss'}">${window.CatManga?.face(0,hit?2:3)||''}
+    <div><b>${hit?'猜对啦！':'再看一眼两点的高度。'}读数${words[sign+1]}</b>
+    <p>${num(a.x,9)} → ${num(b.x,9)}　读数 ${num(a.y,8)} → ${num(b.y,8)}</p></div></div>`;
+   revealControl(guess);
+  };
+  revealControl(guess);
+ };
  handlePointer(surface,f=>set(chart.nearest(f)));
  set(initial,false);
+ // Expose the exact sampled coordinate, including fractional steps.
+ return {
+  value:()=>!box.classList.contains('guessing')?points[idx].x:null,
+  go:x=>set(points.findIndex(p=>p.x===x)),
+  label:x=>d.label+' = '+num(x,9),
+  snapshot:()=>[d.axis+'  '+num(points[idx].y,8),$('.figNote').textContent]
+ };
 }
-function matrix(m){
- return '<div class="matrixGrid" style="--nx:'+m[0].length+'">'+m.flat().map(x=>'<span class="'+(x==='黑'?'darkTile':x==='白'?'whiteTile':x==='×'?'holeTile':+x===0?'zeroTile':'')+'">'+html(x)+'</span>').join('')+'</div>';
+function matrix(m,caption){
+ const description=caption?' role="img" aria-label="'+html(caption+'，'+m.map((row,i)=>'第 '+(i+1)+' 行，'+row.join('，')).join('。'))+'"':'';
+ return '<div class="matrixGrid"'+description+' style="--nx:'+m[0].length+'">'+m.flat().map(x=>'<span class="'+(x==='黑'?'darkTile':x==='白'?'whiteTile':x==='×'?'holeTile':+x===0?'zeroTile':'')+'">'+html(x)+'</span>').join('')+'</div>';
 }
 function weigh(a,b,k){
  const delta=Math.sign(a-b)*17;
@@ -135,63 +223,113 @@ function strand(cases,idx,branch){
  }
  return svg(out,420,h);
 }
-function makeCases(box,d,record){
+function makeCases(box,d,record,compact){
  const cases=d.cases,n=cases.length,type=d.type;
  const values=cases.map(c=>c[1]);
  const quantitative=values.every(Number.isFinite);
  const chart=quantitative&&['bars','plot'].includes(type)?graph(values.map((y,x)=>({x,y})),{chart:true,bar:type==='bars'}):null;
  const table=type==='matrix',tiles=type==='tiles';
+ const canCompare=!compact||compareTables.has(d.key);
+ // The case buttons already show the sequence or branches. When a scene
+ // illustrates the objects themselves, a second row of stars adds no detail.
+ const hasDiagram=!compact||chart||table||type==='scale'||tiles&&d.key==='2-40';
+ const units={'1-3':'%','2-4':' 天','2-40':' 艘','4-9':' 种','4-17':' 枚','4-58':' 种','5-9':' 种抽法','5-33':' 种'};
+ let active=0,pinned=null;
  const layout=cases.some(([name,v])=>name.length>9||!table&&String(v).length>12);
- box.innerHTML=`<p class="figTip">${type==='flow'?'点每一步，看看接下来会发生什么。':table?'切换下方选项，观察格子里的变化。':'点选不同情况，比较结果和理由。'}</p>
-  <div class="figSurface"></div>
+ const surface=hasDiagram?'<div class="figSurface"></div>':'';
+ const showNumber=!compact||chart||type==='scale';
+ const showValue=!table&&(!compact||d.key!=='4-36');
+ box.innerHTML=`${compact&&table?'':surface}
   <div class="caseRow ${layout?'wideCases':''}" style="--cases:${n}">${cases.map(([name,v],i)=>
-   `<button data-case="${i}" aria-pressed="false"><small>${i+1}</small>${html(name)}${table?'':'<strong>'+num(v,7)+'</strong>'}</button>`).join('')}</div>
+   `<button data-case="${i}" aria-pressed="false">${showNumber?'<small>'+(i+1)+'</small>':''}${html(name)}${showValue?'<strong>'+num(v,7)+(compact?units[d.key]||'':'')+'</strong>':''}</button>`).join('')}</div>
+  ${canCompare?'<div class="figCmd"><button data-pin-case aria-pressed="false">固定这一格作对照</button></div>':''}
+  ${compact&&table?surface:''}
+  ${canCompare?'<div class="casePair" aria-live="polite" hidden></div>':''}
   <div class="extraFig"></div>
   <div class="figNote" aria-live="polite"></div>`;
  const area=box.querySelector('.figSurface');
  const buttons=box.querySelectorAll('[data-case]');
+ const pair=box.querySelector('.casePair'),pin=box.querySelector('[data-pin-case]');
+ function compare(){
+  pin.setAttribute('aria-pressed',String(pinned!==null));
+  pin.textContent=pinned===null?(compact?'固定这一组':'固定这一格作对照'):'取消对照';
+  buttons.forEach((button,j)=>button.classList.toggle('referenceCase',pinned===j));
+  pair.hidden=pinned===null||compact&&pinned===active;
+  if(compact)area.hidden=!pair.hidden;
+  box.querySelector('.figNote').hidden=pinned!==null&&pinned!==active;
+  if(pair.hidden){pair.replaceChildren();return}
+  if(pinned===active){pair.textContent='已固定第 '+(pinned+1)+' 格';return}
+  const [name,value,why]=cases[pinned];
+  // Never subtract different quantities just because both labels contain numbers.
+  pair.innerHTML='<div><b>'+(compact?'':'对照 '+(pinned+1)+' · ')+html(name)+'</b>'+
+   (table?matrix(value,compact&&'对照'):'<strong>'+num(value,7)+'</strong>')+'<p>'+html(why)+'</p></div>'+
+   '<div><b>'+(compact?'':'当前 '+(active+1)+' · ')+html(cases[active][0])+'</b>'+
+   (table?matrix(cases[active][1],compact&&'当前'):'<strong>'+num(cases[active][1],7)+'</strong>')+'<p>'+html(cases[active][2])+'</p></div>';
+ }
+ if(pin)pin.onclick=()=>{pinned=pinned===null?active:null;compare();record()};
  function set(i,user=true){
+  active=i;
   const [name,v,why]=cases[i];
   buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-  if(chart)area.innerHTML=chart.draw(i);
-  else if(table)area.innerHTML=matrix(v);
-  else if(tiles){
-   const size=Math.max(...values);
-   area.innerHTML='<div class="tileSet" style="--columns:'+Math.min(5,size)+'">'+Array.from({length:size},(_,j)=>'<i class="'+(j<v?'on':'')+'">'+glyph(j<v?'star':'coin')+'</i>').join('')+'</div><div class="tileTotal">'+html(name)+'　<b>× '+num(v)+'</b></div>';
-  }else if(type==='scale'&&n===2&&quantitative)area.innerHTML=weigh(values[0],values[1],i);
-  else area.innerHTML=strand(cases,i,type!=='flow');
-  box.querySelector('.extraFig').innerHTML=scene(d,i,v);
+  if(area){
+   if(chart)area.innerHTML=chart.draw(i);
+   else if(table)area.innerHTML=matrix(v,compact&&name);
+   else if(tiles){
+    const size=Math.max(...values);
+    area.innerHTML='<div class="tileSet" style="--columns:'+Math.min(5,size)+'">'+Array.from({length:size},(_,j)=>'<i class="'+(j<v?'on':'')+'">'+glyph(j<v?'star':'coin')+'</i>').join('')+'</div>'+
+     (compact?'':'<div class="tileTotal">'+html(name)+'　<b>× '+num(v)+'</b></div>');
+   }else if(type==='scale'&&n===2&&quantitative)area.innerHTML=weigh(values[0],values[1],i);
+   else area.innerHTML=strand(cases,i,type!=='flow');
+  }
+  box.querySelector('.extraFig').innerHTML=scene(d,i,v,compact);
   box.querySelector('.figNote').textContent=why;
+  if(pin)compare();
   if(user)record();
  }
  buttons.forEach((b,i)=>b.onclick=()=>set(i));
  if(chart){area.classList.add('touchPlot');handlePointer(area,f=>set(chart.nearest(f)))}
- else if(!table&&!tiles)area.onclick=e=>{
+ else if(area&&!table&&!tiles)area.onclick=e=>{
   const r=area.querySelector('svg').getBoundingClientRect();
   set(Math.max(0,Math.min(n-1,Math.floor(n*(e.clientX-r.left)/r.width))));
  };
  set(0,false);
+ return {
+  value:()=>active,go:i=>set(i),
+  label:i=>'第 '+(i+1)+' 格 · '+cases[i][0],
+  snapshot:()=>[table?cases[active][1].map(row=>row.join(' ')).join('\n'):String(quantitative?num(values[active],7):values[active]),cases[active][2]]
+ };
 }
-function draw(host,q){
+function draw(host,q,{compact=false}={}){
  const d=window.CatFigures.data.get(q.key);
- const seen=window.CatMedals?.seen(q.key);
- host.innerHTML=`<div class="demoHead">${glyph('bulb')}${html(d.title)}</div><div class="figApp"></div><div class="figStatus">${seen?'✓ 已留下互动足迹':d.type==='range'?'拖动图上的点或滑杆，看看读数怎样变。':'动手试一试，留下互动足迹。'}</div>`;
+ host.innerHTML=`<div class="demoHead">${glyph('bulb')}${html(d.title)}</div><div class="figApp${compact?' compactFig':''}"></div>`;
  const record=()=>{
   window.CatMedals?.event('explore',q.key);
-  host.querySelector('.figStatus').textContent='✓ 已留下互动足迹';
+  host.dispatchEvent(new Event('trail-change',{bubbles:true}));
  };
- (d.type==='range'?makeRange:makeCases)(host.querySelector('.figApp'),d,record);
+ return (d.type==='range'?makeRange:makeCases)(host.querySelector('.figApp'),d,record,compact);
 }
 window.CatDiagrams={draw};
 
 // Extra manipulable sketches for problems where the object itself clarifies the math.
-function scene(d,x,y){
+function scene(d,x,y,compact=false){
  const key=d.key;
  const strip=(title,body)=>'<div class="miniScene"><b>'+html(title)+'</b>'+body+'</div>';
  const row=(a,check)=>'<div class="pickGrid">'+a.map((v,i)=>'<i class="'+(check(i)?'lit':'')+'">'+v+'</i>').join('')+'</div>';
  const bar=(n,col,txt)=>'<i style="width:'+n+'%;background:'+col+'">'+html(txt)+'</i>';
  const split=(a,b,aText,bText)=>'<div class="splitLine">'+bar(a,mint,'')+bar(b,gold,'')+'</div><div class="splitCaption"><b>'+html(aText)+'</b><b>'+html(bText)+'</b></div>';
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ if(compact&&key==='4-17'){
+  const badges=[['金'],['银','银','金'],['金','银','银','金']][x];
+  return '<div class="figBadges">'+badges.map(v=>'<b'+(v==='银'?' class="silver"':'')+'>'+v+'</b>').join('')+'</div>';
+ }
+ if(compact&&key==='5-33'){
+  // Each cell is one of the 16 equally likely ordered dice outcomes.
+  return '<div class="figDice">'+repeat(16,i=>{
+   const a=1+Math.floor(i/4),b=1+i%4,sum=a+b;
+   const match=x===0?sum===8:x===1?sum===5:sum!==8&&sum!==5;
+   return '<span'+(match?' class="lit"':'')+'>'+a+'＋'+b+'</span>';
+  })+'</div>';
+ }
  if(key==='2-35'||key==='2-50'){
   const legs=key==='2-35'?[-3,1,-2,6,-2]:[-3,1,-2,4],n=legs.length;
   let fuel=0,halt=false;
@@ -334,7 +472,7 @@ function scene(d,x,y){
  if(key==='2-45'){
   const cx=105,cy=91,r=81,colors=[gold,mint,purple],u=Math.cos(Math.PI/12),v=Math.sin(Math.PI/12);
   let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#243a58" stroke="#81a4c2" stroke-width="3"/>`;
-  for(const offset of [-40.5,40.5]){
+  for(const offset of [-31,31]){
    const dx=Math.sqrt(r*r-offset*offset),px=cx-offset*v,py=cy+offset*u;
    s+=line(px-u*dx,py-v*dx,px+u*dx,py+v*dx,'#97aec4',1.8,'4 3');
   }
@@ -342,7 +480,7 @@ function scene(d,x,y){
    const t=i*Math.PI/6,k=i>=5&&i<=8?0:i>=11||i<3?1:2,px=cx+64*Math.sin(t),py=cy-64*Math.cos(t);
    return (k===x?dot(px,py,14,colors[k]):'')+label(px,py+5,i||12,'middle',k===x?'#172b44':colors[k],16);
   });
-  return strip('切线平行，每块的数字加起来都是 26',svg(s+label(300,63,['下方圆弧','上方圆弧','中间两段'][x],'middle',colors[x],18)+label(300,99,['5＋6＋7＋8','11＋12＋1＋2','3＋4＋9＋10'][x],'middle','#f8f1d6',19)+label(300,131,'＝ 26','middle',colors[x],20),410,184));
+  return strip('两条分割线平行，每块的数字加起来都是 26',svg(s+label(300,63,['下方圆弧','上方圆弧','中间两段'][x],'middle',colors[x],18)+label(300,99,['5＋6＋7＋8','11＋12＋1＋2','3＋4＋9＋10'][x],'middle','#f8f1d6',19)+label(300,131,'＝ 26','middle',colors[x],20),410,184));
  }
  if(key==='2-47'){
   const enough=y>=2;
@@ -351,11 +489,12 @@ function scene(d,x,y){
   return strip('放大其中一个 2 米见方的小格',svg(s+label(296,51,'中心到角约 1.414 米','middle','#e0ebf7',16)+label(296,84,'光斑半径 '+num(x)+' 米','middle',gold,17)+label(296,119,enough?'四角都在光内':'角落还在光外','middle',enough?mint:'#ff9c96',18),414,170));
  }
  if(key==='2-59'){
-  const coins=(n,front,cy)=>repeat(n,i=>{
+  const coins=(n,front,cy,flipped=false)=>repeat(n,i=>{
+   const up=flipped?i>=n-front:i<front;
    const px=24+(i%12)*17,py=cy+Math.floor(i/12)*17;
-   return dot(px,py,7,i<front?gold:'#3b5a79')+(i<front?line(px,py-3,px,py+3,'#896821',2):'');
+   return dot(px,py,7,up?gold:'#3b5a79')+(up?line(px,py-3,px,py+3,'#896821',2):'');
   });
-  return strip('只看拿出的那一堆 · 金色表示正面朝上',svg(coins(x,4,13)+coins(x,y,63)+label(307,30,'翻前 4 枚正面','middle','#ecf5ff',16)+label(307,75,'翻后 '+y+' 枚正面','middle',gold,16)+label(205,116,'留在原地的另一堆，正面恒为 9 枚','middle',mint,16),408,127));
+  return strip('只看拿出的那一堆 · 金色表示正面朝上',svg(coins(x,4,13)+coins(x,y,63,true)+label(307,30,'翻前 4 枚正面','middle','#ecf5ff',16)+label(307,75,'翻后 '+y+' 枚正面','middle',gold,16)+label(205,116,'留在原地的另一堆，正面恒为 9 枚','middle',mint,16),408,127));
  }
  if(key==='3-11'){
   const yy=151-67*x,xx=24+67*x;
@@ -371,7 +510,7 @@ function scene(d,x,y){
    return dot(100,84,r,'rgb('+Math.round(29+226*heat)+','+Math.round(52+183*heat)+','+Math.round(81+99*heat)+')');
   });
   const r=x*30;
-  return strip('星云越靠外越暗，圈内的累计亮度仍在增加',svg(rings+`<circle cx="100" cy="84" r="${r}" fill="none" stroke="${gold}" stroke-width="2"/>`+line(100,84,100+r,84,gold,2)+dot(100,84,3,'#473329')+dot(100+r,84,3,gold)+label(292,53,'半径 '+num(x),'middle','#e0ebf7',17)+label(292,89,'圈内占 '+num(100*(1-Math.exp(-2*x*x)),4)+'%','middle',gold,18)+label(292,122,'周长 '+num(2*Math.PI*x,4),'middle',mint,16),406,169));
+  return strip('星云越靠外越暗，圈内的累计亮度仍在增加',svg(rings+`<circle cx="100" cy="84" r="${r}" fill="none" stroke="${gold}" stroke-width="2"/>`+line(100,84,100+r,84,gold,2)+dot(100,84,3,'#473329')+dot(100+r,84,3,gold)+label(292,53,'半径 '+num(x),'middle','#e0ebf7',17)+label(292,89,'圈内占 '+num(100*(1-Math.exp(-2*x*x)),7)+'%','middle',gold,18)+label(292,122,'周长 '+num(2*Math.PI*x,4),'middle',mint,16),406,169));
  }
  if(key==='3-21'){
   const X=90,Y=115,k=16,px=X+k*x,py=Y-2*k*x;
@@ -426,7 +565,8 @@ function scene(d,x,y){
   const point=(r,a)=>[108+r*Math.sin(a),86-r*Math.cos(a)];
   const end=point(69,2*Math.PI*p);
   const arc='<path d="M108 86 L108 17 A69 69 0 0 1 '+end.join(' ')+' Z" fill="#195854" stroke="'+mint+'" stroke-width="2"/>';
-  const floats=repeat(n,i=>dot(...point(69,2*Math.PI*p*i/n),i?4.6:6,i?mint:gold));
+  const spacing=2*69*Math.sin(Math.PI*p/n);
+  const floats=repeat(n,i=>dot(...point(69,2*Math.PI*p*i/n),Math.min(i?4.6:6,.42*spacing),i?mint:gold));
   return strip('一种成功的布网位置 · 金点是起点',svg(dot(108,86,71,'#263f66')+arc+floats+label(292,54,n+' 个浮标','middle',gold,18)+label(292,87,'网宽 '+num(p*100,4)+'% 圆周','middle',mint,16)+label(292,119,'指定起点后，另 '+(n-1)+' 个入网'),408,170));
  }
  if(key==='4-9'){
@@ -480,7 +620,7 @@ function scene(d,x,y){
  }
  if(key==='6-24'){
   const price=v=>40+(v-30)*8.5;
-  return strip('橙色带内 · 支付还不够抵消 7 币成本',svg(line(40,63,380,63,mint,12)+line(price(43),63,price(57),63,'#ff9879',12)+[43,50,57].map(v=>line(price(v),51,price(v),75,'#ecf8ff',2)+label(price(v),98,v,'middle','#d5e3ff',16)).join('')+label(price(x),24,x,'middle',gold,18)+line(price(x),31,price(x),58,gold,2)+dot(price(x),63,7,gold)+label(210,129,'看跌收 '+Math.max(0,50-x)+'　看涨收 '+Math.max(0,x-50),'middle','#f0f9ff',18),420,142));
+  return strip('43 和 57 保本，两个保本点之间的橙色区亏损',svg(line(40,63,380,63,mint,12)+line(price(43),63,price(57),63,'#ff9879',12)+[43,50,57].map(v=>line(price(v),51,price(v),75,'#ecf8ff',2)+label(price(v),98,v,'middle','#d5e3ff',16)).join('')+label(price(x),24,x,'middle',gold,18)+line(price(x),31,price(x),58,gold,2)+dot(price(x),63,7,gold)+label(210,129,'看跌收 '+Math.max(0,50-x)+'　看涨收 '+Math.max(0,x-50),'middle','#f0f9ff',18),420,142));
  }
  if(key==='6-26'){
   const u=42+(x-48)*84,v=113-86*y,w=x>50?27:113;
@@ -533,7 +673,7 @@ const storageKey='quant-cat.medals.v1';
 let bank,progress,showDialog,jump;
 const explored=new Set();
 let drawn=false,repaired=false,equipped=-1,persisted=true;
-let known=[],timer;
+let known=[],refreshGallery;
 const medals=[
  ['橘港新星','完成入职大厅'],['黑帆船长','完成海盗码头'],['追星学者','完成星盘学院'],
  ['鱼市神算','完成概率鱼市'],['守灯人','完成潮汐灯塔'],['金秤掌柜','完成期权交易所'],['机房小天才','完成算法机房'],
@@ -554,12 +694,12 @@ function load(){
   }
  }catch{}
 }
-function save(){
+function save(changeBadge=false){
  try{
   // Do not discard a second tab's badges or explored questions.
   const choice=equipped;
   load();
-  equipped=choice;
+  if(changeBadge)equipped=choice;
   localStorage.setItem(storageKey,JSON.stringify({drawn,repaired,equipped,explored:[...explored]}));
   persisted=true;
  }catch{persisted=false}
@@ -575,26 +715,18 @@ function totals(){
  return [...chapter,[done.size,1],[done.size,100],[islands.size,7],[explored.size,10],[progress.labs.length,6],
     [Number(drawn),1],[Number(repaired),1],[progress.treasures,1],[done.size,bank.length]];
 }
-function announce(ids){
- const box=document.querySelector('dialog.study[open]')||document.body;
- document.querySelector('.pinToast')?.remove();clearTimeout(timer);
- const note=document.createElement('div');note.className='pinToast';note.setAttribute('role','status');
- const i=ids.at(-1);
- note.innerHTML=badge(i)+'<span>解锁成就<b>'+medals[i][0]+(ids.length>1?' 等 '+ids.length+' 枚':'')+'</b></span>';
- box.append(note);
- timer=setTimeout(()=>note.remove(),2450);
-}
 function update(silent=false){
  if(!bank)return;
  const unlocked=totals().map(([v,n])=>v>=n);
- const added=order.filter(i=>unlocked[i]&&!known[i]);
+ const earned=!silent&&unlocked.some((v,i)=>v&&!known[i]);
  known=unlocked;
  if(!known[equipped])equipped=-1;
  const n=known.filter(Boolean).length;
  const button=document.querySelector('#medalCase');
  button.innerHTML=badge(equipped<0?15:equipped)+'<span>成就<small>'+n+'/16</small></span>';
  button.title=(equipped<0?'我的成就':'佩戴中 · '+medals[equipped][0])+' · 已获得 '+n+' 枚';
- if(!silent&&added.length)announce(added);
+ if(silent)refreshGallery?.();
+ else if(earned)button.querySelector('.pinArt')?.classList.add('pinEarned');
 }
 function event(kind,key){
  if(!bank)return;
@@ -612,11 +744,10 @@ window.addEventListener?.('storage',e=>{
 function gallery(){
  const d=showDialog('橘港成就馆','trophyRoom','<div class="caseContents"></div>');
  const body=d.querySelector('.caseContents');
- const counts=totals();
  let selected=equipped>=0?equipped:order.find(i=>known[i])??7;
  let filter='all';
  function render(){
-  const n=known.filter(Boolean).length;
+  const counts=totals(),n=known.filter(Boolean).length;
   const still=bank.filter(q=>!explored.has(q.key));
   const open=known[selected],pair=counts[selected],active=equipped===selected;
   const rate=v=>Math.min(100,v[0]*100/v[1]);
@@ -635,14 +766,24 @@ function gallery(){
    }).join('')}</div></div>
    ${still.length?'<button data-try>探索新题 →</button>':'<strong>全图鉴完成！</strong>'}</div>
    ${window.CatManga?.cardButton()||''}
+   ${window.CatPuzzle?.door()||''}
+   ${window.CatTrail?.door()||''}
+   ${window.CatZoom?.door()||''}
+   ${window.CatLens?.door()||''}
    <div class="pinFilters">${[['all','全部'],['lit','已点亮'],['off','待解锁']].map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(filter===id)+'">'+name+'</button>').join('')}</div>
    <div class="pinGrid">${shown.map(i=>`<button data-pin="${i}" class="${known[i]?'':'dimmed'}" aria-pressed="${i===selected}" aria-label="${medals[i][0]}，${known[i]?'已获得':'未解锁'}">${badge(i)}<b>${medals[i][0]}</b><span>${i===equipped?'★ 佩戴中':known[i]?'✓ 已获得':Math.min(counts[i][0],counts[i][1])+' / '+counts[i][1]}</span></button>`).join('')}</div>
    ${shown.length?'':'<p class="pinHelp">'+(filter==='lit'?'先答对一题，拿到第一枚徽章吧。':'16 枚徽章已经集齐！')+'</p>'}
-   <p class="pinHelp">点徽章看条件。参与漫画问答、操作图表或给海盗猫分金币，就会留下这道题的足迹。${persisted?'进度保存在当前浏览器。':'当前浏览器无法保存新成就。'}</p>`;
+   ${persisted?'':'<p role="status" class="pinHelp">当前浏览器无法保存新成就。</p>'}`;
  }
+ refreshGallery=render;
+ d.addEventListener('close',()=>{if(refreshGallery===render)refreshGallery=null},{once:true});
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-zoom-album')){window.CatZoom.open();return;}
+  if(b.hasAttribute('data-l-album')){window.CatLens.open('',b);return;}
   if(b.hasAttribute('data-open-album')){window.CatManga?.album();return;}
+  if(b.hasAttribute('data-trail-album')){window.CatTrail.album();return;}
+  if(b.hasAttribute('data-puzzle-album')){window.CatPuzzle.album();return;}
   if(b.hasAttribute('data-try')){
    const fresh=bank.filter(q=>!explored.has(q.key));
    const touched=new Set([...explored].map(k=>Number(k.split('-')[0])));
@@ -651,7 +792,7 @@ function gallery(){
   }
   if(b.hasAttribute('data-wear')){
    if(!known[selected])return;
-   equipped=equipped===selected?-1:selected;save();update(true);
+   equipped=equipped===selected?-1:selected;save(true);update(true);
   }else if(b.dataset.filter){
    filter=b.dataset.filter;
    selected=order.find(i=>filter==='all'||known[i]===(filter==='lit'))??selected;

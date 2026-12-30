@@ -75,24 +75,28 @@ function map(){
    const n=c*4+i,m=getLevel(n);
    return '<button data-go="'+n+'" class="leveltile '+(idx===n?'here':'')+'"><span><b>'+pad(n+1)+'</b>'+stars(n)+'</span><strong>'+m.title+'</strong><small>'+m.topic+'</small></button>';
  }).join('')+'</div></section>').join('');
- dialog('关卡地图',sections+'<p class="fine">可以自由选关。每关通过后，换一组条件再赢一颗星。</p>','large');
+ dialog('关卡地图',sections,'large');
 }
 function trophy(){
  const full=completed()===12;
  const title=save.done.length===24?'实战台大师':full?'橘港交易员':'实习交易员';
  const b=chapters.map((_,c)=>'<div class="medal '+(chapterCount(c)===4?'got':'')+'">'+sprite(symbols[c])+'<b>'+badges[c]+'</b><span>'+chapterCount(c)+' / 4 关</span></div>').join('');
- dialog('我的工牌','<div class="medals"><div class="portrait">'+sprite('cat')+'</div><h3>'+title+'</h3><p>通关 '+completed()+' / 12　 ·　星星 '+save.done.length+' / 24</p><div class="badgeRow">'+b+'</div><p>'+(save.done.length===24?'所有挑战完成！阿橘把交易所的钥匙交给了你。':full?'已经独立上岗！集齐 24 颗星，成为实战台大师。':'每通过一章就能领到徽章，完成 12 关就可以独立上岗。')+'</p></div><button class="primary" data-action="unfinished">'+(save.done.length===24?'回到交易所':full?'继续加星':'去下一道未通关')+icon('right')+'</button>');
+ dialog('我的工牌','<div class="medals"><div class="portrait">'+sprite('cat')+'</div><h3>'+title+'</h3><p>通关 '+completed()+' / 12　 ·　星星 '+save.done.length+' / 24</p><div class="badgeRow">'+b+'</div></div><button class="primary" data-action="unfinished">'+(save.done.length===24?'回到交易所':full?'继续加星':'去下一道未通关')+icon('right')+'</button>');
+}
+function shortReview(n,b,proof){
+ const id='trade-'+(n+(b?12:0));
+ return window.CatPlainView?.review(id,proof,'explain')||'<p class="explain">'+proof+'</p>';
 }
 function notes(){
  const entries=chapters.map((name,c)=>{
    const list=Array.from({length:4},(_,j)=>c*4+j).filter(n=>has(n)).map(n=>{
      const m=getLevel(n);
-     const entry=b=>{const l=getLevel(n,b);return '<div class="entry"><p>'+l.story+l.task+'</p><p class="explain">'+l.explain+'</p><button class="smallbtn" data-go="'+n+'" data-bonus="'+Number(b)+'">'+(b?'重玩加星':'重玩本关')+icon('right')+'</button></div>';};
+     const entry=b=>{const l=getLevel(n,b);return '<div class="entry"><p>'+l.story+l.task+'</p>'+shortReview(n,b,l.explain)+'<button class="smallbtn" data-go="'+n+'" data-bonus="'+Number(b)+'">'+(b?'重玩加星':'重玩本关')+icon('right')+'</button></div>';};
      return '<details><summary>'+pad(n+1)+'　'+m.title+' · '+m.topic+'</summary>'+entry(false)+(has(n,true)?'<h4>加星挑战</h4>'+entry(true):'')+'</details>';
    }).join('');
    return list?'<h3>'+name+'</h3>'+list:'';
  }).join('');
- dialog('交易笔记','<p class="intro">'+(completed()?'完成的关卡会把推导留在这里，点开标题就能复习。':'阿橘在扉页上留了一行字。<br>“记下你为什么这么报价，下一船货到时再翻一翻。”<br>通过第一关，就能在这里看到完整推导。')+'</p>'+entries+'<details class="source"><summary>关于这本笔记</summary><p>关卡取材于 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews，涵盖第 4 章概率论、第 5 章随机过程和第 6 章期权定价。场景与练习均为原创。</p><p>港口只收游戏币。鱼市按长期均值报价，对冲台使用简化的无摩擦市场模型。本游戏用于数学学习。</p><p>进度保存在当前浏览器，清除站点数据会丢失存档。</p></details>','journal');
+ dialog('交易笔记',(entries||'<p>还没有通关笔记。</p>')+'<details class="source"><summary>关于这本笔记</summary><p>关卡取材于 Xinfeng Zhou 的 A Practical Guide to Quantitative Finance Interviews，涵盖第 4 章概率论、第 5 章随机过程和第 6 章期权定价。场景与练习均为原创。</p><p>港口只收游戏币。鱼市按长期均值报价，对冲台使用简化的无摩擦市场模型。本游戏用于数学学习。</p><p>进度保存在当前浏览器，清除站点数据会丢失存档。</p></details>','journal');
 }
 let idx,bonus,mode,L,policy,vals,samples;
 function clearStats(){samples={n:0,sum:0,hits:0,lit:0,counts:[0,0,0],last:null};}
@@ -110,7 +114,7 @@ function render(){
  header();route();
  const chip=bonus?'加星挑战':'第 '+pad(idx+1)+' 关';
  const scene='<section class="scene"><div class="sceneArt" aria-hidden="true"><i></i><i></i><i></i></div><div class="bubble"><b class="speaker">'+icon('paw')+' 阿橘</b><p>'+L.story+'<strong>'+L.task+'</strong></p></div></section>';
- const head='<div class="deskhead"><span class="leveltag '+(bonus?'bonus':'')+'">'+chip+'</span><h1>'+L.title+'</h1><span class="topic">'+L.topic+'</span><div class="tools">'+(has(idx)?'<button class="toggle" data-action="variant">'+sprite('star')+(bonus?'主线':'加星')+'</button>':'')+'<button class="hint" data-action="hint">'+sprite('bulb')+'提示</button></div></div>';
+ const head='<div class="deskhead"><span class="leveltag '+(bonus?'bonus':'')+'">'+chip+'</span><h1 title="'+L.topic+'">'+L.title+'</h1><div class="tools">'+(has(idx)?'<button class="toggle" data-action="variant">'+sprite('star')+(bonus?'主线':'加星')+'</button>':'')+'<button class="hint" data-action="hint">'+sprite('bulb')+'提示</button></div></div>';
  const panel=mode===0?marketPanel():mode===1?walkPanel():hedgePanel();
  const control=mode===2?hedgeControls():isPolicy()?policyControls():quoteControls();
  const label=mode===2?'验证持仓':isPolicy()?'执行策略':isProb()?'提交概率':'提交报价';
@@ -121,7 +125,7 @@ function render(){
 function marketPanel(){
  const cards=L.x.map((v,j)=>'<div class="fish fish'+j+'"><div class="fishPic">'+sprite('fish'+j)+'</div><div class="fishname">'+L.names[j]+'</div>'+
  (L.i===1?'<div class="value">亮灯 '+pc(L.glow[j])+'</div>':'<div class="value">'+sprite('coin')+'<b>'+v+'</b> 币</div>')+
- '<span class="prob">'+pc(L.p[j])+'</span></div>').join('');
+ '<span class="prob">'+(L.i===1?'占比 ':'')+pc(L.p[j])+'</span></div>').join('');
  return '<div class="fishrow">'+cards+'</div>'+experimentBar(['试开一箱','查一箱','试开两箱','试捞一次'][L.i]);
 }
 function experimentBar(text){
@@ -196,7 +200,7 @@ function hedgePanel(){
  const held=idx===11;
  return '<div class="ledger"><h3>'+sprite('fish0')+' 今日鱼价 <b>'+L.spot+' 币 / 箱</b></h3><table><thead><tr><th>明日行情</th><th>涨至 '+L.up+' 币</th><th>跌至 '+L.down+' 币</th></tr></thead><tbody>'+
  (held?'<tr><td>已有合约</td><td>'+L.upBase+'</td><td>'+L.downBase+'</td></tr>':'')+
- '<tr><td>目标 (币)</td><td>'+L.upTarget+'</td><td>'+L.downTarget+'</td></tr><tr><td>组合 (币)</td><td id="up"></td><td id="down"></td></tr></tbody></table><div class="cost">今日调仓成本 <b id="cost"></b></div></div><div class="rules">'+Hedge.rules+'</div>';
+ '<tr><td>目标 (币)</td><td>'+L.upTarget+'</td><td>'+L.downTarget+'</td></tr><tr><td>组合 (币)</td><td id="up"></td><td id="down"></td></tr></tbody></table><div class="cost">今日调仓成本 <b id="cost"></b></div></div><details class="tradeRules"><summary>交易规则</summary><p class="rules">'+Hedge.rules+'</p></details>';
 }
 function hedgeControls(){return '<div class="pair">'+slider('qty','现货','箱',L.qty)+slider('cash','现金','币',L.cash)+'</div>';}
 function updateHedge(){
@@ -206,11 +210,22 @@ function updateHedge(){
  }
  el('cost').textContent=fmt(r.cost)+' 币';
 }
-function changed(){el('feedback').hidden=true;if(mode===2)updateHedge();else if(mode===0&&samples.n)updateExperiment();}
+function changed(){
+ el('feedback').hidden=true;
+ const cell=$('.policy [aria-invalid]');
+ if(cell){cell.removeAttribute('aria-invalid');cell.removeAttribute('aria-describedby');}
+ if(mode===2)updateHedge();else if(mode===0&&samples.n)updateExperiment();
+}
 function submit(){
  const result=mode===2?Hedge.check(L,vals.qty,vals.cash):engines[mode].check(L,isPolicy()?policy:vals.quote);
  if(!result.ok){
-  chime('try');const f=el('feedback');f.hidden=false;f.textContent=result.feedback;
+  chime('try');const f=el('feedback');f.hidden=false;
+  if(window.CatPlainView)f.innerHTML=window.CatPlainView.feedback(result.feedback,'trade-'+(idx+(bonus?12:0)));
+  else f.textContent=result.feedback;
+  if(result.cell){
+   const cell=$('[data-policy="'+result.cell.join(',')+'"]');
+   cell.setAttribute('aria-invalid','true');cell.setAttribute('aria-describedby','feedback');
+  }
   if(f.getBoundingClientRect().bottom>innerHeight-8)f.scrollIntoView({block:'nearest'});
   return;
  }
@@ -219,17 +234,19 @@ function submit(){
  if(!already){save.done.push(idx+(bonus?12:0));persist();}
  header();route();
  if(!$('.toggle'))$('.tools').insertAdjacentHTML('afterbegin','<button class="toggle" data-action="variant">'+sprite('star')+'加星</button>');
- const reward=save.done.length===24?'集齐 24 颗星，成为实战台大师！':(!already&&!bonus&&chapterCount(mode)===4?'获得徽章 · '+badges[mode]:already?'这关已经拿到过星星啦。':'获得 1 颗星，推导已记入交易笔记。');
+ const reward=already?'':save.done.length===24?'实战台大师':!bonus&&chapterCount(mode)===4?badges[mode]:'＋1';
  const tag=mode===2?'无套利价 '+fmt(L.price)+' 币':isPolicy()?'最优均值 '+L.best+' 币':isProb()?'报价 '+L.answer+'%':'公平价 '+L.answer+' 币';
  const next=save.done.length===24||idx===11||(!bonus&&completed()===12);
- const explain=L.explain.replace(/。(?=持仓|按跌价|组合|相邻两格|总共 5 段)/g,'。\n');
+ const explain=L.explain;
  dialog(bonus?'加星成功！':mode===1?'航线算准了！':mode===2?'对冲成功！':'成交啦！',
- '<div class="won">'+sprite('star')+'<div><strong>'+tag+'</strong><p>'+reward+'</p></div></div><h3>阿橘的复盘 · '+L.topic+'</h3><p class="explain">'+explain+'</p><div class="rowbuttons">'+
+ '<div class="won"><strong>'+tag+'</strong>'+(reward?'<span>'+sprite('star')+reward+'</span>':'')+'</div><h3>'+L.topic+'</h3>'+shortReview(idx,bonus,explain)+'<div class="rowbuttons">'+
  (!bonus?'<button class="secondary" data-action="variant">'+sprite('star')+'加星挑战</button>':'')+
  '<button class="primary" data-action="'+(next?'trophy':'next')+'">'+(next?'查看工牌':idx%4===3?'下一章':'下一关')+icon('right')+'</button></div>','result');
 }
 function hint(){
- dialog('阿橘的提示','<p class="explain">'+L.hint+'</p><p class="fine">'+(mode===2?'先调现货，再调现金。两列的组合值都会实时更新。':isPolicy()?'点「留下」或「放回」切换选择。改变策略后，试捞统计会重新开始。':mode===0&&L.i===1?'鱼卡右上角是各自的出现概率。亮灯率是已知这种鱼时，灯亮的概率。':'可以多模拟几次找感觉。样本均值会波动，通关看理论值。')+'</p><button data-action="close" class="primary">再试试'+icon('right')+'</button>');
+ const key='trade-'+(idx+(bonus?12:0));
+ const steps=window.CatPlainView?.hint({key,hint:L.hint})||L.hint;
+ dialog('阿橘的提示','<div class="cpTradeHint">'+steps+'</div><button data-action="close" class="primary">再试试'+icon('right')+'</button>');
 }
 function unfinished(){
  const b=completed()===12;

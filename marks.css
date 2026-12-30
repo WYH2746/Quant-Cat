@@ -1,0 +1,124 @@
+/* 小铃带读. Marks are inline even when a formula crosses a line break. */
+.mkLine{display:flex;align-items:center;gap:14px}
+.mkLine .miniTrack{flex:auto;min-width:0}
+.mkLaunch,.mkBar,.mkBar>div,.mkAsk,.mkChoices,.mkControls,.mkStart{display:flex;align-items:center;gap:9px}
+.mkCat{position:relative;display:block;isolation:isolate;width:72px;aspect-ratio:1;flex:none;overflow:hidden;border-radius:18px;box-shadow:0 0 0 2px #ffde8a,0 4px #573a40;background:#fff3cf}
+.mkCat:before{content:"";position:absolute;inset:-1%;background:url(reader.webp) 0 0/200% 300% no-repeat}
+.mkFace1:before{background-position:100% 0}
+.mkFace2:before{background-position:0 50%}
+.mkFace3:before{background-position:100% 50%}
+.mkFace4:before{background-position:0 100%}
+.mkFace5:before{background-position:100% 100%}
+button.mkLaunch,dialog.study button.mkLaunch{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;white-space:nowrap;font-size:15px;color:#bbffea;min-height:40px;border:1.5px solid #71c7ad;border-radius:10px;background:#174c53;font-weight:750;box-shadow:0 2px 0 #0d2436;cursor:pointer}
+.mkLaunch .mkCat{width:30px;border-radius:6px;box-shadow:none}
+button.mkLaunch.mkStar,button.mkLaunch[aria-expanded=true],dialog.study button.mkLaunch[aria-expanded=true]{border-color:#ffce81;background:#573c43;color:#ffda89}
+.mkInvite{margin-top:8px}
+dialog.study .readBody>.promptBox:has(.markDesk){max-height:none;overflow:visible}
+.markDesk{--paper:#fff7e6;--text:#25314a;position:relative;color:var(--text);background:radial-gradient(circle,#e1b7804d 1px,transparent 1.4px) 0 0/10px 10px,#ffedcb;line-height:1.65;border:2px solid #f1c37a;box-shadow:0 4px 0 #835143;border-radius:17px;overflow-anchor:none;min-width:0;overflow-wrap:anywhere}
+.promptBox .markDesk{margin:10px 0 7px}
+.markDesk,.markDesk *{box-sizing:border-box}
+.markDesk button,dialog.study .markDesk button{font-family:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:7px 13px;min-height:40px;line-height:1.42;border:1.5px solid #c9a770;font-size:15px;border-radius:10px;color:#613822;background:#fffaf1;min-width:0;overflow-wrap:anywhere}
+.markDesk :is(button,.mkPart):focus-visible,dialog.study .markDesk :is(button,.mkPart):focus-visible{outline:3px solid #0d5c84;outline-offset:2px}
+.markDesk [tabindex="-1"]:focus-visible,dialog.study .markDesk [tabindex="-1"]:focus-visible{outline:none}
+.mkBar{justify-content:space-between;border-radius:14px 14px 0 0;background:#155452;color:#dcf7e6;padding:9px 13px}
+.mkBar>div{gap:3px;background:#103d44;border-radius:10px;padding:3px}
+.markDesk .mkBar button,dialog.study .markDesk .mkBar button{background:none;color:#cdf5ed;border:none;font-size:15px;min-height:35px;line-height:1.2;border-radius:8px;padding:6px 12px}
+.markDesk .mkBar button[aria-pressed=true],dialog.study .markDesk .mkBar button[aria-pressed=true]{background:#ffdf91;color:#492f2b;box-shadow:0 2px 0 #976237}
+.markDesk .mkBar button:focus-visible,dialog.study .markDesk .mkBar button:focus-visible{outline-color:#ffd77f}
+.markDesk .mkBar button[data-mark-close],dialog.study .markDesk .mkBar button[data-mark-close]{padding:5px 7px;background:#226665;font-size:14px}
+.mkAsk{gap:19px;margin:16px 17px 15px 19px}
+.mkAsk>div{flex:1;position:relative;min-width:0;background:#fffdfa;border:2px solid #513943;border-radius:17px;box-shadow:0 3px 0 #cf9566;padding:9px 15px;line-height:1.55}
+.mkAsk>div:before{position:absolute;top:calc(50% - 7px);left:-8px;content:"";width:12px;height:12px;background:#fffdfa;border-left:2px solid #513943;border-top:2px solid #513943;transform:rotate(-45deg)}
+.mkAsk small,.markDesk small[data-mark-score]{color:#724335;font-size:14px;font-weight:600}
+.mkAsk small{display:block;color:#176459}
+.mkAsk b{display:block;font-size:18px;color:#32283d;position:relative}
+.markDesk .question,dialog.study .promptBox .markDesk>p{color:var(--text);margin:0 13px;padding:12px 16px 15px;box-shadow:0 2px 0 #cb9e60;border:1px solid #f2ce94;border-radius:12px;background:var(--paper);font-size:18px;font-weight:600;line-height:2.05;letter-spacing:.015em;white-space:pre-line;overflow-wrap:anywhere}
+.mkTone0{--mkInk:#174c66;--mkPale:#bfeaf8;--mkEdge:#4685a7}
+.mkTone1{--mkInk:#713414;--mkPale:#ffda92;--mkEdge:#c0692c}
+.mkTone2{--mkInk:#553068;--mkPale:#e9d3ff;--mkEdge:#9661b0}
+.mkPart{display:inline;color:var(--mkInk);border-radius:5px;padding:.12em .13em .08em;background:var(--mkPale);border-bottom:2px solid var(--mkEdge);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mkPart[role=button]{cursor:pointer;touch-action:manipulation}
+.mkLead{white-space:nowrap}
+.mkLead:before,.mkCovered:before{content:attr(data-num);font-weight:bold;margin-right:.1em;white-space:nowrap}
+.mkFound{background:#c6f3d8;color:#095c42;border-color:#248067}
+.mkFound .mkLead:before{content:'✓' attr(data-num)}
+.mkOther:not(.mkCovered){background:#ffd3c8;border-color:#b24827;color:#7a291e}
+.mkCovered [hidden]{display:none!important}
+.mkCovered{display:inline-block;min-width:3.25em;line-height:1.5;text-align:center;background:#eee8dd;color:#695b52;border-color:#ab9381}
+.mkWanted{background:#ffda7e;color:#652711;border:2px dashed #9e4d1d;box-shadow:0 0 0 3px #ffdd9d;padding:.03em .25em}
+.mkAfter{padding:13px 14px 14px}
+.mkChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
+.markDesk .mkChoices button,dialog.study .markDesk .mkChoices button{min-height:43px;padding:8px 9px;font-size:16px;border:1.5px solid var(--mkEdge,#64a99d);color:var(--mkInk,#155652);background:var(--mkPale,#eefffa);box-shadow:0 2px 0 var(--mkEdge,#64a99d)}
+.markDesk .mkChoices button.mkMissed,dialog.study .markDesk .mkChoices button.mkMissed{background:#ffdfd3;color:#7c2b21;border-color:#ba5334;box-shadow:0 2px #ba5334}
+.mkReply,.mkStart{padding:12px 14px;border:1.5px solid #72aa8d;border-radius:11px;color:#184039;background:#edfcef;line-height:1.6;font-size:16px}
+.mkReply b,.mkReply span,.mkStart b,.mkStart span{display:block}
+.mkReply b{color:#06564d}
+.mkMiss{margin-top:13px;color:#673426;background:#fff2e9;border-color:#d48461}
+.mkMiss b{color:#98351f}
+.mkControls:has([data-mark-help]){justify-content:flex-end}
+.mkControls{margin-top:11px;justify-content:space-between;flex-wrap:wrap}
+.markDesk button.mkGo,dialog.study .markDesk button.mkGo{margin-left:auto;background:#155c54;color:#fff9e5;border:2px solid #206358;box-shadow:0 2px #0b393c}
+.mkNotes{display:grid;gap:8px}
+.mkNotes>div{display:grid;grid-template-columns:32% 1fr;gap:12px;align-items:center;background:#fff9eb;border:1px solid #dcc69f;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6;color:#432e36}
+.mkNotes b{background:var(--mkPale);color:var(--mkInk);border-radius:7px;display:block;padding:4px 7px}
+.mkStart{display:flex;gap:14px;margin:12px 0 0}
+.mkStart b{color:#075e55}
+.markDesk .mkStart button,dialog.study .markDesk .mkStart button{background:#d3f4e5;color:#125a4d;border-color:#529781;margin-top:7px;padding:5px 10px;font-size:14px;min-height:36px}
+dialog.study .promptBox .mkScratch{display:block;margin:5px 0 6px;background:#ffefc7;color:#582e27;padding:7px 9px;border-radius:7px;font-size:15px;line-height:1.5}
+.mkStart .mkCat{width:53px;border-radius:11px}
+.markDesk small[data-mark-score]{margin-top:10px;display:block;font-size:13px;color:#6d4834}
+@media (hover:hover){
+ .markDesk button:hover,.mkLaunch:hover,.mkPart[role=button]:hover{filter:brightness(1.04);outline:2px solid #df8858;outline-offset:1px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .mkAsk .mkCat{animation:mkPop .25s ease-out}
+ @keyframes mkPop{0%{transform:scale(.92) rotate(-5deg)}70%{transform:scale(1.06) rotate(2deg)}100%{transform:none}}
+}
+@media(max-width:720px){
+ .mkLine{gap:8px}
+ .mkLine .miniTrack{gap:6px}
+ button.mkLaunch,dialog.study button.mkLaunch{font-size:14px;min-height:37px;padding:4px 8px 4px 5px;gap:5px}
+ .mkLaunch .mkCat{width:27px}
+ .mkAsk{gap:12px;margin:12px}
+ .mkAsk .mkCat{width:56px;border-radius:13px}
+ .mkAsk>div{padding:8px 10px;border-radius:12px}
+ .mkAsk b{font-size:16px}
+ .mkAsk small{font-size:13px}
+ .markDesk .question,dialog.study .promptBox .markDesk>p{font-size:16px;line-height:2.05;padding:9px 11px;margin:0 8px}
+ .mkAfter{padding:10px 9px 12px}
+ .mkChoices,.mkControls,.mkBar{gap:7px}
+ .markDesk button,dialog.study .markDesk button,.markDesk .mkChoices button,dialog.study .markDesk .mkChoices button{font-size:14px;padding:6px 8px}
+ .mkReply,.mkStart{font-size:15px;padding:10px}
+ .mkNotes>div{padding:8px;grid-template-columns:1fr;gap:6px;font-size:14px}
+ .mkNotes b{justify-self:start}
+ .mkWords{grid-template-columns:1fr;gap:8px}
+ .mkWords button{font-size:15px!important}
+ .mkStart{gap:10px}
+ .mkStart .mkCat{width:42px}
+ .mkBar{padding:7px 8px}
+ .markDesk .mkBar button,dialog.study .markDesk .mkBar button{font-size:14px;padding:6px 8px}
+ .markDesk .mkBar button[data-mark-close],dialog.study .markDesk .mkBar button[data-mark-close]{font-size:13px}
+ .mkControls button{flex:1 0 auto}
+ .mkControls button[data-mark-help]{flex:none}
+ .markDesk small[data-mark-score]{font-size:12px}
+}
+@media(max-width:400px){
+ .mkLine .miniTrack{font-size:12px;gap:5px}
+ .mkLine .miniTrack .sprite{display:none}
+ .markDesk .mkControls button,dialog.study .markDesk .mkControls button{font-size:13px;padding:5px 7px}
+ .mkAsk b{font-size:15px}
+ .mkBar>div{gap:2px}
+ .mkAsk .mkCat{width:48px}
+ .markDesk .mkBar button,dialog.study .markDesk .mkBar button{padding:5px 7px}
+ .mkLaunch .mkCat{width:24px}
+}
+@media(max-width:351px){
+ .mkLine .miniTrack{gap:4px}
+ button.mkLaunch,dialog.study button.mkLaunch{padding:3px 6px 3px 4px;font-size:13px}
+ .mkBar{padding:5px}
+ .mkAsk{margin:10px 8px 12px}
+ .markDesk .mkBar button,dialog.study .markDesk .mkBar button{font-size:13px;padding:5px 6px}
+ .mkStart{display:block}
+ .mkStart .mkCat{display:none}
+}
+

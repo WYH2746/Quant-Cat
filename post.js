@@ -503,13 +503,13 @@ const paw=`<svg class="mailPaw" viewBox="0 0 40 40" fill="currentColor" aria-hid
 const count=()=>earned.size+' / '+keys.length;
 function dock(){
  return `<button class="mailDoor" data-post="">
-  ${stamp(0)}<span><b>猫猫来信</b><small>${again.size?'上次没答对的还有 '+again.size+' 封':'换个条件，看看还能不能解出来'}</small></span>
-  <strong>${paw}${count()}</strong><i>拆信 ›</i></button>`;
+  ${stamp(0)}<span><b>猫猫来信</b></span>
+  ${earned.size?`<strong>${paw}${count()}</strong>`:''}</button>`;
 }
 function invite(key,compact=false){
  if(!known.has(key))return '';
  return `<button class="mailInvite ${compact?'inAlbum':''}" data-post="${key}">
-  ${stamp(ch(key))}<span><b>${compact?'换个条件再练':'收到'+senders[ch(key)]+'的来信'}</b>${compact?'':'<small>换个条件，再试试这招。</small>'}</span>
+  ${stamp(ch(key))}<span><b>${compact?'换个条件再练':'收到'+senders[ch(key)]+'的来信'}</b></span>
   <strong>${earned.has(key)?paw:''}${again.has(key)?'再试试':earned.has(key)?'再练':'拆信'} ›</strong></button>`;
 }
 function update(){
@@ -522,10 +522,538 @@ function update(){
  for(const el of document.querySelectorAll('[data-post-tab]'))el.classList.toggle('signed',earned.has(el.dataset.post));
 }
 window.addEventListener('storage',e=>{
- if(e.key===cache){if(persistent)again.clear();restore();update()}
+ if(e.key!==cache)return;
+ if(persistent)again.clear();
+ restore();update();
+ for(const d of document.querySelectorAll('dialog.mailDesk[open],dialog.stampBook[open]'))d.dispatchEvent(new Event('mail-sync'));
 });
 const chapterKeys=n=>keys.filter(k=>!n||ch(k)===n);
 const choose=items=>items.find(k=>again.has(k))||items.find(k=>!earned.has(k))||items[0];
+// By permanent exercise ID. Each caption points out the twist in the new letter.
+const twists={
+"1-1":"每晚能补两门",
+"1-2":"中奖能直接相乘吗？",
+"1-3":"向右更容易了",
+"1-4":"只揭开左边那枚",
+"1-5":"已知甲船准点",
+"2-1":"只剩两只投票",
+"2-2":"谁敢先戴冠？",
+"2-3":"三只猫传一盏灯",
+"2-4":"只听报日子的白爪",
+"2-5":"去掉鱼虾混搭",
+"2-6":"补点另一头后还要多久？",
+"2-7":"两称够查十颗吗？",
+"2-8":"这回只乘到六十",
+"2-9":"盯住各组第三名",
+"2-10":"星盘停在二",
+"2-11":"挖掉同一行的两头",
+"2-12":"骰子要摆全一百个号",
+"2-13":"守卫指向右门",
+"2-14":"箱子只能挂一把锁",
+"2-15":"红螺从偶数起步",
+"2-16":"灯泡不留余温了",
+"2-17":"三只猫来报数",
+"2-18":"两堆正面一起算",
+"2-19":"摸到蓝球以后",
+"2-20":"开场的灯已经亮了",
+"2-21":"十二张牌分三堆",
+"2-22":"这次只求两数之积",
+"2-23":"每枚偏重两克",
+"2-24":"给五次机会反推档数",
+"2-25":"红鱼干不够四条",
+"2-26":"最热情的猫碰遍全场",
+"2-27":"少一只猫围成圈",
+"2-28":"只量同格最远距离",
+"2-29":"先查取九枚的袋子",
+"2-30":"蓝色暗号报偶数",
+"2-31":"换成八开头的货号",
+"2-32":"要在两次内全变绿",
+"2-33":"拆到三堆就停手",
+"2-34":"开局已经有两张饼",
+"2-35":"四座岛里找起点",
+"2-36":"根号里改成三",
+"2-37":"三只猫里找赢家",
+"2-38":"只够拉一张票",
+"2-39":"第二称恰好平衡",
+"2-40":"这次只找亚军候选",
+"2-41":"金票多出两张",
+"2-42":"木条改占八格",
+"2-43":"关灯后还留着热",
+"2-44":"错把减四写成加四",
+"2-45":"拿到三枚钟面数字",
+"2-46":"改数全场握手次数",
+"2-47":"每格要凑四个标记",
+"2-48":"三袋只取十二枚",
+"2-49":"队尾报的是余零",
+"2-50":"最低点不止一处",
+"2-51":"开局添两颗红球",
+"2-52":"偏从标红的箱子摸",
+"2-53":"四位数也能交错加减",
+"2-54":"再添两排鱼筐",
+"2-55":"手里已经有两票",
+"2-56":"两根香烧完用时不同",
+"2-57":"失衡后只准再称一次",
+"2-58":"纸条是负数开头",
+"2-59":"九枚正面怎样平分？",
+"2-60":"允许重复开灯了",
+"2-61":"用和与平方和找船牌",
+"2-62":"两种重量查两箱",
+"2-63":"四种灯色补缺口",
+"2-64":"开局多添一枚币",
+"2-65":"六种帽色凑余一",
+"3-1":"转到 1/e 看切线",
+"3-2":"换成五和六比亮度",
+"3-3":"功率有了上限",
+"3-4":"分母也带余弦",
+"3-5":"只收一到二之间的星光",
+"3-6":"分子少了因子二",
+"3-7":"只放大截面的边长",
+"3-8":"改问中途车速",
+"3-9":"留负值，求平方的均值",
+"3-10":"两个坐标相乘",
+"3-11":"横条换竖条",
+"3-12":"只看第一象限",
+"3-13":"在一的左边估算",
+"3-14":"改看余弦漏掉的项",
+"3-15":"从四出发找根",
+"3-16":"第一箱的惩罚更重",
+"3-17":"温差再降到三分之一",
+"3-18":"起初已有七升水",
+"3-19":"重根和初速都变了",
+"3-20":"波浪不再共振",
+"3-21":"风和航道垂直",
+"3-22":"第三列末项多了一",
+"3-23":"两点拟合，仍过原点",
+"3-24":"余量指向下方",
+"3-25":"海图只沿横向错动",
+"3-26":"这回两边同向",
+"3-27":"增加第四台仪器",
+"3-28":"沿一条线抵消损失",
+"3-29":"消元后留意负号",
+"3-30":"已知 L，反求方差",
+"3-31":"输入只到 e",
+"3-32":"指数变成衰减项",
+"3-33":"对数平方遇上根号",
+"3-34":"沙带延伸到 e²",
+"3-35":"镜面多转十五度",
+"3-36":"两根管子半径减半",
+"3-37":"开车时间已知",
+"3-38":"灯带的光往中心收",
+"3-39":"底数转到负虚轴",
+"3-40":"连亏三季算剩余",
+"3-41":"从六米开始校正",
+"3-42":"只用两点间的割线",
+"3-43":"从平面换到岸线",
+"3-44":"初始密度换成五",
+"3-45":"船从负半轴出发",
+"3-46":"走到 e 看浓度",
+"3-47":"只问振动周期",
+"3-48":"外力改向，桅杆静止",
+"3-49":"试探直线还差常数",
+"3-50":"共同相关性升至 0.8",
+"3-51":"首行里减去 b",
+"3-52":"两次测量精度不同",
+"3-53":"右上角改成一百",
+"3-54":"反向模式会翻转吗？",
+"3-55":"让 X 和 Y 互不相关",
+"3-56":"只取正的噪声权重",
+"3-57":"给噪声加固定平移",
+"3-58":"旋转后看两个特征值",
+"3-59":"取前后各一秒",
+"3-60":"输入从零起步",
+"3-61":"二阶导数也为零",
+"3-62":"交换两次求导的次序",
+"3-63":"只保留一次项",
+"3-64":"从三次推到四次",
+"3-65":"第一条切线就水平",
+"3-66":"遇到二重根",
+"3-67":"给初速反推系数",
+"3-68":"靠行列式判断方向",
+"3-69":"截距也来凑新列",
+"3-70":"最右边不再取逆",
+"3-71":"三个独立特征方向",
+"3-72":"两座浮标负向联动",
+"3-73":"一路方差为零",
+"3-74":"只用两条对角线",
+"3-75":"换行后读主元",
+"3-76":"六行四列，只留三组",
+"3-77":"两边标准差都翻倍",
+"4-1":"只会一项的猫",
+"4-2":"打平也算阿橘赢",
+"4-3":"两张牌点数相同",
+"4-4":"头猫一定坐错",
+"4-5":"落点已知才选圆弧",
+"4-6":"不妨看剩下两枚",
+"4-7":"指定三红两蓝",
+"4-8":"六张里集齐五红",
+"4-9":"恰好两次跨两级",
+"4-10":"两猫搭档包办全套",
+"4-11":"前三名全进同一区",
+"4-12":"只许一顶帽子归主",
+"4-13":"三张贴纸两种图案",
+"4-14":"奇次幂跨过整数",
+"4-15":"平方后末位为六",
+"4-16":"开箱前不知内情",
+"4-17":"拿两枚金章才停",
+"4-18":"灯连亮了两次",
+"4-19":"异色才停，改数闪光",
+"4-20":"新的一投要最近",
+"4-21":"第三只才抽重",
+"4-22":"报价允许打平",
+"4-23":"只开两只空箱",
+"4-24":"从两条鱼一起出发",
+"4-25":"红贝出现时看袋里",
+"4-26":"已知首掷是正面",
+"4-27":"改问后手抽中辣签",
+"4-28":"已经排除两格",
+"4-29":"从空格连走两步",
+"4-30":"三支金签要分开",
+"4-31":"左边界不在零",
+"4-32":"新鸟连续选东船",
+"4-33":"只问前半程遇雾",
+"4-34":"至少五封附票",
+"4-35":"只有阿橘愿意等",
+"4-36":"第一刀位置固定",
+"4-37":"白等半小时之后",
+"4-38":"均值偏离零点",
+"4-39":"改算客流差",
+"4-40":"两绳只结一个环",
+"4-41":"两项之间改用加号",
+"4-42":"五枚六枚都能续开",
+"4-43":"看第二张金卡的位置",
+"4-44":"壶只能装一升半",
+"4-45":"已集齐其中三款",
+"4-46":"数没见过的款式",
+"4-47":"两处歇业负相关",
+"4-48":"比较最高和最低价",
+"4-49":"按先后重新排序",
+"4-50":"两只蟹碰面掉头",
+"4-51":"同时整除只给一次",
+"4-52":"先固定四分之一圈",
+"4-53":"两对外还剩一枚",
+"4-54":"第三阶不许落脚",
+"4-55":"四猫会，三猫缺",
+"4-56":"每轮重新抽对手",
+"4-57":"重号率要过半",
+"4-58":"船长专挑金箱开",
+"4-59":"新投掷能插到哪儿？",
+"4-60":"零或两道新回声",
+"4-61":"盯住最后一枚红贝",
+"4-62":"普通寿司会补回",
+"4-63":"两颗辣椒不相邻",
+"4-64":"加箱比减箱容易",
+"4-65":"十只鸟时数东船",
+"4-66":"随机时刻夹在哪段？",
+"4-67":"改看平方的方差",
+"4-68":"负相关也能对冲",
+"4-69":"四杯水挤进半升壶",
+"4-70":"只数单鱼篓",
+"4-71":"两船晚点至少重叠多少？",
+"4-72":"缺货率都为四成",
+"4-73":"末船晚过半小时",
+"4-74":"看最早亮的那盏灯",
+"4-75":"两竿都超过一米",
+"4-76":"重排后改看乘积",
+"4-77":"相邻泊位号差二",
+"4-78":"十五分钟至少两单",
+"4-79":"前两竿已落空",
+"4-80":"第四次才亮第二盏",
+"4-81":"米换厘米后的密度",
+"4-82":"比较两条曲线峰高",
+"4-83":"等到第二艘船",
+"4-84":"改看完好的比例",
+"4-85":"每次抽旗都放回",
+"4-86":"船和栈道都得换",
+"4-87":"白光避开首尾",
+"4-88":"同色还要分色调",
+"4-89":"减箱的机会更大",
+"4-90":"已知时间不超过五",
+"4-91":"按重量的平方收购",
+"4-92":"两本账共享变量",
+"4-93":"雾天箱数固定",
+"4-94":"三池都在上半段",
+"4-95":"两颗珠子分守两端",
+"4-96":"两只外侧蟹的坐标和",
+"5-1":"雾天起算，隔天看晴",
+"5-2":"甲港还有回程吗？",
+"5-3":"向上机会变成六成",
+"5-4":"一金对连续两银",
+"5-5":"红灯已经亮过一秒",
+"5-6":"红后只等一蓝",
+"5-7":"蓝灯概率改成六成",
+"5-8":"先等到哪组三拍灯号？",
+"5-9":"第一枚抄第二枚",
+"5-10":"每步改走两格",
+"5-11":"从第二格走到桥头",
+"5-12":"收工那网也留下",
+"5-13":"四只猫排队找零",
+"5-14":"绿灯只有三分之一",
+"5-15":"从头等三次红灯",
+"5-16":"南港后程半价",
+"5-17":"拒绝后只剩一次",
+"5-18":"最后一局定押注",
+"5-19":"只剩一次清零风险",
+"5-20":"够两币就走，允许超出",
+"5-21":"一红一黑可随时停",
+"5-22":"已知位置，改求标准差",
+"5-23":"同一时刻取三次方",
+"5-24":"已知先正，改问后负",
+"5-25":"正负边界不对称",
+"5-26":"九秒内曾到过六",
+"5-27":"高度翻倍看中位数",
+"5-28":"从二出发先碰左端",
+"5-29":"负漂移下先碰上界",
+"5-30":"顺流中回到负二",
+"5-31":"时刻一已知读数",
+"5-32":"四次幂的漂移项",
+"5-33":"六点对连续奇数",
+"5-34":"连续四红等得久吗？",
+"5-35":"起手已经连出两红",
+"5-36":"蓝红对连续两红",
+"5-37":"五色浮标只留一种",
+"5-38":"已知全红再推首轮",
+"5-39":"最后一次需要看未来吗？",
+"5-40":"停下后把位置平方",
+"5-41":"冰柜开局有存货",
+"5-42":"已知走回原位",
+"5-43":"离三连绿只差一次",
+"5-44":"四拍首尾同色",
+"5-45":"手续费和整桶限制",
+"5-46":"拒绝后还有两次机会",
+"5-47":"反推开赛前的本金",
+"5-48":"找最早能停的门槛",
+"5-49":"只剩一红两黑",
+"5-50":"所有时刻共用同一个 Z",
+"5-51":"指数里改乘负二",
+"5-52":"从首次到达概率求密度",
+"5-53":"两端距离同时变三倍",
+"5-54":"漂移与噪声都乘二",
+"5-55":"读数同分布就够吗？",
+"5-56":"四次幂再补时间项",
+"5-57":"连续两天留在西港",
+"5-58":"首次回港要几步？",
+"5-59":"失败要绕道乙区",
+"5-60":"给每步扣掉平均位移",
+"5-61":"加上三步的期限",
+"5-62":"先看风向再决定",
+"5-63":"两队还差的胜场不同",
+"5-64":"只算两段重叠的时间",
+"5-65":"寻找非零的指数系数",
+"5-66":"有漂移的读数再平方",
+"6-1":"只把波动率调低",
+"6-2":"从看跌反推看涨",
+"6-3":"等待行权能省多少？",
+"6-4":"一张多头对三张空头",
+"6-5":"负 Gamma 看时间项",
+"6-6":"股价等于行权款现值",
+"6-7":"先碰零再回升？",
+"6-8":"这回问下跌权重",
+"6-9":"对数坐标下相加",
+"6-10":"升到三倍时才付钱",
+"6-11":"倒数支付延长期限",
+"6-12":"看跌券旁已有七股",
+"6-13":"平值看跌接近到期",
+"6-14":"原有对冲还差几股？",
+"6-15":"只剩一个月",
+"6-16":"时间缩到九分之一",
+"6-17":"利率归零再看行权款",
+"6-18":"只剩二阶价格效应",
+"6-19":"波动率下降四个百分点",
+"6-20":"两张券期限不同",
+"6-21":"两次涨幅都为四个百分点",
+"6-22":"密度还要乘贴现因子",
+"6-23":"终价在两档之间",
+"6-24":"到期还要扣掉买价",
+"6-25":"不超过门槛才付钱",
+"6-26":"每档只取四分之一张",
+"6-27":"换算成 A 股的股数",
+"6-28":"两股完全负相关",
+"6-29":"波动相差三倍",
+"6-30":"覆盖九成九的日子",
+"6-31":"两船遇同一场风暴",
+"6-32":"收益率下调并计入凸性",
+"6-33":"减去一张浮息债",
+"6-34":"利率会变，路径已知",
+"6-35":"已知贴现和终价的协方差",
+"6-36":"改问瞬时方差",
+"6-37":"固定时间只调利率",
+"6-38":"同日到期换行权价",
+"6-39":"股价为零，期限不同",
+"6-40":"先扣掉分红现值",
+"6-41":"检查美式价格区间",
+"6-42":"低于行权价时还股",
+"6-43":"股价已归零，允许早行权",
+"6-44":"两档看跌都在价内",
+"6-45":"对冲后净值为负",
+"6-46":"从今天推明年的均值",
+"6-47":"扣分红后两项相等",
+"6-48":"整股限制下凑份数",
+"6-49":"过线后固定付十币",
+"6-50":"波动翻倍，时间减半",
+"6-51":"方差率恰为利率两倍",
+"6-52":"负 Rho 遇上降息",
+"6-53":"两项密度比",
+"6-54":"改成卖出看跌",
+"6-55":"用现金补齐净值",
+"6-56":"买看涨并卖看跌",
+"6-57":"虚值看涨临近到期",
+"6-58":"几乎必行权的看涨",
+"6-59":"合并波动和时间损益",
+"6-60":"两张券遇上波动率下降",
+"6-61":"按行权价从低到高读",
+"6-62":"斜率递减，比较中点",
+"6-63":"用股票覆盖整段价差",
+"6-64":"补上区间右边",
+"6-65":"固定奖金提高三倍",
+"6-66":"给净收反推两档份数",
+"6-67":"两股终价同时乘三",
+"6-68":"相关系数改为三分之一",
+"6-69":"收益率下降两基点",
+"6-70":"半年结算一次利息",
+"6-71":"持货收益超过成本",
+"6-72":"贴现因子与终价同向",
+"6-73":"先定远期利率波动",
+"6-74":"行权款现值高于股价",
+"6-75":"对照本币和外币利率",
+"6-76":"触及关口即刻支付",
+"6-77":"先消 Γ，再看 Δ",
+"6-78":"终价高过上端行权价",
+"6-79":"跌穿两档看跌",
+"6-80":"落在蝶式右半边",
+"6-81":"碰到门槛却没超过",
+"6-82":"行权款现值等于现价",
+"6-83":"波动率先换成方差",
+"6-84":"两股独立再看价格比",
+"6-85":"目标高于两队均值",
+"6-86":"只平均最差两次",
+"6-87":"换用两倍久期的债",
+"6-88":"只改一个常数够吗？",
+"7-1":"巡查量每轮乘三",
+"7-2":"连续两次异或同一个数",
+"7-3":"重复货号隔着一项",
+"7-4":"缺了平方项",
+"7-5":"用新均价反推旧价",
+"7-6":"只看最后一次插入",
+"7-7":"合并四层就停",
+"7-8":"排名紧挨着的数",
+"7-9":"禁止留在原位",
+"7-10":"读完五条时仍保留第二条",
+"7-11":"只找最重的箱子",
+"7-12":"亮暗边界已缩小",
+"7-13":"从左下角排除",
+"7-14":"算过的下标都记住",
+"7-15":"亏损日夹在两段盈利中",
+"7-16":"四十去掉最低位的一",
+"7-17":"两种左移再作差",
+"7-18":"硬币次数必须固定",
+"7-19":"混色重来，按枚计数",
+"7-20":"还得认出全好",
+"7-21":"看跌券只走三条路径",
+"7-22":"改看上四分位数",
+"7-23":"只问给定点的接受率",
+"7-24":"路径数缩到四分之一",
+"7-25":"两路收益完全反向",
+"7-26":"缩放之后再平移",
+"7-27":"只修正一半偏差",
+"7-28":"晴天在模拟中偏少",
+"7-29":"用三档估算曲率",
+"7-30":"数到的是圆外点",
+"7-31":"网格比值恰好一半",
+"7-32":"固定比值放大时间步",
+"7-33":"只用下一层的温度",
+"7-34":"翻倍后看耗时之比",
+"7-35":"前四张已经翻过",
+"7-36":"只计合并的开销",
+"7-37":"必须看到目标本身",
+"7-38":"换一个负数进寄存器",
+"7-39":"零系数也不跳过",
+"7-40":"窗口每次挪两格",
+"7-41":"从随机顺序估算挪动",
+"7-42":"两段船号轮流领先",
+"7-43":"总选最大的作基准",
+"7-44":"平局一律让甲在前",
+"7-45":"单留一箱先记两项",
+"7-46":"翻倍找到首次亮灯",
+"7-47":"从已知幂拼十三步",
+"7-48":"给出的是累计收益",
+"7-49":"前四位全都相同",
+"7-50":"用四十二号点灯",
+"7-51":"随机项恰好为零",
+"7-52":"负号只占四分之一",
+"7-53":"从单条方差算标准误",
+"7-54":"先平方再取平均",
+"7-55":"把同一批点再用一遍",
+"7-56":"把半年换成层数",
+"7-57":"只剩一个内部点",
+"7-58":"只把时间步长翻倍",
+"7-59":"四个半规模子任务",
+"7-60":"第十封有一半机会",
+"7-61":"长方表的最长查找路线",
+"7-62":"允许一天都不选",
+"7-63":"今天看不见明天",
+"7-64":"往负方向走一步",
+"7-65":"改求平均接受率",
+"7-66":"支付差偶尔跳到一",
+"7-67":"新旧各半，网格比值为一"
+};
+// Only the prompt and its hint belong on the original side of a comparison.
+// Leave the answer, solution and shuffled choices in the main exercise.
+let originals;
+function original(key){
+ if(!originals){
+  const seq=Array(islands.length).fill(0);
+  originals=new Map();
+  for(const {ch,q,hint,topic} of JSON.parse(document.getElementById('bank').textContent)){
+   originals.set(ch+'-'+(++seq[ch]),{q,hint,topic});
+  }
+ }
+ return originals.get(key);
+}
+function compare(d,box,key){
+ const manga=window.CatManga,i=ch(key),base=original(key);
+ if(!base||!manga)return;
+ const reply=box.querySelector('.mailExplain p'),anchor=reply.parentElement;
+ const strip=document.createElement('div');
+ strip.className='mailCompare';
+ const id=d.getAttribute('aria-labelledby')+'-pair';
+ const face=(who,mood)=>'<span class="mailPortrait">'+manga.face(who,mood)+'</span>';
+ strip.innerHTML=`<button type="button" data-mail-compare aria-controls="${id}" aria-expanded="false">
+    ${manga.seal(window.CatEpisodes[key][0])}<b>原题 ↔ 来信</b><span>看两格漫画</span>
+    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 7l6 6 6-6" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </button>
+   <div class="mailPair" id="${id}" hidden>
+    <article class="mailShot" aria-label="原题思路">
+     <div class="mailCue">${face(0,1)}<div>原题 · 阿橘<b>${html(base.topic)}</b></div></div>
+     <div class="mailSpeech"><p>${html(base.hint)}</p></div>
+     <details><summary>读原题题干</summary><p>${html(base.q)}</p></details>
+    </article>
+    <article class="mailShot" aria-label="来信解法">
+     <div class="mailCue">${face(i,3)}<div>来信 · ${senders[i]}<b>${html(twists[key]||'这回怎么想？')}</b></div></div>
+     <div class="mailSpeech"></div>
+     <details><summary>重读来信</summary><p>${html(deck[key][0])}</p></details>
+    </article>
+   </div>`;
+ const button=strip.querySelector('button'),panels=strip.querySelector('.mailPair');
+ const caption=button.querySelector(':scope > span:not(.inkToken)');
+ const speech=panels.querySelector('.mailShot:last-child .mailSpeech');
+ box.querySelector('.mailReply').after(strip);
+ button.onclick=()=>{
+  const show=panels.hidden;
+  panels.hidden=!show;
+  button.setAttribute('aria-expanded',String(show));
+  caption.textContent=show?'收起漫画':'看两格漫画';
+  // Move the single explanation rather than reading the same paragraph twice.
+  if(show)speech.append(reply);
+  else anchor.querySelector('b').after(reply);
+  const header=d.querySelector('.studyHeading'),rect=d.getBoundingClientRect();
+  const top=rect.top+(getComputedStyle(header).position==='sticky'?header.offsetHeight:0)+9;
+  const bottom=rect.bottom-12;
+  const start=(show?button:anchor).getBoundingClientRect().top;
+  const delta=strip.getBoundingClientRect().bottom-bottom;
+  if(start<top)d.scrollTop+=start-top;
+  else if(delta>0)d.scrollTop+=Math.min(delta,start-top);
+ };
+}
 function open(id){
  const fixed=known.has(id);
  let group=0,k=fixed?id:choose(keys),mode='all',pick=-1;
@@ -539,12 +1067,19 @@ function open(id){
   function paint(){
    const gold=islands.slice(1).filter((_,i)=>chapterKeys(i+1).every(key=>earned.has(key))).length;
    const lit=new Set([...earned].map(ch)).size;
-   pages.innerHTML=`<div class="stampLead">${stamp(0)}<div><b>阿橘的旅行邮册 · ${count()}</b><p>每座岛答对一封，就能点亮一张邮票。集齐全岛的邮戳，再加一枚金星！</p></div></div><div class="stampGrid">${islands.slice(1).map((label,i)=>{
+   pages.innerHTML=`<div class="stampLead">${stamp(0)}<div><b>阿橘的旅行邮册 · ${count()}</b><p>每岛首封答对得邮票，集齐全岛邮戳得金星。</p></div></div><div class="stampGrid">${islands.slice(1).map((label,i)=>{
     const n=i+1,ids=chapterKeys(n),got=ids.filter(k=>earned.has(k)).length;
     return `<button data-travel="${n}" class="${got===ids.length?'full':got?'lit':'waiting'}">${stamp(n)}<b>${label}</b><small>${got} / ${ids.length}</small></button>`;
    }).join('')}<div class="stampTally"><b>★ ${gold} / 7</b><small>${gold===7?'七岛圆满':lit===7?'七岛点亮':'已点亮 '+lit+' 岛'}</small></div></div><button class="studyGo" data-book-back>回到来信</button>`;
   }
   paint();
+  album.addEventListener('mail-sync',()=>{
+   const button=pages.contains(document.activeElement)?document.activeElement:null;
+   const top=album.scrollTop;
+   paint();
+   if(button)pages.querySelector(button.dataset.travel?'[data-travel="'+button.dataset.travel+'"]':'[data-book-back]')?.focus({preventScroll:true});
+   album.scrollTop=top;
+  });
   pages.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    album.close();
@@ -552,11 +1087,33 @@ function open(id){
   };
  }
  const filter=()=>chapterKeys(group).filter(key=>mode==='all'||(mode==='todo'?!earned.has(key):again.has(key)));
- function move(key){
+ // Keep an open letter readable even if another tab just finished it.
+ // On the next move, use only the currently eligible letters.
+ d.addEventListener('mail-sync',()=>{
+  const pool=filter();
+  if(!k&&pool.length){
+   const keep=['[data-scope]','[data-island]','[data-stamp-book]'].find(s=>document.activeElement===$(s));
+   return move(choose(pool),box.contains(document.activeElement)?keep||'.mailPaper':null);
+  }
+  const ids=chapterKeys(group);
+  $('.mailTotal b').innerHTML=paw+(fixed?'我的邮戳':islands[group])+'　'+ids.filter(key=>earned.has(key)).length+' / '+ids.length;
+  $('.mailSave').textContent=persistent?'':'仅本次可用';
+  if(!k)return;
+  const seal=$('.mailSeal');
+  seal.classList.toggle('received',earned.has(k));
+  seal.innerHTML=paw+(earned.has(k)?'已盖章':again.has(k)?'待重试':'待回信');
+  const list=$('[data-letter]');
+  if(list&&mode!=='all'){
+   const held=!pool.includes(k);
+   if(held)pool.unshift(k);
+   list.replaceChildren(...pool.map(key=>new Option((held&&key===k?'当前 · ':'')+key+' · '+window.CatEpisodes[key][8],key,key===k,key===k)));
+  }
+ });
+ function move(key,focus='.mailPaper'){
   k=key;pick=-1;
   order=Math.random()<.5?[0,1]:[1,0];
   render();d.scrollTop=0;
-  $('.mailPaper')?.focus({preventScroll:true});
+  if(focus)$(focus)?.focus({preventScroll:true});
  }
  function next(){
   const pool=filter();
@@ -575,14 +1132,14 @@ function open(id){
    <select aria-label="练习范围" data-scope>${opts([['all','全部来信'],['todo','未盖章'],['retry','再试一次']],mode)}</select>
    ${pool.length?'<select aria-label="按题号拆信" data-letter>'+opts(pool.map(key=>[key,key+' · '+window.CatEpisodes[key][8]]),k)+'</select>':''}
   </div>`;
-  const head=`<div class="mailTotal"><b>${paw}${fixed?'我的邮戳':islands[group]}　${progress} / ${groupIds.length}</b><span class="mailSave">${persistent?'不计入主线成绩':'仅本次可用'}</span>${fixed?'':'<button data-stamp-book>七岛邮册 ›</button>'}</div>`;
+  const head=`<div class="mailTotal"><b>${paw}${fixed?'我的邮戳':islands[group]}　${progress} / ${groupIds.length}</b><span class="mailSave">${persistent?'':'仅本次可用'}</span>${fixed?'':'<button data-stamp-book>七岛邮册 ›</button>'}</div>`;
   if(!k){
    box.innerHTML=tools+head+`<div class="mailDone">${stamp(0)}<h3>${mode==='retry'?'没有需要重试的来信啦！':'这一组都盖过章啦！'}</h3><button class="studyGo" data-all>翻阅全部来信</button></div>`;
    return;
   }
   const [question,correct,other]=deck[k],i=ch(k),title=window.CatEpisodes[k][8];
   box.innerHTML=tools+head+`<section class="mailPaper" tabindex="-1">
-   <div class="mailBy"><div><span>${islands[i]} · ${k}</span><b>${senders[i]} 寄来一道题</b><small>${html(title)} · 变式</small></div>${stamp(i,senders[i]+'的邮票')}</div>
+   <div class="mailBy"><div><span>${islands[i]} · ${k}</span><b>${html(title)}</b></div>${stamp(i,senders[i]+'的邮票')}</div>
    <div class="mailPrompt">${html(question)}</div>
    <span class="mailSeal ${earned.has(k)?'received':''}">${paw}${earned.has(k)?'已盖章':again.has(k)?'待重试':'待回信'}</span>
   </section>
@@ -613,6 +1170,7 @@ function open(id){
   const island=chapterKeys(ch(k)),got=island.filter(key=>earned.has(key)).length;
   const title=ok?(had?'这次也算对啦！':earned.size===keys.length?'七岛邮戳全部集齐啦！':got===island.length?'集齐全岛邮戳，获得金星！':got===1?'首枚邮戳，点亮'+islands[ch(k)]+'！':'盖上一枚新邮戳！'):'想想这一步';
   $('.mailReply').innerHTML=`<div class="mailExplain ${ok?'mailYes':'mailNo'}">${stamp(0)}<div><b>${title}</b><p>${html(why)}</p>${ok?'':'<button data-mail-retry>重新回信</button>'}</div></div>`;
+  compare(d,box,k);
   const gap=$('.mailTools').getBoundingClientRect().bottom-d.getBoundingClientRect().bottom+14;
   const room=$('.letterOptions').getBoundingClientRect().top-d.querySelector('.studyHeading').getBoundingClientRect().bottom-7;
   if(gap>0&&room>0)d.scrollTop+=Math.min(gap,room);

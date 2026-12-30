@@ -25,10 +25,14 @@ const play=(p,key,wrong=false,enter=true)=>p.evaluate(([id,bad,go])=>{
  [...document.querySelectorAll('.choice')].find(e=>e.querySelector('span').textContent===q.options[+bad]).click();
  document.querySelector('[data-action=check]').click();
 },[key,wrong,enter]);
-const note=(p,text)=>p.evaluate(val=>{
- const t=document.querySelector('.task textarea');
- t.value=val;t.dispatchEvent(new Event('input',{bubbles:true}));
-},text);
+async function note(p,text){
+ const field=p.locator('#qDraft textarea');
+ if(await field.isHidden()){
+  if(await p.locator('#moreStudy').isHidden())await p.locator('[data-quiz-menu]').click();
+  await p.locator('#moreStudy [data-show-panel="qDraft"]').click();
+ }
+ await field.fill(text);
+}
 async function sync(browser){
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const a=await page(ctx),b=await page(ctx);
@@ -41,7 +45,7 @@ async function sync(browser){
  await b.evaluate(()=>localStorage.setItem('quant-cat.cards.v1',JSON.stringify([['2-1'],{},null,'bad','2-1'])));
  await b.reload();
  await b.locator('.place[data-ch="2"]').click();await b.locator('.item[data-q="2-1"]').click();
- await b.locator('#medalCase').click();await b.locator('[data-open-album]').click();
+ await b.locator('[data-quiz-menu]').click();await b.locator('#medalCase').click();await b.locator('[data-open-album]').click();
  assert.equal(await b.locator('.pickCard option').count(),1);
  await b.locator('[data-flip]').click();await b.locator('.pocketAlbum .returnQ').click();
  await b.locator('dialog[open] .shut').click();await play(b,'2-1',false,false);
@@ -54,8 +58,34 @@ async function sync(browser){
   [...document.querySelectorAll('[data-answer]')].find(e=>e.querySelector('span').textContent===CatLetters[k][1]).click();
   document.querySelector('[data-mail-close]').click();
  },key);
- await a.reload();assert.match(await a.locator('.mailDoor').innerText(),/2 \/ 464/);
+ await a.reload();await a.click('[data-practice-hub]');
+ assert.match(await a.locator('.mailDoor').innerText(),/2 \/ 464/);
  assert.deepEqual((await route(a)).won,['1-1','2-1']);
+ // Sync into a live empty queue, then keep the open reply and nested passport stable.
+ await a.locator('.mailDoor').click();
+ await a.locator('[data-scope]').selectOption('retry');
+ await a.locator('.mailDone').waitFor();
+ await a.locator('[data-scope]').focus();
+ const send=async i=>b.evaluate(n=>{
+  CatMail.open('1-1');
+  [...document.querySelectorAll('dialog.mailDesk[open] [data-answer]')].find(el=>el.querySelector('span').textContent===CatLetters['1-1'][n]).click();
+  document.querySelector('dialog.mailDesk[open] [data-mail-close]').click();
+ },i);
+ await send(2);
+ await a.locator('.mailSeal:has-text("待重试")').waitFor();
+ assert.equal(await a.locator('[data-scope]:focus').count(),1);
+ assert.equal(await a.locator('[data-letter] option').count(),1);
+ await a.evaluate(()=>[...document.querySelectorAll('[data-answer]')].find(el=>el.querySelector('span').textContent===CatLetters['1-1'][2]).click());
+ const reply=await a.locator('.mailExplain').innerText();
+ await a.locator('[data-stamp-book]').click();await a.locator('[data-travel="4"]').focus();
+ await send(1);
+ await a.locator('[data-travel="1"].lit').waitFor();
+ assert.equal(await a.locator('[data-travel="4"]:focus').count(),1);
+ await a.locator('[data-book-back]').click();
+ assert.match(await a.locator('.mailTotal b').innerText(),/3 \/ 464/);
+ assert.equal(await a.locator('.mailSeal.received').count(),1);
+ assert.equal(await a.locator('.mailExplain').innerText(),reply);
+ await a.locator('[data-next-mail]').click();await a.locator('.mailDone').waitFor();
  await ctx.close();console.log('Two tabs, notes, mistakes, cards and stamps passed');
 }
 async function ink(b){
@@ -96,16 +126,17 @@ async function ink(b){
 async function walk(browser,width,height){
  const ctx=await browser.newContext({viewport:{width,height},isMobile:width<800,hasTouch:true,reducedMotion:'reduce',locale:'zh-CN'});
  const p=await page(ctx),one=s=>p.locator(s),tap=s=>one(s).tap(),select=(s,v)=>one(s).selectOption(v);
- await tap('.mailDoor');await tap('[data-stamp-book]');
+ await tap('[data-practice-hub]');await tap('.mailDoor');await tap('[data-stamp-book]');
  assert.equal(await one('.stampGrid .waiting').count(),7);
  await tap('[data-travel="2"]');assert.equal(await one('[data-island]').inputValue(),'2');
  await select('[data-letter]','2-1');
  await tap('[data-reread]');
- assert.equal(await one('dialog.hasEpisode[open] .inkPanel').count(),2);
+ assert.equal(await one('dialog.hasEpisode[open] .inkPanel:visible').count(),2);
  assert.equal(await one('[data-post-tab]').count(),0);
  await tap('.hasEpisode .shut');
  await tap('[data-mail-draw]');await one('.drawing canvas').waitFor();
- assert.match(await one('.drawing .promptBox summary').textContent(),/2-1/);
+ const expectedPrompt=await p.evaluate(()=>CatLetters['2-1'][0]);
+ assert.equal(await one('.drawing .promptBox p').textContent(),expectedPrompt);
  await tap('.drawing .shut');
  const reply=async index=>{
   const side=await p.evaluate(i=>[...document.querySelectorAll('[data-answer]')].findIndex(e=>e.querySelector('span').textContent===CatLetters['2-1'][i]),index);
@@ -119,9 +150,17 @@ async function walk(browser,width,height){
  await tap('[data-next-mail]');assert.equal(await one('[data-letter]').inputValue(),'2-3');
  await tap('[data-mail-close]');assert.equal(await one('dialog[open]').count(),0);
  await tap('.place[data-ch="2"]');await tap('.item[data-q="2-1"]');await tap('[data-learn]');
- await tap('[data-post-tab].signed');await reply(1);await tap('[data-mail-close]');
- await tap('.storyOptions button:has-text("一枚")');await tap('[data-album]');await tap('.mailInvite.inAlbum');
+ assert.equal(await one('[data-post-tab]').count(),0);
+ assert.ok(await one('.reading').isVisible());
+ await tap('[data-open-lesson="0"]');
+ await tap('.storyOptions button:has-text("一枚")');
+ await tap('.hasEpisode .shut');await tap('[data-quiz-menu]');await tap('#medalCase');
+ await tap('[data-open-album]');await tap('[data-flip]');
+ assert.match(await one('.mailInvite.inAlbum strong').innerText(),/再练/);
+ await tap('.mailInvite.inAlbum');
  assert.equal(await one('[data-mail-close]').innerText(),'回到卡册');
+ await reply(1);
+ assert.ok(await one('.mailYes').isVisible());
  await tap('[data-mail-close]');assert.equal(await one('.postcard.backCard').count(),1);
  assert.deepEqual((await route(p)).won,[]);
  await ctx.close();console.log('Tap flow passed at',width);
@@ -170,7 +209,8 @@ async function full(browser,width,height){
  console.log(width,result);assert.deepEqual(result.issues,[]);
  assert.equal(result.count,464);assert.equal(result.prompts,464);assert.equal(result.reasons,464);assert.equal(result.pictures,7);
  assert.ok(result.left>120&&result.left<344);assert.equal(result.stamps,464);assert.equal(result.retry,0);assert.ok(result.unchanged);
- await p.reload();await p.locator('.mailDoor').click();await p.locator('[data-stamp-book]').click();
+ await p.reload();await p.click('[data-practice-hub]');
+ await p.locator('.mailDoor').click();await p.locator('[data-stamp-book]').click();
  assert.equal(await p.locator('.stampGrid .full').count(),7);
  assert.ok(await p.locator('.stampBook').evaluate(d=>d.clientWidth>=d.scrollWidth-1));await ctx.close();
 }

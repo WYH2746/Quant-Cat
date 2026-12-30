@@ -38,7 +38,7 @@ dialog.study .storyNav button[aria-pressed=true]{color:#1a3046;background:var(--
 .nextFrame .inkBalloon::before,.nextFrame .inkBalloon::after{left:auto;right:-15px;transform:scaleX(-1)}
 .nextFrame .inkBalloon::after{right:-11px;background:#f8fcff}
 .inkTurn{justify-content:space-between;margin:12px 0 6px;font-size:15px;color:var(--accent)}
-.inkTurn small{font-size:13px;color:#bad3ed}
+
 .storyOptions{align-items:stretch}
 dialog.study .storyOptions button{padding:9px 12px;flex:1;min-width:0;font-size:16px;min-height:51px;text-align:left;justify-content:flex-start;border:2px solid #506d92;box-shadow:0 3px 0 #0e203c;line-height:1.45;overflow-wrap:anywhere}
 .storyOptions button span{display:grid;place-items:center;border-radius:6px;background:#132642;min-width:25px;height:26px;color:#abc9e6;font:800 16px system-ui}
@@ -91,7 +91,7 @@ dialog.study button.backCard{color:#f4fff4;border-color:#deb883;background:repea
  .nextFrame .inkBalloon{margin:6px 0 7px 6px}
  .firstFrame{padding-right:0}
  .inkCutaway{width:43px;height:43px;top:4px;right:auto;left:65px;border-width:2px;transform:rotate(-6deg);border-radius:50%;box-shadow:0 0 0 2px #0d1e35}
- .inkTurn{font-size:14px;margin-top:10px}.inkTurn small{font-size:12px}
+ .inkTurn{font-size:14px;margin-top:10px}
  .storyOptions{gap:6px}dialog.study .storyOptions button{font-size:14px;padding:7px;gap:5px}
  .storyOptions button span{min-width:20px;height:24px;font-size:14px}
  .inkChalk{font-size:15px;gap:9px;padding:9px 10px 12px}
@@ -109,12 +109,29 @@ dialog.study button.backCard{color:#f4fff4;border-color:#deb883;background:repea
  .studyTools .withComic{padding:3px 8px 3px 4px;gap:5px;font-size:14px}
  dialog.study .storyOptions button{padding:5px;line-height:1.35}
  .storyOptions button span{min-width:17px;font-size:12px}
- .inkTurn small{font-size:11px}
+ 
 }
 @media(max-height:520px) and (orientation:landscape){.hasEpisode .studyHeading{position:relative}.inkActor,.inkReply .inkActor{width:85px}.inkCutaway{width:68px;height:68px}.firstFrame{padding-right:90px}}
 
-.albumBody .albumPrompt{margin:0 0 11px;font-size:14px}
+.study .albumBody .albumPrompt{margin:0 0 11px;font-size:14px;max-height:none;overflow:visible}
 .albumBody .albumPrompt p{line-height:1.7;overflow-wrap:anywhere}
+.inkKey small,.cardRule small{font-size:12px;line-height:1.4;display:block;color:#a5efda;letter-spacing:.09em;font-weight:600}
+.inkKey{flex:1;min-width:0;padding-bottom:2px}
+.inkKey strong{display:block}
+.albumPrompt .cardBrief{font-size:15px;padding:9px 0 3px;border-top:1px dashed #7798ac;color:#fff2c4}
+dialog.study button.postcard.backCard{gap:10px;text-align:left;font-weight:550;padding:16px 18px}
+.postcard.backCard .cardAsk{display:flex;align-items:center;gap:14px;width:100%;font-size:16px;font-weight:700;line-height:1.55}
+.backCard .cardAsk .cardFace{flex:0 0 66px;align-self:center;box-shadow:0 0 0 2px #f3dc9b,0 3px #112e34}
+.backCard .cardResponse,.backCard .cardRule{display:grid;align-content:start;gap:4px;width:100%;min-width:0}
+.cardResponse .cardYes{font-weight:750;color:#98fbd1;font-size:16px}
+.cardRule{border-top:1px dashed #74ada1;padding-top:9px}
+.backCard .cardRule small{color:#b1e6dc}
+.backCard .cardRule strong{font-size:16px;line-height:1.55}
+@media(max-width:420px){
+ dialog.study button.postcard.backCard{padding:12px 14px;gap:9px}
+ .backCard .cardAsk .cardFace{flex-basis:54px}
+ .postcard.backCard .cardAsk,.backCard .cardRule strong{font-size:15px}
+}
 .pickCard{position:relative;border-radius:7px;padding:7px;color:#ffedb9;font-size:14px;background:#112541;min-width:0}
 .pickCard:focus-within{outline:2px solid #8debd1}
 .pickCard select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -266,3 +283,38 @@ dialog.study .stampGrid .full{background:#ffe09f}
 .stampTally{display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:center;gap:3px;transform:rotate(-6deg);border:3px double #b56347;border-radius:50%;padding:12px 0;color:#b04f35;font-weight:bold;font-size:16px}
 .stampTally small{color:inherit}
 @media(max-width:510px){.stampTally{grid-column:span 2;width:84%;margin:auto}}
+
+.inkSpread + .storyOptions{margin-top:10px}
+.mailSave:empty{display:none}
+/* One view per question unless a comparison or an experiment adds information. */
+dialog.study.hasEpisode{margin:6dvh auto auto;max-height:91dvh}
+dialog.study.readingOnly{margin:auto;width:min(600px,96vw)}
+dialog.study.hasEpisode .studyHeading{gap:6px 10px;top:0}
+dialog.study.hasEpisode .studyHeading h2{min-width:0;overflow-wrap:anywhere}
+dialog.study.hasEpisode .studyHeading .storyNav button{min-height:36px;font-size:15px}
+dialog.study.hasEpisode .readBody{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 14px 6px}
+dialog.study.hasEpisode .readBody>:is(.inkStory,.experimentPage,.reading){
+ flex:1 0 100%;width:100%;min-width:0;margin:0
+}
+dialog.study.hasEpisode .reading .lead{padding:0;background:transparent;margin:0;font-size:16px}
+dialog.study.hasEpisode .reading .cpReadTools{margin:6px 0 -5px}
+dialog.study.hasEpisode .readBody>.promptBox{
+ flex:1 1 0;min-width:0;margin:0;max-height:none;overflow:visible;border:0;background:transparent;padding:0
+}
+dialog.study.hasEpisode .readBody>.promptBox[open]{flex-basis:100%;padding:0 12px 12px;background:#10223d}
+dialog.study.hasEpisode .readBody>button.returnQ{
+ margin:0 0 0 auto;min-height:40px;background:none;border:0;box-shadow:none;color:#ffe19c;padding:6px
+}
+dialog.study.hasEpisode .experimentPage:not([hidden]):has([data-exit-comic])~button.returnQ{display:none}
+dialog.study.hasEpisode .promptBox>summary{
+ cursor:pointer;font-size:15px;font-weight:700;line-height:1.6;min-height:40px;padding:8px 0;width:fit-content
+}
+@media(max-width:540px){
+ dialog.study.hasEpisode .readBody{padding:9px 9px 4px;row-gap:4px}
+ dialog.study.hasEpisode .studyHeading{gap:5px 7px}
+ dialog.study.hasEpisode .reading{padding:15px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ dialog.study.hasEpisode:not(.readingOnly){margin-top:2.5dvh;max-height:95dvh}
+ dialog.study.hasEpisode:not(.readingOnly) .studyHeading{top:-50px}
+}

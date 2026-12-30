@@ -1,0 +1,110 @@
+/* Cat detectives share an eight-portrait sprite sheet. Keep every formula in selectable text. */
+.sleuthLens{width:21px;height:21px;flex:none;vertical-align:middle}
+.sleuthFrame{display:block;flex:none;aspect-ratio:1;width:70px;background:#172342;border:2px solid #f1c780;border-radius:13px;box-shadow:0 3px #0d1d36;overflow:hidden;transform:rotate(-3deg)}
+.sleuthArt{display:block;width:100%;height:100%;background:url(detectives.webp) no-repeat var(--px) var(--py)/400% 200%;transform:scale(1.035)}
+.quiz .choice.wrong{color:#ffd1bc;border-color:#ad6470}
+.quiz .choice.wrong:disabled{opacity:.88}
+.quiz .choice.wrong b{background:#7a3446;color:#ffceb7}
+.quiz .choice.wrong::after{content:"×";margin-left:auto;color:#ffb99d;font-size:1.1em;font-weight:800}
+.quiz .choice.wrong[aria-current=true]{opacity:1;background:#6a3446;border-color:#ffab98;box-shadow:inset 0 0 0 1px #ffab98,0 3px #0c1c34}
+.quiz .choice.wrong[aria-current=true] b{background:#ffb69d;color:#402039}
+#response{scroll-margin-block:14px}
+.clueScene,.caseHistory{background:radial-gradient(#b3c9ee18 1px,transparent 1px) 0 0/8px 8px,linear-gradient(110deg,#403452,#203d5b);border-radius:13px;border:1.5px solid #957695;color:#ffdfaa;line-height:1.6;padding:11px 14px}
+.clueTop,.clueTop>span,.clueTalk,.clueFoot,.caseBottom,.caseTitle,.caseRibbon,.caseLinks{display:flex;align-items:center;gap:8px}
+.clueTop,.caseBottom,.caseTitle{justify-content:space-between}
+.clueTop>span{font-weight:800}
+.clueTop small{font-size:13px;color:#f0d0ca}
+.clueTalk{align-items:flex-start;gap:14px;margin-top:10px}
+.clueTalk .sleuthFrame{margin-top:3px}
+.clueBalloon{background:#fff4da;color:#2a2743;position:relative;flex:1;min-width:0;padding:9px 13px 12px;border-radius:12px;box-shadow:inset 0 -3px #e7cb91,0 3px #0a1f36;line-height:1.65;font-weight:550;overflow-wrap:anywhere}
+.clueBalloon:before{content:"";display:block;width:14px;height:16px;clip-path:polygon(100% 0,100% 100%,0 60%);background:inherit;position:absolute;top:17px;left:-12px}
+.clueBalloon strong{color:#943f37;display:block;font-size:14px;margin-bottom:2px;font-weight:800}
+.rightClue .clueBalloon strong{color:#0b6750}
+.clueFoot{margin-top:4px}
+.clueFoot button{min-height:40px;padding:4px 8px;font-size:15px}
+.caseLinks{white-space:normal;flex-wrap:wrap;margin-top:12px;gap:9px}
+.caseLinks .learnAgain{margin:0;max-width:100%;flex:1;min-height:45px;padding:8px}
+button.caseEntry,dialog.study button.caseEntry{display:inline-flex;gap:10px;background:linear-gradient(115deg,#44344d,#2d4360);color:#ffe4a0;justify-content:flex-start;border:1.5px solid #bd8c77;border-radius:10px;padding:7px 12px;font-size:15px;text-align:left;font-weight:800;line-height:1.45;white-space:normal;min-height:44px}
+.caseLinks .caseEntry{flex:1.28}
+.caseEntry .sleuthFrame{width:37px;border-radius:8px}
+.caseEntry .badgeLine{font-size:13px;color:#e6edf9;display:block;font-weight:500}
+.caseEntry .sleuthLens{margin-left:auto}
+dialog.study .readActions .caseEntry{width:100%;margin-top:13px}
+dialog.study .caseEntry.closedCase,button.caseEntry.closedCase{border-color:#6fbbae;color:#9cf7dd}
+.caseHistory{width:100%;text-align:left;justify-content:flex-start;gap:14px;margin:12px 0}
+.caseHistory .sleuthFrame{width:56px}
+.caseHistory strong{font-size:17px;display:block}
+.caseHistory small{display:block;font-weight:500;color:#deebff}
+.caseHistory i{margin-left:auto;color:#a3f1dc;font-style:normal;white-space:nowrap}
+dialog.study.caseDesk{width:min(96vw,615px);background:#1a2e50;scrollbar-gutter:stable}
+.caseBody{padding:15px 17px 18px;overflow-anchor:none}
+.caseTitle{color:#ffdf93;font-size:17px;font-weight:750}
+.caseTitle small{color:#8cebd9;white-space:nowrap;font-weight:650}
+.caseTitle select{min-width:0;flex:1;border:1px solid #7494bb;border-radius:7px;padding:7px 9px;background:#243e5f;color:#fff3ca;font-family:inherit;font-size:16px}
+.casePrompt,.traceList details{margin-top:10px;padding:9px 12px}
+.casePrompt summary{color:#bad9ff}
+dialog.study .casePrompt p,dialog.study p.traceQuestion{white-space:pre-line;line-height:1.75}
+.caseProof{margin-top:12px}
+.suspectList{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:12px 0}
+dialog.study .suspectList button{justify-content:flex-start;text-align:left;align-items:center;min-height:46px;min-width:0;padding:7px 10px;gap:10px;line-height:1.55;font-weight:600;color:#f6f7ff;overflow-wrap:anywhere}
+.suspectList button>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.caseTag{flex:none;padding:3px 6px;min-width:36px;text-align:center;background:#132642;color:#b6dafa;border-radius:6px;font-size:14px;font-weight:800}
+.suspectList button small{margin-left:auto;white-space:nowrap;font-size:12px;color:#ffcbac}
+dialog.study .suspectList .caseTrue{background:#164b50;border-color:#56bfaa;color:#adf6e3}
+dialog.study .suspectList .caseFalse{background:#4a354c;border-color:#9a6b76}
+dialog.study .suspectList [aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffdb7a;border-color:#ffdf98}
+dialog.study .suspectList [aria-pressed=true] .caseTag{color:#3d2e36;background:#ffde91}
+.caseAnalysis{padding:1px 1px 4px;scroll-margin-top:66px}
+.caseAnalysis .clueTalk{margin-top:5px}
+.caseSummary{margin-top:11px;background:#174549;color:#d5fff4;padding:11px 13px;border:1px solid #4eb3a8;border-radius:9px;font-size:15px}
+.caseRibbon{color:#ffe69e;font-weight:800;margin-bottom:3px}
+.caseBottom{margin-top:16px;gap:6px;color:#c7d7f2;font-size:14px}
+.caseBottom b{color:#ffe0a2}
+dialog.study p.traceQuestion{margin:13px 0;color:#26223d;background:#fff4da;box-shadow:inset 0 -3px #e8c888;border-radius:12px;padding:13px 15px;font-size:16px;font-weight:600}
+dialog.study .traceTip,dialog.study .traceLabel{font-size:14px;color:#c6d8f1}
+dialog.study p.traceTip{margin-top:12px}
+.traceList summary{line-height:1.65}
+.traceList .clueTalk{margin-bottom:6px}
+.traceList .clueBalloon p{margin-top:2px}
+@media(prefers-reduced-motion:no-preference){
+ .clueBalloon{animation:detectiveClue .21s ease-out}
+ .caseSummary{animation:detectiveClue .3s ease-out}
+ @keyframes detectiveClue{from{opacity:.38;transform:translateY(6px)}}
+}
+@media(max-width:600px){
+ .caseBody{padding:11px 12px 15px}
+ .caseTitle{font-size:15px}
+ .caseTitle small,.clueTop small{font-size:12px}
+ .caseTitle select{font-size:15px}
+ .sleuthFrame{width:56px}
+ .clueTalk{gap:12px}
+ .clueTop .sleuthLens{width:18px}
+ .clueScene{padding:9px 10px}
+ .clueBalloon{padding:9px 11px 12px;font-size:15px}
+ .caseHistory{padding:10px;gap:9px}
+ .caseHistory small{font-size:12px}
+ .caseHistory .sleuthFrame{width:49px}
+ .caseHistory i{font-size:14px}
+ .caseLinks .caseEntry{gap:7px;font-size:14px;padding:5px 8px}
+ .caseLinks .learnAgain{font-size:14px;padding:8px 5px;align-self:stretch}
+ .caseLinks .caseEntry .sleuthLens{display:none}
+ .caseLinks .caseEntry .badgeLine{font-size:12px}
+ .traceList details{padding:9px}
+ .suspectList{gap:6px}
+ dialog.study .suspectList button{padding:6px 8px;gap:8px}
+}
+@media(max-width:365px){
+ .caseLinks{gap:6px}
+ .caseLinks .caseEntry .sleuthFrame{width:30px}
+ .caseLinks .caseEntry,.caseLinks .learnAgain{font-size:13px}
+ .clueTop>span{font-size:14px;gap:4px}
+ .clueTalk .sleuthFrame{width:43px;border-radius:9px}
+ .caseTitle small,.clueTop small{font-size:12px}
+ .caseBottom button{padding-inline:8px!important;font-size:14px!important}
+ .suspectList button small{flex:none;font-size:12px}
+ .caseBody{padding-inline:10px}
+}
+
+#response.feedback:has(.clueScene){padding:0;border:0;background:transparent}
+#response.feedback:has(.clueScene) .learnAgain{margin-top:9px;margin-left:auto}
+.casePrompt[open] p{padding-top:6px}
+.clueTop small{white-space:nowrap}

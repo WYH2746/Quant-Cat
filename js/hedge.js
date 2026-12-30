@@ -59,18 +59,18 @@
     ][i];
 
     const direction = held
-      ? '券在涨、跌时分别付 ' + high + '、' + low + ' 币，现货要抵消这个差。'
-      : '现金在两种行情下相同，现货要贡献全部差额。';
-    const qtyLine = '持仓 = (' + upTarget + (held ? ' − ' + high : '') + ' − ' +
-      downTarget + (held ? ' + ' + low : '') + ') ÷ (' + up + ' − ' + down + ') = ' + qty + ' 箱。';
-    const cashLine = '按跌价补齐现金，需 ' + downTarget + (held ? ' − ' + low : '') +
-      signed(round(-qty * down)) + ' = ' + cash + ' 币。';
+      ? '涨时券付 ' + high + ' 币，跌时付 ' + low + ' 币。两边都要凑够 ' + fixed + ' 币，鱼就得补上相反的差额 ' + low + '−' + high + '＝' + gap + ' 币。'
+      : '涨时要有 ' + upTarget + ' 币，跌时要有 ' + downTarget + ' 币。现金两边一样，鱼要补的差额就是 ' + upTarget + '−' + downTarget + '＝' + gap + ' 币。';
+    const qtyLine = '一箱鱼的价差是 ' + up + '−' + down + '＝' + (up-down) +
+      ' 币。所以需要 ' + gap + '÷' + (up-down) + '＝' + qty + ' 箱。' + (qty<0 ? '负号表示卖空。' : '');
+    const cashLine = '跌时，鱼的价值是 ' + qty + '×' + down + '＝' + round(qty*down) +
+      ' 币。现金应为 ' + downTarget + (held ? ' − ' + low : '') +
+      signed(round(-qty * down)) + ' = ' + cash + ' 币。' + (cash<0 ? '负数表示借钱。' : '');
+    const costLine = '按今天的鱼价算，鱼和现金合计值 ' + qty + ' × ' + spot + signed(cash) + ' = ' + cost + ' 币。';
     const pricing = held
-      ? '组合明天稳得 ' + fixed + ' 币，今天也应值 ' + fixed + ' 币。扣掉调仓成本 ' +
-        cost + ' 币，原券值 ' + price + ' 币。'
-      : '组合和合约在每种行情下都等值，今天也应同价，否则可买低卖高。无套利价为 ' +
-        qty + ' × ' + spot + signed(cash) + ' = ' + price + ' 币。';
-    const explain = direction + qtyLine + cashLine + pricing;
+      ? '加上券，明天一定有 ' + fixed + ' 币。利率为零，今天也值 ' + fixed + ' 币。所以券值 ' + fixed + signed(-cost) + ' = ' + price + ' 币。'
+      : '组合和合约在两种行情下付得都一样，今天也该同价。否则就能买便宜的、卖贵的，锁定差价。所以无套利价是 ' + price + ' 币。';
+    const explain = [direction,qtyLine,cashLine,costLine,pricing].join('\n');
     return Object.freeze({
       title: titles[i], topic: topics[i], story, task, hint, explain,
       spot, up, down, upTarget, downTarget, upBase, downBase,
@@ -99,12 +99,12 @@
     const ok = up === L.upTarget && down === L.downTarget;
     let feedback = '两种行情都吻合，明天涨跌都能交账！';
     if (gapError !== 0) {
-      feedback = '涨时总值减去跌时总值，比目标差额' +
-        (gapError > 0 ? '大' : '小') + '了 ' + Math.abs(gapError) + ' 币。试着' +
+      feedback = '涨时总值减去跌时总值是 ' + round(up - down) + ' 币，目标是 ' +
+        round(L.upTarget - L.downTarget) + ' 币。现金两边一样，先' +
         (gapError > 0 ? '减少' : '增加') + '现货。';
     } else if (excess !== 0) {
-      feedback = '现货正合适！两边都' + (excess > 0 ? '多' : '少') +
-        '了 ' + Math.abs(excess) + ' 币，只需调现金。';
+      feedback = '现货对了，两边都' + (excess > 0 ? '多' : '少') +
+        '了 ' + Math.abs(excess) + ' 币。' + (excess > 0 ? '减少' : '增加') + '现金，两边会一起变。';
     }
     return {up, down, cost, ok, feedback};
   }

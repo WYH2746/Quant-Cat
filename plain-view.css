@@ -1,0 +1,128 @@
+/* Give just enough help to start. The more technical hint is optional. */
+.cpStart,.cpOriginal{display:block;font-size:15px;font-weight:500;line-height:1.72;text-wrap:pretty;overflow-wrap:anywhere}
+.cpOriginal[hidden]{display:none!important}
+#modal .cpTradeHint .cpStart{font-size:17px;line-height:1.65;font-weight:650;color:#fff3d0}
+#modal .cpTradeHint .cpOriginal{color:#e0edff;margin-top:10px}
+#modal .cpTradeHint .cpNext{margin-top:12px;min-height:40px}
+
+.cpOriginal{margin:5px 0 2px;padding:4px 0 4px 11px;border-left:2px solid currentColor}
+.sidebar .cpStart,.sidebar .cpOriginal{color:#f1f6ff}
+body button.cpNext,body .clueScene button.cpNext,body dialog.study button.cpNext{
+ display:block;width:fit-content;min-height:34px;height:auto;margin:6px 0 0;padding:4px 10px;
+ border:1px solid currentColor;border-radius:8px;color:#94f3de;background:transparent;
+ box-shadow:none;cursor:pointer;font-size:14px;font-weight:650;line-height:1.55
+}
+body dialog.study .reading button.cpNext{color:#075d6e}
+body button.cpNext::after{content:' ＋'}
+body button.cpNext[aria-expanded=true]::after{content:' −'}
+body button.cpNext:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+body button.cpNext:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* Keep the main reasoning and answer together. The original solution is one tap away. */
+.study .reading .cpReadTools{display:flex;align-items:flex-start;flex-wrap:wrap;gap:0 20px;margin-top:5px}
+.study .reading .cpReadTools>details{flex:0 1 auto;min-width:0;max-width:100%;margin:0;padding:0;background:transparent;border:0;color:#273550;overflow-wrap:anywhere}
+.study .reading .cpReadTools>details[open]{flex:1 0 100%;padding-bottom:6px}
+.study .reading .cpReadTools summary{font-size:15px;font-weight:700;width:fit-content;color:#145773;padding:7px 0;cursor:pointer;line-height:1.6}
+.study .reading .cpReadTools summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+.study .reading .cpReadTools summary:hover{text-decoration:underline;text-underline-offset:3px}
+.study .reading .cpReadTools p{margin:3px 0 10px}
+.study .reading .cpReadTools .cpStudyProof[open]{border-bottom:1px dashed #d6bc88}
+.study .reading>.answerKey{margin:9px 0 0;padding:7px 0 0;border-top:1px dashed #d6bc88;line-height:1.6}
+@media (max-width:420px){
+ .study .reading .cpReadTools{column-gap:15px}
+ .study .reading .cpReadTools summary{min-height:39px}
+}
+/* Keep the short reading visually distinct from the full worked solution. */
+.cpBrief{font-size:16px;line-height:1.72;font-weight:550;overflow-wrap:anywhere}
+.cpLine{display:block;text-wrap:pretty}
+#response .lnShort,.study .reading .lnPlain,#modal .cpBrief:not(.cpClue),#result .cpBrief{font-weight:500}
+:is(#response .lnShort,.study .reading .lnPlain,#modal .cpBrief:not(.cpClue),#result .cpBrief) .cpLine:last-child{font-weight:700}
+:is(#response .lnShort,.study .reading .lnPlain,#modal .cpBrief:not(.cpClue),#result .cpBrief) .cpLine+.cpLine{margin-top:.35em}
+.cpBrief.cpClue{font-size:inherit;line-height:1.65;margin:0}
+dialog.study .cpBrief.cpSpeech{line-height:1.65;margin:0;font-size:16px;font-weight:500}
+.cpSpeech .cpLine:first-child{font-weight:700;color:#134e4d}
+.classBubble,.classHint>div,.mentorLine>div{min-width:0;overflow-wrap:anywhere}
+.mentorLine>div{flex:1}
+.teachHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+dialog.study .teachHead b{margin:0;font-size:14px;color:#156854}
+dialog.study .teachHead button{display:inline-flex;min-height:32px;padding:3px 9px;font-size:14px;color:#0c5857;background:#e2f6ed;border:1px solid #72b9a8;border-radius:8px;box-shadow:none}
+dialog.study .teachHead button:focus-visible{outline:2px solid #146157;outline-offset:2px}
+@media(max-width:570px){
+ dialog.study .classReply,dialog.study .mentorLine.reply{position:relative;display:block;padding:9px}
+ dialog.study .mentorLine.reply[hidden]{display:none}
+ dialog.study .classReply>div{padding:7px 11px 11px}
+ dialog.study .classReply>div:before{display:none}
+ dialog.study .classReply .inkTile,dialog.study .mentorLine.reply .pupil{position:absolute;top:14px;left:20px;width:39px;border-radius:10px;transform:rotate(-4deg);box-shadow:0 0 0 2px #28775f,0 3px #153c482b}
+ dialog.study .mentorLine.reply .pupil{top:10px;left:12px}
+ dialog.study .teachHead{min-height:42px;padding-left:46px;margin-bottom:8px}
+ dialog.study .cpBrief.cpSpeech{font-size:15px}
+ dialog.study .teachHead button{padding:2px 7px;min-height:34px;font-size:13px}
+ dialog.study .mentorLine.reply .cpSpeech{padding:0 2px}
+}
+@media(max-width:360px){
+ dialog.study .teachHead{padding-left:42px}
+ dialog.study .teachHead b{font-size:13px}
+}
+.cpHint .cpLine{display:inline}
+:is(.inkBalloon,.inkChalk,.lnNote,.lnReply,.lnEnd details) .cpNote{display:block;text-align:left}
+:is(.inkBalloon,.inkChalk,.lnNote,.lnReply,.lnEnd details) .cpNote[hidden]{display:none}
+.inkBalloon .cpHint+.cpNote{padding:6px 8px;font-size:14px;letter-spacing:0}
+.inkBalloon .cpHint .cpCalc{vertical-align:baseline}
+.lnNote>div,.lnReply>div,.inkChalk>div{min-width:0}
+.inkChalk .cpHint+.cpNote,.lnNote .cpHint+.cpNote{--cp-paper:#0b3941}
+body dialog.study :is(.lnNote,.lnReply,.lnEnd details,.inkBalloon,.inkChalk) .cpHint .cpLine button[data-cp-term]{
+ display:inline;width:auto;min-height:0;height:auto;min-width:0;padding:0;margin:0;border:none;
+ color:var(--cp-accent);font:inherit;line-height:inherit;white-space:normal;box-shadow:none;transform:none
+}
+.cpHint+.cpNote{font-weight:500;font-size:14px;line-height:1.65;margin:7px 0 2px}
+.cpClue .cpLine+.cpLine{margin-top:.1em}
+.clueBalloon .cpNote,.duOops .cpNote,.trailClue .cpNote{padding:6px 9px;font-size:14px;line-height:1.6}
+.duOops .cpBrief.cpClue{margin-top:4px;color:#542720}
+.cpLine+.cpLine{margin-top:.23em}
+.cpCalc{display:inline-block;vertical-align:baseline;line-height:inherit;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cpEnd{display:inline-block;vertical-align:baseline;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.cpEnd>.cpCalc{display:inline}
+.cpBrief,.cpHint,.cpNote,.cpMore{--cp-accent:#92f1dd;--cp-paper:#183c54;--cp-ink:#e4fbfa}
+:is(.reading,.clueBalloon,.newsVerdict,.duOops,.inkBalloon,.lnReply,.lnEnd details,.classBubble,.classReply,.mentorLine) :is(.cpBrief,.cpHint,.cpNote,.cpMore){--cp-accent:#075d6e;--cp-paper:#daf2ef;--cp-ink:#103f50}
+body :is(.cpBrief,.cpHint) .cpLine button[data-cp-term],
+body dialog.study :is(.cpBrief,.cpHint) .cpLine button[data-cp-term]{
+ display:inline;min-width:0;min-height:0;width:auto;height:auto;box-shadow:none;transform:none;
+ border:none;border-radius:2px;padding:0;margin:0;white-space:normal;font:inherit;letter-spacing:inherit;
+ color:var(--cp-accent);background:none;vertical-align:baseline;text-decoration:underline dotted;
+ text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:help
+}
+body :is(.cpBrief,.cpHint) .cpLine button[data-cp-term]:is(:focus-visible,:hover,[aria-expanded=true]){
+ background:var(--cp-paper);color:var(--cp-ink);filter:none;text-decoration:underline solid;text-underline-offset:3px
+}
+body :is(.cpBrief,.cpHint) .cpLine button[data-cp-term]:focus-visible{outline:2px solid var(--cp-accent);outline-offset:3px}
+.cpNote{display:block;background:var(--cp-paper);color:var(--cp-ink);border-left:3px solid var(--cp-accent);padding:8px 12px;margin:9px 0 5px;border-radius:6px;font-size:15px;line-height:1.65;font-weight:500;overflow-wrap:anywhere}
+.cpNote[hidden]{display:none!important}
+#result .cpBrief,#modal .cpBrief{color:#fff1cc}
+#modal .entry .cpBrief{margin:10px 0 0}
+#modal .cpMore,#result .cpMore,.newsVerdict .cpMore{padding:0;margin:7px 0 0;border:none;background:none;line-height:1.65}
+#modal .cpMore summary,#result .cpMore summary,.newsVerdict .cpMore summary{color:var(--cp-accent);padding:4px 0;font-size:15px;width:fit-content;font-weight:700}
+#modal .cpMore p,#result .cpMore p,.newsVerdict .cpMore p{margin:5px 0 8px;white-space:pre-line;overflow-wrap:anywhere}
+#result .cpMore p{color:#e1eeff}
+.newsVerdict>div{min-width:0}
+@media(max-width:420px){.cpNote{font-size:14px;padding:7px 10px}.cpLine+.cpLine{margin-top:.3em}}
+
+
+/* Number the reasoning only inside an expanded proof. Numbers are decoration,
+   so a copied equation and the original linked passage keep their text. */
+.cpReady .cpProofBody{--step-color:#9aebdb;--step-ink:#123349;--step-track:#467578;overflow-wrap:anywhere}
+:is(.reading,.newsVerdict,.lnEnd) .cpReady .cpProofBody{--step-color:#176961;--step-ink:#fffbea;--step-track:#9fc7bb}
+.cpProofStep{position:relative;display:block;padding:0 0 .64em 1.95em;line-height:1.78;white-space:normal;text-wrap:pretty}
+.cpProofStep.cpLast{padding-bottom:.1em}
+.cpProofStep::before{
+ content:attr(data-step);position:absolute;top:.1em;left:0;width:1.6em;height:1.68em;line-height:1.85em;
+ background:var(--step-color);color:var(--step-ink);font-size:.88em;font-weight:800;text-align:center;
+ clip-path:polygon(2% 7%,30% 21%,50% 18%,70% 21%,98% 7%,98% 51%,100% 63%,95% 80%,80% 92%,55% 97%,45% 97%,20% 92%,5% 80%,0 63%,2% 51%)
+}
+.cpProofStep:not(.cpLast)::after{content:'';position:absolute;top:1.9em;bottom:.08em;left:.68em;border-left:2px dotted var(--step-track)}
+.cpProofStep .cpCalc{font-weight:600}
+.cpProofStep>.cpHint+.cpNote{margin-bottom:0}
+dialog.study .cpStudyProof.cpReady .cpProofBody{margin:0}
+dialog.study .cpStudyProof.cpReady .cpProofBody:first-of-type{margin-top:7px}
+@media(max-width:360px){
+ .cpProofStep{padding-left:1.78em}
+ .cpProofStep>.cpHint+.cpNote{padding:7px}
+}

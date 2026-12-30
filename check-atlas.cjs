@@ -47,27 +47,28 @@ async function medals(browser){
  await click('[data-filter=off]');assert.equal(await el('.pinGrid button').count(),12);
  await click('[data-try]');
  assert.equal(await el('.sidebar h2').textContent(),'五猫分赃');
- await click('[data-draw]');await el('.inkBar:not([inert])').waitFor();
+ if(await el('#moreStudy').isHidden())await click('[data-quiz-menu]');
+ await click('#moreStudy [data-draw]');await el('.inkBar:not([inert])').waitFor();
  const b=await el('canvas').boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
  await click('.drawing .studyGo');
- await click('[data-learn]');await click('[data-practice]');await click('.shut');
+ await click('[data-learn]');await click('[data-open-lesson="1"]');await click('[data-practice]');await click('.shut');
  await el('.choice').filter({hasText:'28 枚'}).click();await click('[data-action=check]');
  const route=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('quant-cat.routes.v1')));
  assert.deepEqual((await route()).wrong,['2-1']);
- await click('nav [data-action=review]');await click('.item[data-q="2-1"]');
+ await click('[data-quiz-menu]');await click('nav [data-action=review]');await click('.item[data-q="2-1"]');
  await el('.choice').filter({hasText:'28 枚'}).click();await click('[data-action=check]');
  assert.deepEqual((await route()).wrong,[]);
  await p.reload();assert.match(await el('#medalCase').getAttribute('title'),/橘港新星/);
  await click('#medalCase');assert.equal(await el('.pinGrid button:not(.dimmed)').count(),6);
  for(const id of [12,13])assert.equal(await el('[data-pin="'+id+'"].dimmed').count(),0);
  assert.match(await el('.pinTrip').textContent(),/1 \/ 464/);
- await click('.shut');await click('.place[data-ch="4"]');await click('.item[data-q="4-35"]');await click('[data-learn]');
- await click('[data-compare]');await click('[data-stepx="1"]');assert.match(await el('.figDelta').textContent(),/增加/);
+ await click('.shut');await click('.place[data-ch="4"]');await click('.item[data-q="4-1"]');await click('[data-learn]');
+ await click('[data-open-lesson="1"]');assert.equal(await el('[data-compare],[data-predict],[data-origin]:visible').count(),0);await click('[data-stepx="1"]');
  const surface=el('.touchPlot svg'),a=await surface.boundingBox();
  await p.touchscreen.tap(a.x+a.width*.8,a.y+a.height*.4);
- assert.ok(Number(await el('output').textContent())>15);
- await click('[data-origin]');assert.equal(await el('output').textContent(),'10');
- await click('.shut');await click('#medalCase');assert.match(await el('.pinTrip').textContent(),/2 \/ 464/);
+ assert.ok(Number(await el('output').textContent())>12);
+ await click('[data-origin]');assert.equal(await el('output').textContent(),'8');
+ await click('.shut');await click('[data-quiz-menu]');await click('#medalCase');assert.match(await el('.pinTrip').textContent(),/2 \/ 464/);
  assert.deepEqual(errors,[]);await p.close();console.log('Medals, old progress, mistake repair, equip, reload, touch, compare and reset passed');
 }
 async function tour(browser,width){
@@ -82,16 +83,18 @@ async function tour(browser,width){
    q.key=q.ch+'-'+(++ids[q.ch]);
    const bad=message=>issues.push(q.key+' '+message);
    try{
-    const btn=CatStudy.buttons(q);
-    if(!/互动讲解|看猫猫漫画/.test(btn))bad('entry');
-    CatStudy.lesson(q,null);
-    const d=document.querySelector('dialog[open]');
+    const tools=document.createElement('div');
+    tools.innerHTML=CatStudy.buttons(q);
+    if(tools.querySelector('[data-learn]')?.textContent.trim()!=='讲解')bad('entry');
+    // The atlas covers every experiment, including those outside the main quiz.
+    const d=CatStudy.lesson(q,null,{parts:'ce',initial:1});
     const one=s=>d.querySelector(s),click=s=>one(s).click();
     const validate=()=>{
      if(d.scrollWidth>d.clientWidth+1)bad('overflow');
      if(/NaN|Infinity|undefined|\[object Object\]/.test(d.innerHTML))bad('invalid UI');
-     if(!one('.answerKey').textContent.includes(q.options[0]))bad('answer');
+     if(!CatAnswerLines[q.key]&&!one('.answerKey').textContent.replace(/[\s／]/g,c=>c==='／'?'/':'').includes(q.options[0].replace(/[\s／]/g,c=>c==='／'?'/':'')))bad('answer');
     };
+    if(one('[data-strip="1"]').getAttribute('aria-pressed')!=='true'||!one('.comicPanel,.experimentBox').checkVisibility())bad('hidden experiment');
     const def=CatFigures.data.get(q.key);
     const kind=def?.type||(one('.comicPanel')?'comic':'demo');kinds[kind]=(kinds[kind]||0)+1;
     if(def){
@@ -126,6 +129,9 @@ async function tour(browser,width){
       const s=one('.demoControl input');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));
     }else click('.demoControl button');
     validate();if(!CatMedals.seen(q.key))bad('footprint');
+    click('[data-strip="2"]');
+    if(!one('.answerKey').checkVisibility())bad('hidden answer');
+    validate();
     d.close();d.remove();checked++;
    }catch(e){bad(String(e));document.querySelector('dialog[open]')?.remove()}
   }

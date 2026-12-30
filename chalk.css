@@ -1,0 +1,190 @@
+/* Portrait sheet. Text, the mathematical expression and all controls stay in the DOM. */
+.chalkFace{display:inline-block;flex:none;width:46px;aspect-ratio:1;background:url(chalk.webp) 0 0/200% 200% no-repeat;border-radius:10px;box-shadow:0 0 0 2px #ffdca2,0 4px 0 1px #804638}
+.chalkFace.fur1{background-position:100% 0}
+.chalkFace.fur2{background-position:0 100%}
+.chalkFace.fur3{background-position:100% 100%}
+.afterSchool:has(.chalkDoor){grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.afterSchool:has(.chalkDoor)>button{gap:4px 12px;padding:12px 16px 12px 13px;grid-template-columns:auto 1fr auto}
+.afterSchool:has(.chalkDoor) :is(.pupil,.mailFrame,.chalkFace){width:54px}
+.afterSchool:has(.chalkDoor)>button i{font-size:14px;padding:6px 8px}
+.chalkDoor{position:relative;display:grid;align-items:center;text-align:left;min-width:0;border-radius:15px;border:2px solid #b08a5b;color:#ffe3a8;box-shadow:0 4px #0b1c32,inset 0 0 0 3px #64442d;background:repeating-linear-gradient(0deg,#0000 0 16px,#b8f5e50c 16px 17px),linear-gradient(110deg,#18393a,#275247)}
+.chalkDoor:hover{border-color:#ffd776}
+.chalkDoor .chalkFace{transform:rotate(-5deg)}
+.chalkDoor b,.chalkDoor strong{display:block}
+.chalkDoor b{font-size:18px}
+.chalkDoor strong{font-size:14px;color:#ffdd85}
+.task .sidebar [data-chalk-key],dialog.study .readActions [data-chalk-key]{display:flex;align-items:center;text-align:left;width:100%;gap:10px;margin-top:12px;border-radius:10px;border:1.5px solid #997848;background:#194842;color:#ffdf98;font-size:15px;padding:7px 12px;font-weight:700}
+[data-chalk-key]:hover{filter:brightness(1.12)}
+[data-chalk-key] .chalkFace{width:32px;border-radius:6px;box-shadow:none}
+[data-chalk-key] small{margin-left:auto;font-size:13px;color:#baf8d5}
+[data-chalk-key][data-stamp=star] small{color:#ffdb72}
+dialog.study.chalkDesk{width:min(720px,96vw);background:#192f4b}
+.chalkDesk [hidden],dialog.chalkDesk button[hidden]{display:none!important}
+.chalkWrap{padding:13px 16px 15px}
+.chalkMenu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.75fr) auto;gap:7px;margin-bottom:11px}
+.chalkMenu select{width:100%;font:inherit;font-size:15px;padding:6px 4px 6px 8px;border-radius:7px;color:#e6f4ff;background:#10243d;border:1px solid #6280a0;text-overflow:ellipsis}
+dialog.study [data-chalk-pack]{color:#ffe4b2;padding:7px 10px;background:#58425c;border-color:#b38ba2}
+.chalkPrompt{background:#11243d;border:1px solid #466889;margin:0;padding:0;border-radius:11px}
+.chalkPrompt summary{color:#ffe1a3;padding:8px 12px;font-weight:bold;cursor:pointer;line-height:1.5}
+dialog.chalkDesk .chalkPrompt p{white-space:pre-wrap;padding:0 13px 11px;line-height:1.65;font-size:16px;color:#eaF3ff}
+.slate{display:flex;gap:18px;align-items:center;margin:13px 0 14px;padding:19px 16px 22px;position:relative;border-radius:11px;border:5px solid #c58951;box-shadow:inset 0 0 0 2px #603a30,inset 1px 3px 12px #062822a1,0 3px #73412b,0 5px #10223d;background:linear-gradient(#ccffea0c 1px,transparent 1px) 0 0/21px 21px,linear-gradient(90deg,#ccffea0c 1px,transparent 1px) 0 0/21px 21px,radial-gradient(ellipse farthest-corner at 16% 32%,#235952,#123c38 82%)}
+.slate:after{content:"";position:absolute;bottom:2px;right:18px;height:5px;width:28px;border-radius:2px;background:#fff5d9;box-shadow:-36px 0 #79dfdf,-68px 0 #ffcf8f}
+.slate.filled{border-color:#ffc565}
+.slateArt{display:flex;align-self:center;flex:none}
+.slateArt .chalkFace{width:clamp(80px,16vw,128px);border-radius:15px;transform:rotate(-3deg);box-shadow:0 0 0 3px #ffefbf,0 6px #0629268f}
+.slateText{flex:1;min-width:0}
+.slateLabel,.chalkFooter,.chalkPack,.chalkKeys,.chalkTips,.chalkTools{display:flex;align-items:center;gap:8px}
+.slateLabel,.chalkFooter,.chalkPack{justify-content:space-between}
+.slateLabel{font-size:15px;color:#ffe295;line-height:1.45;flex-wrap:wrap}
+dialog.chalkDesk .slateLine{color:#fffcde;font-weight:700;font-size:20px;line-height:1.86;margin-top:7px}
+.slateBlank{display:inline;color:#ffda79;border-bottom:2px dashed #f8e8bc;padding-inline:4px}
+.slateBlank:has(input){border:0;padding:0}
+.slateBlank input{font:inherit;font-variant-numeric:tabular-nums;font-size:20px;line-height:1.4;display:inline-block;vertical-align:baseline;text-align:center;padding:3px 4px;min-width:5ch;width:5ch;max-width:96%;border:2px dashed #ffde88;border-radius:7px;color:#ffe18e;background:#082e2c;appearance:none;caret-color:#ffe18e}
+.slateBlank input::placeholder{color:#ffe4a2}
+.slateBlank input[aria-invalid=true]{border-color:#ffb194}
+.slateBlank [data-chalk-hole]{padding:0 .7em}
+.chalkKeys,.chalkTips,.chalkTools{flex-wrap:wrap}
+dialog.chalkDesk .chalkKeys button{font-size:19px;min-width:46px;min-height:43px;flex:1}
+dialog.chalkDesk .chalkKeys .studyGo{font-size:16px;flex:3}
+.chalkTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+dialog.chalkDesk .chalkTiles button{font-size:17px;padding:10px 6px;color:#e2faff;background:#244760;border-color:#487e9a;line-height:1.45;min-height:45px}
+dialog.chalkDesk .chalkTiles button.miss{background:#633b48;color:#ffcfbf;border-color:#ffb28e}
+dialog.chalkDesk .chalkTiles button.miss:before{content:"×";color:#ffb895}
+.chalkTips{margin:10px 0 5px}
+dialog.chalkDesk .chalkTips button{min-height:36px;padding:5px 12px;font-size:14px;border:1px solid #4b6985;background:#132a46;color:#ccdef5}
+dialog.chalkDesk button[data-chalk-tip]{color:#ffe19e}
+.chalkTips [data-chalk-answer]{margin-left:auto}
+.chalkReply{margin-top:11px;padding:12px 15px;line-height:1.7;border-radius:11px;font-size:16px;color:#4a3445;background:#fff1d0;border:2px solid #f2cc87}
+.chalkReply.wrong{background:#4a3043;color:#ffe4d0;border-color:#c98675}
+.chalkReply.good{background:#d1f8e4;color:#153944;border-color:#8ee5b7}
+.chalkReply b{font-size:17px}
+.chalkDesk :is(.chalkReply,.chalkReport) .cpLine{display:block;text-wrap:pretty;text-autospace:normal}
+.chalkDesk .chalkReply:not(.wrong) :is(.cpHint,.cpNote){--cp-accent:#07596b;--cp-paper:#e4f4fa;--cp-ink:#113a4d}
+.chalkDesk .chalkPrompt .cpNote{margin:0 12px 11px}
+.chalkDesk .chalkReply .cpNote{margin-bottom:6px}
+.chalkDesk .chalkReply [data-chalk-redo]{margin-top:7px}
+.chalkDesk .slateLine{overflow-wrap:anywhere;text-wrap:pretty}
+.chalkReply small{display:block;color:#ffe7b1;margin-top:4px}
+.chalkEquivalent{font-weight:600;color:#265053}
+dialog.chalkDesk [data-chalk-redo]{background:transparent;color:inherit;border-color:#57756c;font-size:14px;margin-top:7px;min-height:35px}
+.chalkTools{margin-top:14px;border-top:1px dashed #547393;padding-top:12px}
+.chalkTools [data-chalk-next]{margin-left:auto}
+.chalkFooter{font-size:13px;color:#c1d4e9;margin:8px 0 0}
+.chalkFooter{color:#ffda8f;font-weight:650;flex-wrap:wrap}
+[data-chalk-key] small:empty,.chalkFooter small:empty{display:none}
+.chalkFooter small{font-size:13px;color:#b8d3ed;font-weight:400}
+.chalkPack{color:#ffe0a3;margin:0 0 12px;gap:6px}
+.chalkPack span{display:flex;flex-wrap:wrap;gap:5px}
+.chalkPack i{font-style:normal;display:grid;place-items:center;height:30px;width:31px;color:#c5d9f1;background:#0e223b;border-radius:9px;font-weight:bold;border:1px solid #567697}
+.chalkPack i.active{border:2px solid #ffdf94}
+.chalkPack i.star{background:#ffdc87;color:#653423}
+.chalkPack i.again{background:#87e3cd;color:#193b4b}
+.chalkReport>div:first-child{display:flex;align-items:center;gap:14px;padding:17px;background:#173f43;border-radius:12px}
+.chalkReport .chalkFace,.chalkEmpty .chalkFace{width:81px}
+dialog.study .chalkReport h3,.chalkEmpty b{font-size:18px;color:#ffdf97}
+.chalkReport details summary{cursor:pointer}
+.chalkReport details b{display:block;color:#aff4d4;margin:8px 0 4px}
+.chalkEmpty{display:grid;justify-items:center;gap:10px;padding:12px}
+@media(prefers-reduced-motion:no-preference){
+ .slateArt .chalkFace{animation:chalkHop .26s ease-out}
+ @keyframes chalkHop{from{transform:translateY(4px) rotate(4deg)}55%{transform:translateY(-3px) rotate(-6deg)}}
+}
+@media(max-width:1090px){
+ .afterSchool:has(.chalkDoor)>button{gap:3px 9px;padding:10px 13px 10px 11px}
+ .afterSchool:has(.chalkDoor) :is(.pupil,.mailFrame,.chalkFace){width:46px}
+ .afterSchool:has(.chalkDoor)>button small{font-size:12px}
+ .afterSchool:has(.chalkDoor)>button b{font-size:16px}
+ .afterSchool:has(.chalkDoor)>button i{font-size:13px;padding:4px 6px}
+}
+@media(min-width:826px) and (max-width:969px){
+ .afterSchool:has(.chalkDoor)>button{grid-template-columns:auto 1fr}
+ .afterSchool:has(.chalkDoor)>button i{display:none}
+}
+@media(max-width:825px){
+ .afterSchool:has(.chalkDoor){grid-template-columns:1fr;gap:11px}
+ .afterSchool:has(.chalkDoor)>button{gap:4px 13px;padding:11px 15px 11px 12px}
+ .afterSchool:has(.chalkDoor) :is(.pupil,.mailFrame,.chalkFace){width:52px}
+}
+@media(max-width:700px){
+ .task .sidebar .info:has([data-chalk-key]){padding-bottom:9px}
+ .task .sidebar .info:has([data-chalk-key])>p{min-height:0;margin:2px 0}
+ .task .sidebar .info:has([data-chalk-key])>details:not([open]){min-height:37px;display:block}
+ .task .sidebar [data-chalk-key]{flex:1 1 auto;width:auto;margin-top:0;padding:4px 8px;font-size:13px;min-height:37px;gap:6px}
+ .task .sidebar [data-chalk-key] small{font-size:12px}
+ .task .sidebar [data-chalk-key] .chalkFace{width:25px}
+ .chalkMenu{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .chalkMenu select{font-size:16px;min-height:38px}
+ .chalkWrap{padding:10px}
+ .slate{padding:14px 12px 18px;gap:12px}
+ dialog.chalkDesk .slateLine{font-size:18px}
+ .chalkTools{gap:6px}
+ dialog.chalkDesk .chalkTools button{padding:6px 9px;font-size:14px}
+}
+@media(max-width:490px){
+ .chalkWrap{padding:8px 9px 13px}
+ .slate{display:block;margin-block:11px 13px;padding:11px 10px 16px}
+ .slate:before{display:table;content:""}
+ .slateArt{float:left;margin:4px 13px 8px 1px}
+ .slateArt .chalkFace{width:62px}
+ .slateLabel{padding-top:1px;gap:3px}
+ dialog.chalkDesk .slateLine{font-size:17px;line-height:1.85;margin-top:4px}
+ dialog.chalkDesk .chalkPrompt p{font-size:15px;padding:0 10px 9px}
+ .chalkPrompt summary{font-size:14px;padding:7px 10px}
+ .chalkReply{padding:10px;font-size:15px}
+ .chalkTiles{gap:6px}
+ dialog.chalkDesk .chalkTiles button{font-size:15px}
+ .chalkTiles.longWords{grid-template-columns:1fr}
+ .chalkKeys{gap:6px}
+ dialog.chalkDesk .chalkKeys button{min-width:40px;font-size:17px;min-height:40px;padding:6px 9px}
+ dialog.chalkDesk .chalkKeys .studyGo{font-size:15px}
+ dialog.chalkDesk .chalkTips button{font-size:13px;padding:6px 10px}
+ dialog.chalkDesk .chalkTools button{font-size:13px;min-height:38px;flex:auto;padding:5px 7px}
+ dialog.chalkDesk .chalkPack button{font-size:13px;padding:6px}
+ .chalkPack i{width:24px;height:26px;font-size:13px}
+ .chalkPack span{gap:3px}
+ .chalkPack b{font-size:14px}
+ .chalkFooter{gap:4px;font-size:12px}
+}
+@media(max-width:350px){
+ .task .sidebar [data-chalk-key] small{display:none}
+ .task .sidebar [data-chalk-key]{justify-content:center}
+ .chalkPack i{width:22px}
+ .chalkPack b{font-size:13px}
+ .chalkTiles{gap:4px}
+ dialog.chalkDesk .chalkTools button{padding:5px}
+}
+
+
+.chalkSays{display:flex;align-items:center;gap:12px;margin:0 0 9px}
+.chalkSays>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+.chalkSays small{color:inherit;font-size:14px;font-weight:700;margin:0}
+.chalkFriend{width:43px;flex:none;display:block;transform:rotate(-4deg);border-radius:8px;overflow:hidden;box-shadow:0 0 0 2px #fff5d3,0 3px 0 1px #0002}
+.chalkFriend .inkTile{width:100%;display:block}
+.chalkReply.tip .chalkSays small{color:#8d4c1a}
+.chalkReply.good .chalkSays small{color:#096659}
+.chalkReply.wrong .chalkSays small{color:#ffcf97}
+.chalkPack span{border:2px solid #bd805e;border-radius:11px;background:#6b4135;box-shadow:0 2px #392432;padding:4px}
+.chalkPack i{background:#472c2b;border-color:#956141;color:#fbd7b0;overflow:hidden}
+dialog.study .chalkPack .sprite{width:85%;height:auto}
+.chalkPack i.active{border-color:#ffe38b;background:#81453a}
+.chalkPack i.star{background:#faeaca}
+.chalkPack i.again{background:#accbd6}
+.slateText{line-break:strict}
+.chalkReply .chalkEquivalent{background:#b1e5ce;border-radius:7px;padding:3px 8px;margin:5px 0}
+dialog.chalkDesk button:focus-visible{outline-offset:1px}
+@media(max-width:490px){
+ .chalkSays{gap:9px}
+ .chalkFriend{width:37px}
+ .chalkReply b{font-size:16px}
+ .chalkPack span{padding:3px}
+}
+@media(max-width:350px){
+ .chalkPack{gap:4px}
+ .chalkPack span{gap:2px;padding:2px}
+ .chalkPack i{width:20px;height:24px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .slate.filled .slateArt .chalkFace,.chalkReply.good .chalkFriend{animation:chalkHop .32s ease-out}
+}
+
+

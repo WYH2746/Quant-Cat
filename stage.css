@@ -1,0 +1,208 @@
+/* 七岛平行剧场 · inked panels, film perforations and brass switches */
+.reelArt,.reelCat{display:block;flex:none;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:2;border-radius:12px;background:#332544;box-shadow:0 0 0 2px #754140}
+.reelArt:before,.reelCat:before{content:"";position:absolute;inset:-1%;background:var(--stage-sheet) var(--sx) var(--sy)/200% 400% no-repeat;z-index:-1}
+.reelCat{width:65px;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 2px #e3a951,0 3px 0 2px #51264a}
+.reelCat:before{background:url(director.webp) 0 0/200% 200% no-repeat}
+.reelCat.mood1:before{background-position:100% 0}
+.reelCat.mood2:before{background-position:0 100%}
+.reelCat.mood3:before{background-position:100% 100%}
+.reelDoor{position:relative;display:flex;align-items:center;gap:20px;padding:10px 24px 10px 15px;margin:0 0 16px;border:2px solid #eda560;box-shadow:inset 0 0 0 3px #451f48,0 4px 0 #081a31;border-radius:16px;width:100%;color:#ffe4a2;text-align:left;overflow:hidden;background:repeating-linear-gradient(115deg,#0000 0 9px,#ffc29505 10px 11px),linear-gradient(110deg,#7a293d,#532549 24%,#302341 67%,#793442)}
+.reelDoor:before,.reelDoor:after{content:"";position:absolute;height:5px;left:4px;right:4px;background:radial-gradient(circle,#ffdb84 1.6px,transparent 2px) 0 0/14px 5px}
+.reelDoor:before{top:2px}.reelDoor:after{bottom:2px}
+.reelDoor .reelArt{width:138px;border-radius:8px;box-shadow:0 0 0 2px #ffcc87}
+.reelDoor:hover{border-color:#ffe49c}
+.reelDoor b,.reelDoor small,.reelDoor strong{display:block}
+.reelDoor b{font-size:20px;color:#ffdf91}
+.reelDoor small{font-size:14px;line-height:1.45;margin-top:2px;font-weight:500;color:#ffe8d7}
+.reelMeter{width:29%;margin-left:auto}
+.reelMeter strong{font-size:15px}
+.reelMeter [data-stage-fill]{display:block;height:7px;margin:5px 0;background:linear-gradient(to right,#ffe293,#ffb755 var(--pct),#261b34 var(--pct));border-radius:8px;box-shadow:0 0 0 1px #b97564}
+.comicStudios:has(>[data-news-lesson]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dialog.study button[data-stage-lesson]{display:flex;width:100%;min-width:0;justify-content:flex-start;text-align:left;gap:12px;margin-top:12px;color:#ffe2a0;background:linear-gradient(120deg,#463054,#302547);padding:11px 14px;border:2px solid #9476a6;box-shadow:0 3px #20172f;font-size:17px}
+[data-stage-lesson] .reelCat{width:44px;border-radius:10px}
+dialog.study button[data-stage-lesson]:hover{border-color:#ffe297}
+dialog.study .comicStudios button[data-news-lesson]{gap:12px}
+.comicStudios .newsTrio .newsCat:not(:first-child){display:none}
+dialog.reelDesk{width:min(886px,96vw);border:2px solid #dc9762;background:radial-gradient(ellipse at top left,#67314f,#29203e 65%);scrollbar-color:#b88678 #251c37;color:#fff2df;line-height:1.55;overflow-anchor:none}
+dialog.reelDesk .studyHeading{background:linear-gradient(100deg,#791f3b,#501f3d);border-bottom:2px solid #da884d}
+dialog.reelDesk .studyHeading h2{color:#ffe4a1;letter-spacing:1px}
+dialog.reelDesk .shut{border-color:#cf8a84;background:#63243d}
+.reelWrap{padding:15px 20px 12px}
+dialog.reelDesk [hidden]{display:none!important}
+dialog.reelDesk button:not(.studyGo,.shut){color:#fff4df;border-color:#83638c;background:#493656;min-height:41px}
+dialog.reelDesk button:focus-visible,dialog.reelDesk select:focus-visible{outline:3px solid #ffe49f;outline-offset:2px}
+dialog.reelDesk [tabindex="-1"]:focus{outline:none}
+.reelFilters{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:10px;margin-bottom:14px}
+.reelFilters select{max-width:100%;width:100%;min-width:0;border:1.5px solid #af7992;border-radius:9px;background:#332640;color:#fff2dc;font:inherit;font-size:15px;min-height:41px;padding:6px 8px;cursor:pointer}
+.reelIntro{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:center;gap:16px;margin:2px 0 15px}
+.reelIntro .reelArt{width:100%;border-radius:13px;box-shadow:0 0 0 2px #ffbd74,0 4px 0 2px #201635}
+.reelText{position:relative;background:#fff5db;border:2px solid #fbbb68;box-shadow:0 4px 0 #9b5b52;color:#39243b;border-radius:16px;padding:13px 17px;font-size:17px;line-height:1.65}
+.reelText:before{content:"";position:absolute;left:-9px;top:calc(50% - 9px);transform:rotate(-45deg);width:14px;height:14px;background:#fff5db;border-left:2px solid #fbbb68;border-top:2px solid #fbbb68}
+dialog.reelDesk .reelText h3{font-size:16px;color:#9d3f27;margin-bottom:4px;line-height:1.45}
+.reelSwitches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:2px 0}
+dialog.reelDesk .reelSwitches button[role=switch]{--hot:#82e3d9;--dark:#18484e;justify-content:flex-start;gap:10px;text-align:left;padding:11px;min-height:57px;border:2px solid #99788e;box-shadow:0 3px 0 #1c102c;font-size:16px;border-radius:13px;line-height:1.5;background:#3b304d}
+dialog.reelDesk .reelSwitches [data-stage-toggle="2"]{--hot:#ffbb87;--dark:#6b2736}
+.reelSwitches b{display:grid;place-content:center;width:28px;height:28px;flex:none;font:900 18px/1 Consolas,monospace;border-radius:8px;color:var(--dark);background:var(--hot)}
+.reelSwitches i{display:block;position:relative;margin-left:auto;width:43px;height:25px;background:#241931;border:2px solid #a28baa;border-radius:20px;flex:none}
+.reelSwitches i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#f6e5ef;top:2px;left:2px}
+dialog.reelDesk .reelSwitches [role=switch][aria-checked=true]{background:var(--dark);border-color:var(--hot);color:#fffcf4}
+.reelSwitches [aria-checked=true] i{background:var(--hot);border-color:var(--hot)}
+.reelSwitches [aria-checked=true] i:after{background:var(--dark);transform:translateX(18px)}
+.reelStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;position:relative;border-radius:12px;background:#1b142c;box-shadow:0 1px #956682;padding:14px 10px;margin:15px 0}
+.reelStrip:before,.reelStrip:after{content:"";position:absolute;left:12px;right:12px;height:5px;background:repeating-linear-gradient(to right,#9c879b 0 9px,transparent 9px 16px)}
+.reelStrip:before{top:4px}.reelStrip:after{bottom:4px}
+dialog.reelDesk .reelStrip button[data-stage-frame]{position:relative;display:flex;min-width:0;flex-direction:column;gap:3px;padding:7px 5px 8px;color:#e9d9ec;background:#3b3050;border:2px solid transparent;word-break:normal;overflow-wrap:anywhere;line-height:1.4}
+.reelStrip button span{font-size:14px}
+.reelStrip button b{display:block;max-width:100%;font-size:17px;line-height:1.35;color:#fff2ce}
+.reelStrip button em{position:absolute;right:6px;top:4px;font-style:normal;color:#97f1dd;font-size:15px}
+.reelStrip button em.retry{color:#ffcd7d}
+dialog.reelDesk .reelStrip button[data-stage-frame][aria-pressed=true]{color:#ffdd91;background:#73364b;border-color:#ffcf77}
+dialog.reelDesk .reelStrip button[data-stage-frame][aria-pressed=true] b{color:#fff8dd}
+.reelReply,.reelLesson,.reelMore,.reelNav,.reelFoot,.reelAxes,.reelTicket{display:flex;align-items:center;gap:10px}
+.reelReply,.reelLesson{padding:1px 4px 3px;gap:16px}
+.reelReply>div,.reelLesson>span:last-child{min-width:0;flex:auto}
+.reelReply b,.reelLesson b{font-size:17px;color:#ffdf99}
+.reelReply strong{color:#85f7df;font-size:19px}
+dialog.reelDesk :is(.reelReply,.reelLesson) p{font-size:16px;margin-top:3px;color:#fff6eb;line-height:1.65}
+.reelReply small{font-size:14px;color:#ffd797;display:block;margin-top:6px}
+.reelPicks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin-top:13px}
+dialog.reelDesk .reelPicks button[data-stage-guess]{font-size:17px;line-height:1.45;border:2px solid #8cd6d6;color:#e4fffb;background:linear-gradient(#24606a,#1a495b);min-height:49px;box-shadow:0 3px #123245;overflow-wrap:anywhere}
+.reelMore,.reelFoot,.reelTicket,.reelAxes{justify-content:space-between;flex-wrap:wrap}
+.reelMore{margin-top:13px}.reelMore button:only-child{margin-left:auto}
+.reelFoot{color:#dac7e1;font-size:14px}
+.reelNav{margin:13px 0 0;border-top:2px dotted #826988;padding:12px 0 0;flex-wrap:wrap}
+.reelNav [data-stage-next]{margin-left:auto}
+.reelFoot{margin-top:12px;font-size:13px}
+.reelFoot b{color:#f7d38f}
+.reelEmpty{display:grid;justify-items:center;gap:16px;padding:24px 4px}
+.reelEmpty .reelCat{width:116px}
+.reelCompare{background:#fff4db;color:#3f2b36;padding:0 16px 13px;border:2px solid #dd9350;border-radius:14px;margin-top:16px;box-shadow:0 4px #211535}
+.reelTicket{font-weight:800;background:#ffce86;color:#6e2c32;border-radius:11px 11px 0 0;margin:0 -16px 13px;padding:9px 16px;border-bottom:2px dashed #bd7143}
+.reelTicket span:first-child{font-size:17px}
+.reelTicket span:last-child{font-size:14px}
+.reelAxes>div{display:flex;gap:7px}
+dialog.reelDesk .reelCompare button{background:#fffcf0;color:#613737;border:1.5px solid #bb896b}
+dialog.reelDesk .reelCompare button[aria-pressed=true]{background:#20615f;color:white;border-color:#135958}
+dialog.reelDesk .reelCompare button:focus-visible{outline-color:#a83626}
+.reelEffect{color:#8e3825;font-weight:700;margin:10px 0}
+.reelPair{border:1px solid #deba8b;background:#fffefa;border-radius:12px;padding:10px 13px;margin:9px 0}
+.reelPair>b{display:block;color:#774631;line-height:1.5;margin-bottom:6px;font-size:15px}
+.reelPair>div{display:grid;align-items:start;gap:8px;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+.reelPair>div>span{padding:3px 4px;font-weight:700;line-height:1.4;text-align:center;color:#89502d;background:#ffedce;border-radius:7px;align-self:start;font-size:14px}
+.reelPair>div b{font-size:14px;display:inline-block;color:#65525b}
+.reelPair strong{color:#06645d;font-weight:800;font-size:18px;margin-left:10px}
+dialog.reelDesk .reelPair p{font-size:15px;line-height:1.65;margin-top:3px}
+.reelLesson{padding:8px 3px 15px}
+.reelLesson b{color:#8e3825}
+dialog.reelDesk .reelLesson p{color:#412637}
+.reelCompare [data-stage-top]{margin-left:8px}
+@media(hover:hover){
+ dialog.reelDesk .reelWrap button:hover{outline:2px solid #ffd981;outline-offset:2px;filter:brightness(1.12)}
+ dialog.reelDesk .reelCompare button:hover{outline-color:#974323}
+}
+@media(prefers-reduced-motion:no-preference){
+ .reelSwitches i:after{transition:transform .15s ease}
+ .reelReply .reelCat,.reelLesson .reelCat{animation:catTake .26s ease-out}
+ @keyframes catTake{0%{scale:.88;rotate:-8deg}60%{scale:1.05;rotate:3deg}100%{scale:1;rotate:0deg}}
+}
+@media(max-width:820px){
+ .reelDoor{gap:13px;padding:11px 14px}
+ .reelDoor .reelArt{width:111px}
+ .reelDoor b{font-size:17px}
+ .reelDoor small{font-size:13px}
+ .reelMeter{width:31%}
+ .reelWrap{padding:13px}
+ .reelText{font-size:16px;padding:11px 12px}
+ .reelFilters select{font-size:14px}
+ .reelIntro{gap:13px}
+ .comicStudios i{display:none}
+ dialog.study .comicStudios button:is([data-stage-lesson],[data-news-lesson]){padding:10px;gap:10px}
+}
+@media(max-width:650px){
+ .reelDoor{padding:12px 10px;gap:12px}
+ .reelDoor .reelArt{width:92px}
+ .reelMeter{width:30%}
+ .reelDoor small{font-size:12px}
+ .reelMeter strong{font-size:14px}
+ .reelDoor .reelMeter small{display:none}
+ dialog.reelDesk .reelFilters{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+ .reelFilters [data-stage-key]{grid-column:1/-1}
+ .reelFilters select{padding:5px 6px;min-height:37px}
+ .reelIntro{display:block}
+ .reelIntro .reelArt{max-width:100%;width:260px;margin:0 auto 10px}
+ .reelText{font-size:15px;padding:9px 12px;line-height:1.6}
+ .reelText:before{top:-8px;left:calc(50% - 7px);transform:rotate(45deg);width:12px;height:12px}
+ dialog.reelDesk .reelText h3{font-size:15px}
+ .reelSwitches{gap:9px}
+ dialog.reelDesk .reelSwitches button[role=switch]{display:grid;grid-template-columns:1fr auto;align-content:start;gap:6px;font-size:15px;min-width:0;padding:8px 10px;line-height:1.45}
+ .reelSwitches button span{grid-area:2 / 1 / auto / 3}
+ .reelSwitches b{width:23px;height:23px;font-size:16px;border-radius:6px}
+ .reelSwitches i{width:41px;height:23px}
+ .reelSwitches i:after{width:15px;height:15px}
+ .reelStrip{gap:6px;padding:13px 6px;margin:13px 0}
+ dialog.reelDesk .reelStrip button[data-stage-frame]{padding:7px 2px;gap:5px}
+ .reelStrip button span{font-size:13px}
+ .reelStrip button b{font-size:15px}
+ .reelStrip button em{font-size:12px;right:3px;top:0}
+ .reelReply,.reelLesson{gap:12px}
+ .reelReply .reelCat,.reelLesson .reelCat{width:52px;border-radius:12px}
+ .reelReply b,.reelLesson b{font-size:15px}
+ .reelReply strong{font-size:17px}
+ dialog.reelDesk :is(.reelReply,.reelLesson) p{font-size:15px}
+ .reelPicks{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ dialog.reelDesk .reelPicks button[data-stage-guess]{font-size:16px;padding:8px 6px;min-height:43px}
+ .reelPicks button:nth-child(3):last-child{grid-column:span 2}
+ .reelNav,.reelMore,.reelFoot{gap:7px}
+ dialog.reelDesk :is(.reelMore,.reelNav,.reelCompare) button{font-size:14px;padding:6px 9px}
+ .reelNav button{flex:1 0 auto}
+ .reelFoot,.reelTicket span:last-child{font-size:13px}
+ .reelCompare{padding:0 10px 11px}
+ .reelTicket{margin:0 -10px 12px;padding:9px 10px;gap:5px}
+ .reelTicket span:first-child{font-size:15px}
+ .reelAxes>div,.reelAxes button{flex:auto}
+ .reelPair{padding:8px}
+ .reelPair>div{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+ .reelPair>div>span{position:absolute;right:0;top:-29px;font-size:12px;padding:2px 5px}
+ .reelPair>b{font-size:14px;padding-right:38px}
+ .reelPair>div>div:first-child{padding-right:9px}
+ .reelPair>div>div:last-child{border-left:1px dashed #c89870;padding-left:9px}
+ .reelPair strong{font-size:16px;margin:2px 0;display:block}
+ dialog.reelDesk .reelPair p{font-size:14px}
+}
+@media(max-width:540px){
+ .comicStudios:has(>[data-news-lesson]){gap:0;grid-template-columns:1fr}
+ dialog.study .comicStudios button:is([data-stage-lesson],[data-news-lesson]){font-size:16px;margin-top:10px;padding:8px 10px}
+ .comicStudios .newsTrio .newsCat:not(:first-child){display:block}
+ .comicStudios .newsTrio .newsCat{width:31px}
+ [data-stage-lesson] .reelCat{width:37px}
+ .reelDoor .reelArt{width:75px}
+ .reelDoor .reelMeter{width:auto}
+ .reelDoor b{font-size:16px}
+ .reelDoor small{display:none}
+ .reelMeter strong{font-size:12px;white-space:nowrap}
+}
+@media(max-width:380px){
+ .reelDoor .reelArt{width:60px}
+ .reelDoor{gap:8px}
+ .reelDoor b{font-size:14px}
+ .reelWrap{padding:9px}
+ .reelIntro .reelArt{width:202px}
+ dialog.reelDesk .reelSwitches button[role=switch]{padding:7px;font-size:14px}
+ .reelStrip button span{font-size:12px}
+ .reelStrip button em{top:-3px;font-size:11px;right:0}
+ .reelStrip button b{font-size:14px}
+ dialog.reelDesk :is(.reelMore,.reelNav,.reelCompare) button{font-size:13px;padding:6px 7px}
+ .reelFoot{font-size:12px}
+ .reelReply .reelCat,.reelLesson .reelCat{width:44px}
+ .reelCompare [data-stage-top]{margin-left:3px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .reelIntro{display:grid;grid-template-columns:28% 1fr}
+ .reelIntro .reelArt{width:100%;margin:0}
+ .reelText:before{display:none}
+}
+
+.reelCollect{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.reelCompare .reelCollect [data-stage-top]{margin:0}
+.reelCompare>[data-stage-fix]{margin-bottom:10px}
+dialog.reelDesk .reelCollect button[data-stage-print]{color:#ffedc9;background:#802f49;border-color:#4e213d}

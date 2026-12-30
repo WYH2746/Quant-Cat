@@ -75,13 +75,53 @@ async function choose(p, q, answer = 0) {
   assert.equal(await clicked.getAttribute('aria-pressed'), 'true', 'selected ' + q.id);
   await p.locator(action('check')).click({ force: true });
   if (answer === 0) {
-    assert.ok((await p.locator('#response.explanation').textContent()).includes(q.explain),
-      'expected explanation for ' + q.id);
+    const result = p.locator('#response.explanation');
+    const reading = await p.evaluate(key => ({ brief: CatPlain[key], compact: CatStudy.briefOnly({key}) }), q.id);
+    assert.equal(await result.locator('.cpBrief').textContent(), reading.brief, 'short explanation for ' + q.id);
+    if (reading.compact) {
+      assert.equal(await result.locator('.lnFull,[data-z-source]').count(), 0, 'duplicate proof on ' + q.id);
+    } else {
+      assert.equal(await result.locator('.lnFull [data-z-source]').textContent(), q.explain, 'full proof for ' + q.id);
+    }
+    const parts = await p.evaluate(key => {
+      const check = (ok,label) => { if (!ok) throw Error(key + ' ' + label); };
+      const shown = s => [...document.querySelectorAll(s)].filter(el => el.checkVisibility());
+      const compare = CatCompareChoices.includes(key);
+      check(shown('.choice').length === (compare ? 4 : 0), 'incorrect option visibility');
+      check(!shown('.answerRow,.caseEntry,[data-hint-box]').length, 'extra controls');
+      const [result, extra] = shown('.choice.correct,.solvedAnswer');
+      check(result && !extra && result.textContent.trim(), 'missing or duplicate answer');
+      const pos = compare ? '::after' : '::before';
+      check(getComputedStyle(result,pos).content.includes('✓'), 'missing checkmark');
+      const answer = document.querySelector('.choice.correct span').textContent;
+      if (!compare && !result.matches('.cpLine')) check(result.textContent === answer, 'incomplete result');
+      if (['3-67','5-46'].includes(key)) check(result.textContent === answer, 'missing full answer');
+      else if (!compare) check(result.matches('.cpLine'), 'unnecessary answer row');
+      const values = shown('#response .answerPart').map(n => n.textContent).join('');
+      check(values === (CatAnswerParts[key] || []).join(''), 'missing part of answer');
+      if (key === '4-78') check(values === '＝2e⁻²也是 2', 'probability before variance');
+      if (key === '7-63') check(values === '＝8 币期权值 6 币', 'program and correct price');
+      const next = document.querySelector('.solutionTools [data-action=next]');
+      check(next?.checkVisibility(), 'missing next');
+      const mid = el => el.getBoundingClientRect().top + el.offsetHeight / 2;
+      if (next.textContent === '下一题') {
+        for (const link of shown('.solutionTools>.lnFull>summary,.solutionTools>[data-open-lesson]'))
+          check(Math.abs(mid(link)-mid(next)) < 4, 'wrapped footer');
+      }
+      return CatStudy.parts({key});
+    }, q.id);
+    assert.equal(await p.locator('#response [data-open-lesson]').count(), parts.length, q.id);
+    assert.equal(await p.locator('[data-learn],#inlineReading,.choice[aria-current]').count(), 0, q.id);
     assert.equal(await p.locator('.choice:disabled').count(), 4, q.id);
     assert.equal(await p.locator('.choice.correct span').textContent(), q.options[0]);
   } else {
-    assert.ok((await p.locator('#response.feedback').textContent()).includes(q.hint));
-    assert.equal(await clicked.isDisabled(), true);
+    const clue = await p.evaluate(([key, n]) => CatClues[key][n - 1], [q.id, answer]);
+    assert.equal(await p.locator('#response.feedback .clueNow .cpClue').textContent(), clue, q.id);
+    assert.equal(await p.locator('#response .moreClue,#response [data-extra]').count(), 0, q.id);
+    const attempts = await p.locator('.choice.wrong').count();
+    assert.equal(await clicked.isDisabled(), attempts === 1);
+    assert.equal(await clicked.getAttribute('aria-current'), 'true');
+    assert.equal(await p.locator('.clueNow strong,[data-trace]').count(), 0);
     assert.equal(await p.locator(action('check')).isDisabled(), true);
   }
 }
@@ -97,6 +137,37 @@ async function allQuestions(browser) {
     assert.equal(question, q.q, 'sequence ' + q.id);
     assert.equal(await p.locator('.sidebar h2').textContent(), q.title);
     assert.equal(await p.locator(action('check')).isDisabled(), true);
+    assert.ok(await p.locator(action('check')).isHidden());
+    const long = q.options.some(option => option.length > 11);
+    const letters = await p.locator('#options .choice b').evaluateAll((tags,id) => ({
+      compare: CatCompareChoices.includes(id),
+      visible: tags.filter(tag => getComputedStyle(tag).clipPath === 'none').length,
+      text: tags.map(t => t.textContent).join('')
+    }),q.id);
+    assert.equal(letters.text,'ABCD',q.id + ' spoken letters');
+    assert.equal(letters.visible, long && letters.compare ? 4 : 0, q.id + ' choice letters');
+    assert.equal(await p.locator('#moreStudy').count(), 1, q.id + ' stale quiz tools');
+    assert.equal(await p.locator('#moreStudy [data-show-panel=qTerms]').count(), await p.locator('#qTerms').count());
+    const hint = await p.locator('.answerRow').evaluate((row, id) => {
+      const box = row.querySelector('[data-hint-box]');
+      return {
+        skip: CatSkipHints.includes(id),
+        present: !!box,
+        first: box?.querySelector('.cpStart')?.textContent,
+        second: box?.querySelector('.cpOriginal')?.textContent,
+        expected: CatHintSteps[id] === 'original' ? null : CatFirstHints[id],
+        both: CatHintSteps[id] === 'both',
+        toggles: row.querySelectorAll('.cpNext').length,
+        actions: [...row.querySelectorAll('button,summary')].filter(b => b.checkVisibility()).map(b=>b.textContent)
+      };
+    }, q.id);
+    assert.equal(hint.present, !hint.skip, 'hint selection for ' + q.id);
+    assert.deepEqual(hint.actions, hint.skip ? ['讲解'] : ['提示','讲解'], q.id);
+    if (!hint.skip) {
+      assert.equal(hint.first, hint.expected ?? q.hint, 'first hint for ' + q.id);
+      assert.equal(hint.second, hint.both ? q.hint : undefined, 'second hint for ' + q.id);
+      assert.equal(hint.toggles, Number(hint.both), 'hint controls for ' + q.id);
+    }
     await checkWidth(p, q.id);
     await choose(p, q).catch(e => { e.message = q.id + ': ' + e.message; throw e; });
     await checkWidth(p, q.id + ' result');
@@ -125,6 +196,7 @@ async function filtersAndRecovery(browser) {
   const p = await open(browser, 1366, 850);
   const bank = await readBank(p);
   await checkWidth(p, 'desktop home');
+  const sections = p.locator('select[data-section]');
   let tabs = 0;
   for (let c = 1; c <= 7; c++) {
     const rows = bank.filter(q => q.ch === c);
@@ -132,40 +204,70 @@ async function filtersAndRecovery(browser) {
     await p.waitForSelector('.chapterHead .art.ok');
     assert.ok(await p.locator('.chapterHead .art.ok').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url(')));
     assert.equal(await p.locator('.item[data-q]').count(), rows.length);
-    assert.ok(await p.locator('.cast').isVisible());
+    const story = p.locator('.chapterHead details.chapterStory');
+    const caption = story.locator('summary');
+    const cast = story.locator('.cast');
+    assert.ok(await caption.isVisible());
+    assert.ok(await cast.isHidden());
+    assert.equal(await story.getAttribute('open'), null);
+    await caption.click();
+    assert.ok(await cast.isVisible());
+    await caption.click();
+    assert.ok(await cast.isHidden());
+    assert.equal(await sections.inputValue(), '');
     for (const section of new Set(rows.map(q => q.sec))) {
-      await p.locator(select('sec', section)).click();
+      await sections.selectOption({value: section});
+      assert.equal(await sections.inputValue(), section);
       const ids = await p.locator('.item[data-q]').evaluateAll(ns => ns.map(n => n.dataset.q));
       assert.deepEqual(ids, rows.filter(q => q.sec === section).map(q => q.id), section);
       tabs++;
     }
-    await p.locator(select('sec', '')).click();
+    await sections.selectOption({value: ''});
+    assert.equal(await sections.inputValue(), '');
     assert.equal(await p.locator('.item[data-q]').count(), rows.length);
     await p.locator(nav('home')).click();
   }
   log(tabs + ' section filters passed');
 
-  const q = bank[0];
+  const q = bank.find(item => item.id === '1-4');
+  const nextQuestion = bank[bank.indexOf(q) + 1];
   await p.locator('.place[data-ch="1"]').click();
-  await p.locator(select('sec', q.sec)).click();
-  await p.locator('.item[data-q]').first().click();
-  await p.locator('.sidebar summary').first().click();
-  assert.equal(await p.locator('.sidebar details[open] p').textContent(), q.hint);
+  await sections.selectOption({value: q.sec});
+  await p.locator('.item' + select('q', q.id)).click();
+  await p.locator('[data-hint-box] summary').click();
+  const box = p.locator('[data-hint-box]');
+  assert.equal(await box.locator('.cpStart').textContent(), await p.evaluate(id => CatFirstHints[id], q.id));
+  assert.ok(await box.locator('.cpOriginal').isHidden());
+  await box.locator('.cpNext').click();
+  assert.ok(await box.locator('.cpOriginal').isVisible());
+  assert.equal(await box.locator('.cpOriginal').textContent(), q.hint);
+  assert.ok(await box.locator('.cpNext').isHidden());
+  await box.locator('summary').click();
+  await box.locator('.cpNext[aria-expanded=false]').waitFor({state:'attached'});
+  await box.locator('summary').click();
+  assert.ok(await box.locator('.cpOriginal').isHidden());
+  await p.locator('[data-quiz-menu]').click();
   await p.locator(action('hide')).click();
   assert.equal(await p.locator('#options').isVisible(), false);
   assert.equal(await p.locator(action('check')).isDisabled(), true);
-  await p.locator('.sidebar summary').last().click();
+  await p.locator('[data-quiz-menu]').click();
+  await p.locator('[data-show-panel=qDraft]').click();
   const sketch = '先列样本空间\n概率<1 & 尾端 >0  🐈 </textarea><b>test</b>';
   await p.locator('textarea').fill(sketch);
   assert.equal((await saved(p)).notes[q.id], sketch);
   await p.reload();
   await p.locator('.intro [data-q]').click();
-  await p.locator('.sidebar summary').last().click();
+  await p.locator('[data-quiz-menu]').click();
+  await p.locator('[data-show-panel=qDraft]').click();
   assert.equal(await p.locator('textarea').inputValue(), sketch);
-  assert.equal(await p.locator('.sidebar details b').count(), 0);
-  await p.locator(action('hide')).click();
-  await p.locator(action('hide')).click();
+  assert.ok(await p.locator('#topbar').isHidden());
+  for (const hidden of [true, false]) {
+    await p.locator('[data-quiz-menu]').click();
+    await p.locator(action('hide')).click();
+    assert.equal(await p.locator('#options').isHidden(), hidden);
+  }
   await choose(p, q, 1);
+  assert.equal(await p.locator('[data-hint-box]').count(),0);
   await choose(p, q, 2);
   assert.deepEqual((await saved(p)).wrong, [q.id], 'no duplicate mistakes');
   await choose(p, q);
@@ -185,10 +287,11 @@ async function filtersAndRecovery(browser) {
   assert.deepEqual(state.won, [q.id], 'review does not duplicate completion');
   assert.deepEqual(state.wrong, []);
   await p.locator('.intro [data-q]').click();
-  assert.equal(await p.locator('.question').textContent(), bank[1].q);
+  assert.equal(await p.locator('.question').textContent(), nextQuestion.q);
   assert.equal(await p.locator('textarea').inputValue(), '');
-  await p.locator(action('random')).click();
-  assert.notEqual(await p.locator('.question').textContent(), bank[1].q);
+  await p.locator('[data-quiz-menu]').click();
+  await p.locator('[data-quiz-random]').click();
+  assert.notEqual(await p.locator('.question').textContent(), nextQuestion.q);
   log('draft, hidden choices, retry, fresh review, reload, resume and random passed');
   await p.close();
 }
@@ -196,8 +299,9 @@ async function filtersAndRecovery(browser) {
 async function adjust(p, name, target) {
   const slider = p.locator(select('meter', name));
   const current = Number(await slider.inputValue());
-  const steps = (target - current) / Number(await slider.getAttribute('step'));
-  assert.ok(Number.isInteger(steps));
+  const ticks = (target - current) / Number(await slider.getAttribute('step'));
+  const steps = Math.round(ticks);
+  assert.ok(Math.abs(steps - ticks) < 1e-8, 'value must fall on a slider tick');
   await slider.focus();
   for (let i = 0; i < Math.abs(steps); i++) {
     await p.keyboard.press(steps > 0 ? 'ArrowRight' : 'ArrowLeft');
@@ -207,16 +311,57 @@ async function adjust(p, name, target) {
 
 async function laboratories(browser) {
   const p = await open(browser, 390, 844);
+  const enterLabs = async () => {
+    const link = p.locator(nav('labs'));
+    if (await link.isHidden()) await p.locator('[data-site-menu]').tap();
+    await link.tap();
+  };
   await checkWidth(p, '390px home');
-  await p.locator(nav('labs')).tap();
+  await enterLabs();
   await checkWidth(p, 'labs menu');
   assert.equal(await p.locator('.item[data-lab]').count(), 6);
   await p.locator('.item[data-lab="0"]').tap();
   const judge = () => p.locator(action('judge')).tap();
+  const source = require('node:fs').readFileSync(resolve(__dirname, '../index.html'),'utf8');
+  const labHints = require('node:vm').runInNewContext(source.match(/const labInfo=(\[[\s\S]*?\n\]);/)[1]).map(row => row[3]);
   for (let lab = 0; lab < 6; lab++) {
     await checkWidth(p, 'lab ' + (lab + 1));
+    const tips = p.locator('[data-lab-hint]');
+    await tips.locator('summary').tap();
+    const key = 'lab-' + (lab + 2);
+    assert.equal(await tips.locator('.cpStart').textContent(), await p.evaluate(id => CatFirstExtra[id],key));
+    assert.ok(await tips.locator('.cpOriginal').isHidden());
+    await tips.locator('.cpNext').tap();
+    assert.ok(await tips.locator('.cpOriginal').isVisible());
+    assert.equal(await tips.locator('.cpOriginal').textContent(), labHints[lab]);
+    await checkWidth(p, 'lab hint ' + key);
+    await tips.locator('summary').tap();
     await judge();
-    assert.ok((await p.locator('#result').textContent()).length > 0, 'failed experiment offers feedback');
+    const tip = p.locator('#result .cpClue');
+    const retry = [/先选/, /5×7＝35.*5\.5×6\.5/, /40 币.*偏低/, /50%.*下一步/, /目标是 4.*增加/, /点同一天两次/];
+    assert.match(await tip.textContent(), retry[lab]);
+    await checkWidth(p, key + ' feedback');
+    if (lab === 0) {
+      for (let n=0; n<2; n++) {
+        await p.locator(select('cat', 3)).tap();
+        await judge();
+      }
+      assert.match(await tip.textContent(), /24 分钟.*送灯回来.*12/);
+    } else if (lab === 5) {
+      await p.locator(select('day', 0)).tap();
+      await judge();
+      assert.match(await tip.textContent(), /已选第 1 天开摊/);
+      await p.locator(select('day', 1)).tap();
+      assert.match(await p.locator('#metrics').textContent(), /共亏 6 币/);
+      await judge();
+      assert.match(await tip.textContent(), /第 1 天亏 4 币/);
+      await checkWidth(p, 'loss and next step');
+    } else {
+      await adjust(p, 'a', [0, 5.5, 4.1, 51, .5][lab]);
+      assert.equal(await tip.count(), 0, 'stale feedback after changing the slider');
+      await judge();
+      assert.match(await tip.textContent(), [null, /5\.5×6\.5/, /41 币/, /51% 偏高/, /多 3 币.*调现金/][lab]);
+    }
     assert.equal((await saved(p))?.labs.length || 0, lab, 'bad attempt is not a win');
     await p.locator('#labControls .btn').tap();
     if (lab === 0) {
@@ -247,6 +392,12 @@ async function laboratories(browser) {
       await judge();
     }
     assert.match(await p.locator('#result').textContent(), /实验通过/);
+    assert.doesNotMatch(await p.locator('#metrics').textContent(), /拖动滑杆/);
+    assert.equal(await p.locator('#result .cpBrief').textContent(),
+      await p.evaluate(n => CatPlainExtra['lab-' + n], lab + 2));
+    await p.locator('#result .cpMore > summary').tap();
+    assert.ok(await p.locator('#result .cpProof').isVisible());
+    await p.locator('#result .cpMore > summary').tap();
     assert.equal(await p.locator('#play button:enabled, #play input:enabled').count(), 0);
     assert.deepEqual((await saved(p)).labs, Array.from({ length: lab + 1 }, (_, j) => j + 2));
     await checkWidth(p, 'lab result ' + (lab + 1));
@@ -255,7 +406,7 @@ async function laboratories(browser) {
   assert.match(await p.locator('.shelf').textContent(), /6\s*\/\s*6/);
   await p.reload();
   assert.deepEqual((await saved(p)).labs, [2, 3, 4, 5, 6, 7]);
-  await p.locator(nav('labs')).tap();
+  await enterLabs();
   assert.deepEqual(await p.locator('.item[data-lab] i').allTextContents(), Array(6).fill('✓'));
   log('6 lab puzzles, rejection, retry, simulations and persisted results passed');
   await p.close();

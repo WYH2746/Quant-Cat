@@ -7,6 +7,8 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lens.css">
+<link rel="stylesheet" href="plain-view.css">
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -21,7 +23,10 @@
   </nav>
 </header>
 <main id="game"></main>
-<button class="inkLaunch" id="tradePaper">画草稿</button>
+<div class="miniTools" id="tradeTools">
+ <button class="inkLaunch" id="tradePaper">画草稿</button>
+ <button class="inkLaunch" data-mentor><span class="pupil" aria-hidden="true"></span>小猫举爪</button>
+</div>
 <footer id="route"></footer>
 <div id="saveError" role="status" hidden>浏览器限制了本地存档。本次仍能游玩，关闭后进度可能丢失。</div>
 </div>
@@ -32,14 +37,31 @@
 <script src="js/walk.js"></script>
 <script src="js/hedge.js"></script>
 <script src="js/game.js"></script>
+<script src="js/mentor.js"></script>
 <script src="study.js"></script>
+<script src="zoom-model.js"></script>
+<script src="plain-extra.js"></script>
+<script src="plain-view.js"></script>
+<script src="lens-extra.js"></script>
+<script src="lens-model.js"></script>
+<script src="lens.js"></script>
 <script type="text/javascript">
-document.getElementById('tradePaper').onclick=()=>{
+function tradeExercise(){
  const title=document.querySelector('.deskhead h1').textContent;
  const variant=document.querySelector('.leveltag').textContent;
  const info=document.querySelector('.bubble p').textContent;
- const data=[...document.querySelectorAll('.experiment .fish,.experiment .marketrow,.experiment .levels')].map(x=>x.innerText.replaceAll('\n',' ')).join('　');
- window.CatStudy.draw({key:'trade-'+title+'-'+variant,title:title+' · '+variant,q:info+(data?'\n'+data:'')});
-};
+ const index=Number(document.querySelector('.dots .current').dataset.go);
+ const bonus=!!document.querySelector('.leveltag.bonus');
+ const data=[...document.querySelectorAll('.experiment .fish,.experiment .ledger h3,.experiment .ledger thead tr,.experiment .ledger tbody tr:not(:last-child),.experiment .rules')]
+   .map(x=>(x.matches('.rules')?x.textContent:x.innerText).replace(/\s+/g,' ').trim()).join('\n');
+ return {key:'trade-'+title+'-'+variant,mentorKey:'trade-'+(index+(bonus?12:0)),title:title+' · '+variant,q:info+(data?'\n'+data:'')};
+}
+document.getElementById('tradePaper').onclick=()=>window.CatStudy.draw(tradeExercise());
+document.querySelector('[data-mentor]').onclick=()=>window.CatStudy.mentor(tradeExercise());
+window.CatLens?.extra(document.getElementById('tradeTools'),()=>{
+ const q=tradeExercise(),n=Number(q.mentorKey.split('-')[1])%12;
+ const level=[Market,Walk,Hedge][Math.floor(n/4)].level(n%4,!!document.querySelector('.leveltag.bonus'));
+ return {...q,explain:level.explain};
+});
 </script>
 </body></html>
