@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   captain, quoteMean, gullMean, drawGull, cardMean, sushiPair,
-  matchStep, stairPaths, lampRun, searchLamp, priceTable, excluded, weightLoss, stockTrade
+  matchStep, verifiedPaths, stairPaths, lampRun, searchLamp, priceTable, excluded, validPriceStep, weightLoss, stockTrade
 } = require('../market-games.js');
 
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-10, `${x} ≠ ${y}`);
@@ -61,6 +61,17 @@ test('橘队六条比赛路径的余额', () => {
     return walk(matchStep(s,stake,true))+walk(matchStep(s,stake,false));
   };
   assert.equal(walk({coins:8,wins:0,losses:0,path:''}),6);
+});
+
+test('5-18 临时换投入额时只保留与当前分支无关的赛果，改回不丢进度', () => {
+ const victories=new Set(['胜胜','胜负胜','胜负负','负负','负胜负','负胜胜']);
+ const bets=new Map([['',4],['胜',4],['负',4],['胜负',8],['负胜',8]]);
+ assert.equal(verifiedPaths(victories,bets,'',3),0);
+ assert.equal(verifiedPaths(victories,bets,'胜',2),3);
+ assert.equal(verifiedPaths(victories,bets,'负胜',1),4);
+ assert.equal(verifiedPaths(victories,bets,'负胜',8),6);
+ assert.equal(verifiedPaths(victories,bets,'胜胜',0),6);
+ assert.equal(victories.size,6);
 });
 
 test('灯语取第一个连续匹配，区分重叠和先后', () => {
@@ -123,6 +134,24 @@ test('两边配重总和不变，损失按配重平方和计算', () => {
     close(x+y,12);
     close(total,96+3*(y-4)**2);
   }
+});
+
+test('7-61 点击跳格、回头或反方向都不能给规定路线增加步数', () => {
+ const grid=priceTable(false,true);
+ for(const target of grid.flat()){
+  let r=0,c=11,count=1;
+  while(grid[r][c]!==target){
+   const last={r,c,v:grid[r][c]};
+   const next=last.v>target?[r,c-1]:[r+1,c];
+   for(let i=0;i<8;i++)for(let j=0;j<12;j++){
+    assert.equal(validPriceStep(last,target,i,j),i===next[0]&&j===next[1]);
+   }
+   [r,c]=next;
+   assert.ok(++count<=19);
+  }
+  assert.equal(validPriceStep({r,c,v:grid[r][c]},target,r+1,c),false);
+  if(r===7&&c===0)assert.equal(count,19);
+ }
 });
 
 test('调股时把已有的 5 股计入，盈亏随小幅涨跌反转', () => {

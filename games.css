@@ -5,6 +5,7 @@
 .gameBoard button.gameGo{color:#392506;background:#ffd16f;border-color:#ffe4aa;box-shadow:inset 0 -3px #efa448}
 .gameBoard button.gameQuiet{color:#a1f0e0;background:none;border-color:transparent}
 .gameBoard button:disabled{cursor:default}
+.gameBoard button:active:not(:disabled){filter:brightness(1.14)}
 .gameBoard .gameActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .gameBoard .gameStatus{color:#fff4d5;text-align:center;font-size:15px;line-height:1.55}
 .gameBoard .gameCat{display:block;width:42px;max-width:100%;height:auto}

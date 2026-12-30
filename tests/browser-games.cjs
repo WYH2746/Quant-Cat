@@ -44,7 +44,7 @@ async function scan(p){
   return {ids,bad};
  });
  assert.deepEqual(result.bad,[]);
- for(const id of ['2-1','2-3','2-7','2-14','2-40','2-48','2-52','2-60','3-16','4-50','5-17','6-12','7-12','7-61'])assert.ok(result.ids.includes(id),id);
+ for(const id of ['2-1','2-3','2-7','2-14','2-40','2-48','2-52','2-60','3-16','4-50','5-17','6-12','7-12','7-61','1-3','2-28','3-43','4-96','5-40','6-81','7-2','7-63'])assert.ok(result.ids.includes(id),id);
  console.log('checked',result.ids.length,'playable questions on',p.viewportSize().width,'px');
 }
 async function crossing(p){
@@ -108,6 +108,33 @@ async function pier(p){
  await p.tap('[data-sample]');assert.match(await p.textContent('.pierMean output'),/1,000 次平均/);
  await p.tap('[data-run]');await enter(p,'2-3');
 }
+async function experiments(p){
+ const trip=move=>p.tap('[data-trip="'+move+'"]'),step=move=>p.tap('[data-ap="'+move+'"]');
+ const summary=()=>p.innerText('.gameBoard');
+ await enter(p,'2-13');
+ await trip('ask:0');await trip('road:0');assert.match(await summary(),/走到了断崖/);
+ await trip('undo');await trip('ask:1');await trip('road:1');assert.match(await summary(),/到港了/);
+ await enter(p,'4-54');
+ await trip('jump:2');await trip('jump:2');assert.ok(await p.isDisabled('[data-trip="jump:2"]'));
+ await trip('jump:1');await trip('next');
+ for(const n of [2,2,1])await trip('jump:'+n);
+ assert.match(await summary(),/已走出 1 种/);assert.match(await summary(),/走过了/);
+ await enter(p,'4-86');
+ for(const j of [1,2,2])await trip('leg:'+j);
+ assert.ok(await p.isDisabled('[data-trip="leg:1"]'));
+ await trip('leg:0');assert.match(await summary(),/共走出 1 种/);
+ await trip('undo');await trip('leg:2');assert.match(await summary(),/共走出 1 种/);
+ await enter(p,'5-16');await trip('port:1');await trip('arrive');assert.match(await summary(),/3 ＋ 2 ＝ 5 币/);
+ await enter(p,'7-6');
+ await step('insert:1');assert.match(await summary(),/右移 0 次/);
+ for(let j=1;j<8;j++)await step('insert:0');
+ assert.match(await summary(),/右移 28 次/);
+ await enter(p,'7-7');for(let i=0;i<4;i++)await step('level');assert.match(await summary(),/写入 64 次/);
+ await enter(p,'7-31');await step('step');
+ assert.match(await summary(),/左边使中间降温 1 度，右边使中间降温 2 度/);
+ await enter(p,'7-62');await step('day:1');await step('day:1');assert.match(await summary(),/最高 −2 币/);
+ assert.equal(await p.locator('.choice.selected').count(),0);
+}
 async function animate(p){
  await enter(p,'2-3');
  await p.click('[data-cross-cat="0"]');await p.click('[data-cross-cat="3"]');
@@ -124,7 +151,7 @@ async function animate(p){
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{
-  const phone=await open(b,320);await scan(phone);await crossing(phone);await crew(phone);await pier(phone);await phone.close();
+  const phone=await open(b,320);await scan(phone);await crossing(phone);await crew(phone);await pier(phone);await experiments(phone);await phone.close();
   const desk=await open(b,1200,'no-preference');await scan(desk);await animate(desk);await desk.close();
   assert.deepEqual(errors,[]);console.log('browser-games PASS');
  }finally{await b.close()}

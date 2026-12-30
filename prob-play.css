@@ -1,0 +1,79 @@
+.ppGame{padding:9px;line-height:1.5}
+.ppGame .gameActions{gap:6px}
+.ppGame .gameActions+.gameStatus,.ppGame .gameStatus+.gameActions,.ppGame .gameActions+.gameActions{margin-top:7px}
+.ppGame .gameActions button{padding:5px 8px}
+.ppGame .gameActions b{font-size:15px;color:#ffe594}
+.ppGame [aria-pressed=true]{background:#735327;color:#ffefb7;box-shadow:inset 0 0 0 2px #ffd974;border-color:#ffc95f}
+.ppGrid{display:grid;grid-template-columns:repeat(var(--pp-cols),minmax(0,1fr));gap:5px;margin:7px auto;max-width:490px}
+.ppGame .ppGrid button{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:4px 0;gap:1px;line-height:1.3}
+.ppGame .ppGrid button.ppSeat{position:relative;min-height:68px;font-size:14px;color:#e6f5ff;opacity:1}
+.ppSeat b{font-size:15px;color:#a6e5ff}
+.ppGame .ppSeat .gameCat{width:32px;margin-left:12px}
+.ppGame .ppSeat:disabled b{position:absolute;top:3px;left:4px;font-size:13px}
+.ppGame .ppOff,.ppGame .ppGrid .ppOff:disabled{background:#663849;color:#ffd1b2;border-color:#d67f76}
+.ppGame .ppOK,.ppGame .ppGrid .ppOK:disabled{background:#1d5353;color:#abede2;border-color:#58cdb4}
+.ppShop{padding:7px 0;border-radius:7px;text-align:center;font-size:14px;background:#253f61}
+.ppShop b,.ppRule b,.ppPupil b{display:block;font-size:14px;color:#ffdb8a}
+.ppBoat svg,.ppPupil svg,.ppGame .ppPupil .gameCat{width:min(92%,38px)}
+.ppTrophy{display:block;width:48px;margin:auto}
+.ppTrail,.ppPairs{margin:6px auto;padding:5px 3px;text-align:center;color:#ffe7af;font-size:14px;border-radius:8px;background:#1c3655;font-variant-numeric:tabular-nums}
+.ppPairs,.ppRoster{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ppPairs span{padding:2px 8px}
+.ppRoster{max-height:125px;overflow:auto}
+.ppGame .ppRoster button{padding:4px 7px;font-size:14px}
+.ppNet{touch-action:none;width:min(195px,100%);aspect-ratio:1;margin:auto;cursor:grab;user-select:none;-webkit-user-select:none}
+.ppNet:active{cursor:grabbing}
+.ppNet:focus-visible{outline:2px solid #ffd974;border-radius:50%}
+.ppNet svg,.ppRopes svg,.ppGeo svg,.ppPath svg{display:block;width:100%}
+.ppRopes{position:relative;margin:auto;width:min(100%,320px);aspect-ratio:280/162}
+.ppGame .ppRopes button{position:absolute;transform:translate(-50%,-50%);width:41px;min-height:41px;border:2px solid var(--rope);color:var(--rope);background:#122641}
+.ppGame .ppRopes [aria-pressed=true]{color:#263455;background:var(--rope)}
+.ppGame .ppRopes button:disabled{opacity:1;border-style:dashed}
+.ppGeo{text-align:center}
+.ppGeo b{font-size:15px;color:#ffe7ad}
+.ppGeo svg{width:138px;margin:4px auto 8px}
+.ppCord svg{width:min(100%,270px)}
+.ppSliders{max-width:450px;margin:6px auto}
+.ppSliders label{display:grid;grid-template-columns:3.3em minmax(0,1fr) 3.7em;align-items:center;font-size:15px;gap:5px}
+.ppSliders input{width:100%;margin:0;accent-color:#ffce72;min-width:0;height:37px;cursor:pointer}
+.ppSliders output{text-align:right;color:#ffe4a0;font-variant-numeric:tabular-nums}
+.ppShopLabel{font-size:14px;text-align:center;margin-top:6px;color:#f5dca0}
+.ppGame .ppGrid button.ppDay{font-size:14px}
+.ppDay.ppOff:before{content:"缺";font-size:12px}
+.ppDay:not(.ppOff):before{content:"有";font-size:12px;color:#a2eadc}
+.ppGull svg{width:50px}
+.ppGull b{color:#ffe699}
+.ppLights,.ppWheel{display:flex;align-items:center;justify-content:center;gap:5px;margin:6px auto}
+.ppLights span,.ppWheel span{display:grid;place-items:center;min-width:0;width:30px;aspect-ratio:1;border:2px solid var(--lamp,#6285a8);color:var(--lamp,#e0efff);border-radius:50%;font-size:14px;font-weight:700}
+.ppLights .ppLit{background:var(--lamp);color:#11273d}
+.ppWheel .ppHit{background:#ffc96c;color:#132739;border-color:#ffe59b}
+.ppPath{max-width:320px;margin:auto}
+.ppWalk{display:flex;align-items:end;margin:8px auto 11px;height:63px;max-width:535px}
+.ppWalk span{flex:1;text-align:center;font-weight:700;color:#cad8ee;border-bottom:5px solid #996749;background:#27476c;border-inline:1px solid #122641;position:relative;min-width:0;font-size:14px}
+.ppWalk .ppHere{color:#13243c;background:#ffd06b}
+.ppWalk svg,.ppWalk i.ppIce,.ppGame .ppWalk .gameCat{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:36px;max-width:none}
+.ppWalk i.ppIce{width:25px;height:25px;background:#79cfee;box-shadow:inset 5px 5px #c3f3ff,inset -4px -4px #389cc8;border-radius:6px}
+.ppTank{display:flex;gap:5px;justify-content:center;margin:9px auto}
+.ppTank i{width:34px;height:43px;border-radius:7px;background:#173353;border:2px solid #4c7097}
+.ppTank .ppOil{background:linear-gradient(#ffca6a 0 15%,#c97039 16% 22%,#ffc577 23% 70%,#c97039 71% 77%,#ffd086 78%);border-color:#de8439}
+.ppPair{display:flex;gap:12px;justify-content:center;color:#ffdda0;font-size:15px;margin-bottom:5px}
+@container (max-width:306px){
+ .ppGame .gameActions{gap:4px}
+ .ppGame .gameActions button{padding:4px 6px;font-size:14px}
+ .ppGrid{gap:4px}
+ .ppGame .ppGrid button,.ppGame .ppSeat span,.ppShop{font-size:13px}
+ .ppLights{gap:3px}
+ .ppLights span{width:27px;font-size:13px}
+}
+.ppGame .ppGrid .ppHitSign{background:#185948;border-color:#8de2bd}
+.ppLightBoat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ppLightBoat svg{width:40px}
+.ppLightBoat button{width:100%}
+.ppGame .ppGrid .ppLightBoat [aria-pressed=true]{color:#ffd775;background:#69452b}
+.ppPier{padding:0 17px}
+.ppPier>div:not(.ppPierScale){position:relative;height:33px;border-bottom:3px solid #ba8557}
+.ppPier span{position:absolute;width:36px;transform:translateX(-50%);line-height:0;bottom:0}
+.ppCrabs+.ppGrid svg{width:34px}
+.ppPierScale{display:flex;justify-content:space-between;font-size:13px;color:#ffe2ab}
+.ppGame .ppGrid button.ppHitSign b{font-size:17px}
+

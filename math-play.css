@@ -1,0 +1,41 @@
+.mpGame{padding:9px 10px}
+.mpGame .mpBoard,.mpGame .mpRead,.mpGame .mpKeys{max-width:440px;margin:0 auto}
+.mpGame .mpBoard{overflow:hidden;border-radius:10px;background:#162f4e;position:relative}
+.mpGame .mpBoard:empty,.mpGame .mpRead:empty{display:none}
+.mpGame .mpBoard svg{display:block;width:100%;pointer-events:none}
+.mpGame .mpGrab{cursor:grab;touch-action:none;user-select:none}
+.mpGame .mpGrab:active{cursor:grabbing}
+.mpGame .mpInfo{font-size:15px;color:#e6f4ff;text-align:center;padding:5px 0;line-height:1.6;font-variant-numeric:tabular-nums}
+.mpGame .mpKeys{display:grid;gap:5px}
+.mpGame .mpKeys button{font-size:14px;padding:6px 10px}
+.mpGame .mpKeys .mpChosen{color:#ffe5a1;background:#634a29;border-color:#ffda85}
+.mpGame .mpKeys .gameActions{gap:5px}
+.mpGame .mpEdit{display:grid;grid-template-columns:minmax(78px,1fr) minmax(40px,auto) minmax(76px,.95fr) minmax(40px,auto);align-items:center;gap:3px}
+.mpGame .mpEdit span{font-size:15px}
+.mpGame .mpEdit strong,.mpGame .mpTrade b{text-align:center;color:#ffdc88;font-size:15px;font-variant-numeric:tabular-nums}
+.mpGame .mpEdit button{font-size:15px;padding:5px}
+.mpGame .mpMeter{display:grid;grid-template-columns:65px 1fr 54px;align-items:center;gap:5px;margin:6px 8px;font-size:15px}
+.mpGame .mpMeter b{text-align:right}
+.mpGame .mpMeter em{border-radius:3px;height:12px;position:relative;background:#0d1f35}
+.mpGame .mpMeter em::after{content:'';position:absolute;left:50%;inset-block:-2px;background:white;width:1px}
+.mpGame .mpMeter i{position:absolute;height:100%;border-radius:3px}
+.mpGame .mpTrade{display:grid;gap:4px;grid-template-columns:1fr .9fr 1.1fr .9fr 1fr;align-items:center}
+.mpGame .mpTrade button{padding:3px 0}
+.mpGame .mpTrade b{font-size:14px}
+.mpGame .mpSplit{display:flex;justify-content:space-between;font-size:15px;margin:8px 8%}
+.mpGame .mpStack{text-align:center}
+.mpGame .mpStack svg{width:48px;margin:0 auto 3px}
+.mpGame .mpChips{display:flex;gap:2px;margin:7px 8% 12px}
+.mpGame .mpChips b{height:26px;flex:1;border-radius:3px;box-shadow:inset 0 -4px #0002}
+.mpGame .mpLoss,.mpGame .mpTail{display:flex;gap:6px;text-align:center}
+.mpGame .mpLoss>div{display:grid;flex:1;font-size:15px;gap:3px;border-radius:10px;padding:7px 0}
+.mpGame .mpLoss b{color:#ffdf95}
+.mpGame .mpTail b{font-size:17px;flex:1;padding:9px 0;color:#ffdb8c;background:#254a72;border-radius:10px}
+@container(max-width:308px){
+ .mpGame .mpEdit{grid-template-columns:minmax(71px,1fr) minmax(36px,auto) minmax(68px,1fr) minmax(36px,auto)}
+ .mpGame .mpInfo,.mpGame .mpEdit strong,.mpGame .mpEdit span,.mpGame .mpLoss>div,.mpGame .mpEdit button{font-size:14px}
+ .mpGame .mpKeys button{padding-inline:5px}
+ .mpGame .mpTrade button{font-size:13px;padding-inline:0}
+ .mpGame .mpTrade{gap:2px}
+ .mpGame .mpKeys .gameActions{gap:4px}
+}

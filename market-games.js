@@ -48,6 +48,12 @@ function sushiPair(adjacent,rng=Math.random){
 function matchStep(state,x,won){
  return {coins:state.coins+(won?x:-x),wins:state.wins+Number(won),losses:state.losses+Number(!won),path:state.path+(won?'胜':'负')};
 }
+// A newly selected stake is provisional until a result is played. Don't count
+// victories that relied on a different stake at this point in the series.
+function verifiedPaths(success,bets,path,x){
+ if(!bets.has(path)||bets.get(path)===x)return success.size;
+ return [...success].filter(key=>!key.startsWith(path)).length;
+}
 function stairPaths(step=0){
  if(step===7)return 1;
  if(step>7)return 0;
@@ -83,6 +89,11 @@ function priceTable(small,longest=false,rng=Math.random){
 function excluded(row,col,trace,target){
  return trace.some(({r,c,v})=>v>target?row>=r&&col>=c:v<target&&row<=r&&col<=c);
 }
+// 7-61 counts probes along the prescribed staircase. 7-13 is free exploration.
+function validPriceStep(last,target,r,c){
+ if(last.v===target||r<0||c<0)return false;
+ return last.v>target ? r===last.r&&c===last.c-1 : c===last.c&&r===last.r+1;
+}
 function weightLoss(x){
  const y=12-x;
  return {y,left:x*x,right:2*y*y,total:x*x+2*y*y};
@@ -91,7 +102,7 @@ function stockTrade(change,tick){
  const shares=5+change,delta=40*.65+shares;
  return {shares,delta,stock:shares*tick,options:40*.65*tick,total:delta*tick};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={captain,quoteMean,gullMean,drawGull,cardMean,sushiPair,matchStep,stairPaths,lampRun,shuffled,searchLamp,priceTable,excluded,weightLoss,stockTrade};
+if(typeof module!=='undefined'&&module.exports)module.exports={captain,quoteMean,gullMean,drawGull,cardMean,sushiPair,matchStep,verifiedPaths,stairPaths,lampRun,shuffled,searchLamp,priceTable,excluded,validPriceStep,weightLoss,stockTrade};
 if(typeof window==='undefined'||!window.CatGames)return;
 
 const svg=(content,box='0 0 64 52')=>'<svg class="mkArt" aria-hidden="true" viewBox="'+box+'" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
@@ -331,13 +342,14 @@ add(['5-18'],'支持橘队',()=>{
   html(){
    const state=history.at(-1),{coins,wins,losses,path}=state;
    const done=wins===2||losses===2,goal=wins===2?16:0;
+   const verified=verifiedPaths(success,bets,path,x);
    const trail=history.map((s,i)=>i?(s.path.at(-1)==='胜'?'＋':'−')+bets.get(history[i-1].path):'8').join('');
    return '<div class="mkScene">'+boat+'<strong>橘队 '+wins+' ∶ '+losses+'</strong>'+coin+'<strong>'+coins+' 币</strong></div>'+
     (path?info(path+'　'+trail+'＝'+coins+' 币'):'')+
     (done?status((wins===2?'夺冠，':'落败，')+(coins===goal?'余额正好！':'目标余额是 '+goal+' 币。')):
      '<div class="mkPolicy">'+numOptions('stake','这局支持橘队',range(coins+1).map(i=>[i,i+' 币']),x)+'</div>')+
     action(done?btn('reset','从头试','gameGo'):btn('win','橘队赢','gameGo'),done?'':btn('loss','橘队输'),btn('undo','撤回','gameQuiet',!path))+
-    (success.size?info('这套方案已通过 '+success.size+' / 6 种赛果。'):'');
+    (verified?info('这套方案已通过 '+verified+' / 6 种赛果。'):'');
   }
  };
 });
@@ -518,7 +530,7 @@ add(['7-12','7-46'],'查灯带',key=>{
 add(['7-13','7-61'],'找报价',key=>{
  const small=key==='7-13';
  const cols=small?6:12,rows=small?6:8;
- let table,target,trace,longest=false;
+ let table,target,trace,longest=false,notice='';
  function start(){
   table=priceTable(small,longest);
   target=small?50:longest?table[rows-1][0]:pick(table.flat().filter(v=>v!==table[0][cols-1]));
@@ -528,10 +540,15 @@ add(['7-13','7-61'],'找报价',key=>{
  return {
   act(id){
    const last=trace.at(-1);
+   notice='';
    if(id==='reset'||id==='long'){longest=id==='long';start();return}
    if(id==='undo'){trace.pop();return}
    const r=id==='left'?last.r:id==='down'?last.r+1:Math.floor(+id/cols);
    const c=id==='left'?last.c-1:id==='down'?last.c:+id%cols;
+   if(!small&&!validPriceStep(last,target,r,c)){
+    notice=last.v+(last.v>target?' 大于 ':' 小于 ')+target+'，应向'+(last.v>target?'左':'下')+'移一格。';
+    return;
+   }
    trace.push({r,c,v:table[r][c]});
   },
   html(){
@@ -552,7 +569,7 @@ add(['7-13','7-61'],'找报价',key=>{
     [btn('left','← 左移','',last.c===0),btn('down','↓ 下移','',last.r===rows-1)];
    return '<div class="mkToggle"><strong>目标 '+target+'</strong>已查 '+trace.length+' 次</div>'+
     '<div class="mkTable '+(small?'mkSmall':'')+'" style="--cols:'+cols+'">'+cells+'</div>'+
-    status(note)+action(...move,btn('undo','撤回','gameQuiet',trace.length===1));
+    status(notice||note)+action(...move,btn('undo','撤回','gameQuiet',trace.length===1));
   }
  };
 });

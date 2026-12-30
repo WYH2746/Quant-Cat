@@ -1,0 +1,49 @@
+.tripBoard{padding:8px;font-size:15px}
+.tripBoard .gameActions{margin-top:5px;gap:4px}
+.tripBoard button{font-size:15px;padding:4px 9px}
+.tripBoard button[aria-pressed=true]{color:#492f12;background:#ffd77b;border-color:#ffeba8}
+.tripBoard .gameStatus{margin:6px auto}
+.tripMap{isolation:isolate;position:relative;border-radius:9px;overflow:hidden;background:linear-gradient(170deg,#1f466c,#197a91 60%,#16416b);height:165px;color:#fffce2}
+.tripWater,.tripFork{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.tripPerson{position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(1px 2px 1px #14284566);z-index:3}
+.tripPerson .gameCat{width:42px}
+.tripMap button{position:absolute;min-width:65px}
+.tripMap button:disabled{opacity:1}
+.tripMap .tripBird{display:flex;flex-direction:column;gap:0;bottom:7px;width:30%;padding:1px 0 4px}
+.tripGull{height:37px}
+.tripBoard [data-trip="ask:0"],.tripBoard [data-trip="road:0"]{left:5%}
+.tripBoard [data-trip="ask:1"],.tripBoard [data-trip="road:1"]{right:5%}
+.tripMap .tripRoad{top:4%;width:30%;background:#68402d;border-color:#ffdaa1;color:#fff4d3}
+.tripGoal{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+.tripGoal button{width:40px;font-size:19px}
+.tripStones{height:112px}
+.tripPad{position:absolute;top:66%;transform:translateX(-50%);height:25px;display:grid;place-items:center;background:#606484;border:1px solid #91b3d3;box-shadow:0 4px #304566;border-radius:6px;font-weight:700}
+.tripPad.landed{background:#eab466;border-color:#ffe3a5;color:#472c20;box-shadow:0 4px #985632}
+.tripPier{height:114px}
+.tripHull{position:absolute;width:56px;left:50%;bottom:-8px;transform:translateX(-50%);filter:drop-shadow(0 2px #16365766)}
+.tripShore{position:absolute;top:60%;background:#39745f;border-top:7px solid #98ce94;box-shadow:inset 0 3px #276664;bottom:0;width:24%;text-align:center;padding-top:5px;font-weight:700}
+.tripMarket{left:0}.tripDock{left:38%}.tripEnd{right:0}
+.tripDeck{position:absolute;top:60%;left:62%;right:24%;height:11px;border-block:2px solid #713e36;background:repeating-linear-gradient(90deg,#ffd181 0 8px,#914e36 8px 10px)}
+.tripRoute,.tripRules,.tripLights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px auto;max-width:530px}
+.tripLeg{text-align:center;font-size:14px;padding:3px 0;border-radius:6px;background:#1c3856}
+.tripLeg.active{box-shadow:inset 0 0 0 2px #ffcf76;color:#ffcf76}
+.tripLeg b{display:block;color:#a0ebdd}
+.tripHarbor{height:200px}
+.tripMap .tripPort{top:49%;width:40%;transform:translate(-50%,-50%);max-width:140px}
+.tripPort[data-trip="port:0"]{left:77%}
+.tripPort[data-trip="port:1"]{left:23%}
+.tripBoard .tripHarbor .tripDest,.tripVillage{position:absolute;left:50%;transform:translateX(-50%);border-radius:8px;color:#fff5ce;background:#345540;top:4px;white-space:nowrap;padding:5px 13px}
+.tripBoard button.tripDest:enabled{color:#53331e;background:#ffd382}
+.tripVillage{top:auto;bottom:3px}
+.tripRules{grid-template-columns:1fr 1fr}
+.tripLights{grid-template-columns:repeat(5,1fr)}
+.tripBoard .tripBulb{display:flex;flex-direction:column;align-items:center;padding:4px;gap:0}
+.tripBoard .tripBulb:disabled{opacity:1;background:none;border-color:#ebca74}
+.tripBulb i{width:16px;height:16px;border-radius:50%;background:#72cdfd;box-shadow:0 0 7px #53bbfc88}
+.tripBulb.red i{background:#ff796e;box-shadow:0 0 7px #ff716685}
+@container(max-width:312px){
+ .tripBoard button{font-size:14px;padding:4px 6px}
+ .tripBoard .gameActions{gap:2px}
+ .tripBoard .tripLeg{font-size:13px}
+ .tripBoard .gameStatus{font-size:14px}
+}

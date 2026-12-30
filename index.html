@@ -12,7 +12,7 @@ body{margin:0;background-color:#101b34;background-image:radial-gradient(#739fca1
 button,a,textarea{font:inherit;color:inherit;outline-offset:4px;-webkit-tap-highlight-color:transparent}
 button,a{touch-action:manipulation;cursor:pointer;background:none;text-decoration:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-align:center;line-height:1.35}
 button:disabled{opacity:.5;cursor:default}
-button:active:not(:disabled){transform:translateY(2px)}
+button:active:not(:disabled):not(:where(.gameBoard *)){transform:translateY(2px)}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ffe4a7}
 @media(hover:hover){button:hover:not(:disabled),a:hover{filter:brightness(1.15)}}
 h1,h2,h3,p{margin:0}h1{font-size:27px;line-height:1.35}h2{font-size:21px}small,.muted{font-size:14px;color:var(--fog)}
@@ -144,6 +144,11 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <link rel="stylesheet" href="lens.css">
 <link rel="stylesheet" href="plain-view.css">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="algo-play.css">
+<link rel="stylesheet" href="routes-play.css">
+<link rel="stylesheet" href="logic-play.css">
+<link rel="stylesheet" href="math-play.css">
+<link rel="stylesheet" href="prob-play.css">
 <link rel="stylesheet" href="crew-games.css">
 <link rel="stylesheet" href="pier-games.css">
 <link rel="stylesheet" href="market-games.css">
@@ -155,6 +160,11 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <script src="js/sprites.js"></script>
 <script src="js/mentor.js"></script>
 <script src="games.js"></script>
+<script src="algo-play.js"></script>
+<script src="routes-play.js"></script>
+<script src="logic-play.js"></script>
+<script src="math-play.js"></script>
+<script src="prob-play.js"></script>
 <script src="crew-games.js"></script>
 <script src="pier-games.js"></script>
 <script src="market-games.js"></script>

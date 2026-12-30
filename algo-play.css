@@ -1,0 +1,59 @@
+.apBoard{padding:9px;line-height:1.5;font-variant-numeric:tabular-nums}
+.apBoard .apRow{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;max-width:520px;margin:6px auto}
+.apBar,.apMesh,.apBinary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px;color:#e4f0ff;font-size:15px;margin:3px auto;max-width:520px}
+.apBar:has(:only-child){justify-content:center}
+.apBar strong{color:#ffda8b}
+.apBoard button{padding:4px 6px;line-height:1.35;touch-action:manipulation}
+.apBoard .apRow button{padding-inline:2px}
+.apBoard .gameActions{gap:5px;margin-top:6px}
+.apBoard .gameStatus{margin:7px auto 0;color:#ffebc5}
+.apBoard button[aria-pressed=true],.apBoard .apFront{background:#ffd77e;border-color:#ffdf9c;color:#422d1c;box-shadow:inset 0 -3px #eb9f40}
+.apBoard button.apFixed{background:#164946;color:#9fffe4;border-color:#287074;opacity:1}
+.apBoard button.apTarget{color:#ffdd77;border-color:#ffce6c;box-shadow:inset 0 -3px #ffc95d;opacity:1}
+.apCard{display:inline-grid;place-items:center;text-align:center;min-height:32px;background:#263e61;color:#d0e1fa;border:1px solid #335680;border-radius:7px;font-size:15px;font-weight:bold}
+.apCard.gold{color:#3c250b;background:#ffc66b;border-color:#ffe4a0}
+.apCard.mint{color:#aafde4;background:#16494b;border-color:#27736c}
+.apBoxes .apCard{box-shadow:inset 0 4px #ffffff16,inset 0 -3px #11183133}
+.apRun,.apTeam{display:flex;align-items:center;justify-content:center;min-height:40px;gap:3px;margin:4px auto;color:#b0c9df;max-width:500px}
+.apRun .apCard,.apTeam .apCard{width:10%;max-width:38px}
+.apRun button{width:17%;max-width:54px}
+.apTeam strong{font-size:14px;min-width:30px}
+.apBoard .apTicket{flex-direction:column;gap:1px;font-size:14px;border-style:dashed}
+.apBoard .apTicket:disabled{opacity:1;background:#14504d;color:#aff8df;border-color:#357670}
+.apBoard .apTicket .gameCat{margin:0 auto;max-width:39px;width:100%}
+.apReg{background:#1d3858;padding:7px 4px;text-align:center;font-size:18px;border-radius:9px;color:#ffda88;font-weight:bold}
+.apBinary b,.apReg b{display:block;color:#a3f4e6;letter-spacing:.2em;font:700 20px/1.5 Consolas,monospace;letter-spacing:.16em}
+.apBinary{justify-content:space-evenly;gap:8px}
+.apBinary b{overflow-wrap:anywhere;min-width:0}
+.apBinary mark{color:#1f2e46;background:#ffca68;border-radius:3px}
+.apBoard .apDays{gap:3px}
+.apBoard .apDay,.apBoard .apBit{flex-direction:column;gap:3px;padding-block:7px;display:flex;align-items:center;justify-content:center}
+.apDay span,.apBit small{font-size:13px}
+.apDay b{color:#ffbbbc;font-size:16px}
+.apDay.gain b{color:#9bf6d0}
+.apDay[aria-pressed=true] b{color:#453209}
+.apBit b{font-size:18px}
+.apBit span{font-size:15px;font-weight:600}
+.apRule,.apPlan{font-size:14px;line-height:1.6;text-align:center;margin:5px auto;color:#c4edff}
+.apBoard .apCoins{gap:4px}
+.apBoard .apCoins button{font-size:14px;font-weight:400;min-height:35px}
+.apChance{display:grid;align-items:center;gap:7px;grid-template-columns:54px minmax(0,1fr) minmax(54px,auto);margin:3px auto;max-width:490px;font-size:14px}
+.apChance i{height:13px;background:linear-gradient(90deg,#83e2ce var(--prob),#284566 var(--prob));border-radius:4px}
+.apChance.third i{background:linear-gradient(90deg,#ffce71 var(--prob),#284566 var(--prob))}
+.apChance b{text-align:right;font-weight:600}
+.apHeat{border-radius:7px;display:flex;gap:2px;height:28px;overflow:hidden;margin:6px auto;max-width:520px}
+.apHeat i{flex:1}
+.apTherm{display:grid;text-align:center;justify-items:center;gap:2px;font-size:18px;color:#fff1b8}
+.apTherm button{width:100%;max-width:98px}
+.apMesh .apRow{flex:1;margin:0 auto 3px;max-width:none}
+@container(max-width:315px){
+ .apBoard .apRow{gap:3px}
+ .apBoard button,.apBar,.apBoard .gameStatus,.apCard,.apMesh{font-size:14px}
+ .apBoard .apSlots button{font-size:13px}
+ .apBoard .gameActions{gap:2px}
+ .apBoard .gameActions button{padding-inline:5px}
+ .apBoard .apDay b{font-size:14px}
+ .apBoard .apDay span{font-size:12px;white-space:nowrap}
+ .apTeam .apCard{width:9%}
+ .apBit small{font-size:12px}
+}
