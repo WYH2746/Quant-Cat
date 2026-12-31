@@ -158,7 +158,7 @@ function open(origin,opener,training){
   const term=clean(one('[data-l-find]').value),wrong=new Set(missed());
   return all.filter(entry=>{
    const {q,g}=entry;
-   if(ch&&ch!==q.ch||type!=='all'&&type!==g.type)return false;
+   if(window.CatDifficulty?.allows(q.key)===false||ch&&ch!==q.ch||type!=='all'&&type!==g.type)return false;
    const v=journal.at(q.key);
    if(term){
     entry.search??=clean([q.key,q.title,q.topic,q.q,q.explain,g.title,g.ask,g.summary,...g.parts.flat()].join('|'));

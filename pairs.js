@@ -64,7 +64,9 @@ function open(key){
  const filter={ch:0,mode:'all',query:''};
  let page=0,game,quiz,deck=[],history=[],revealed=false,reread=false;
  const size=10;
- const pool=()=>select(list,book,filter,wrong());
+ // A comparison needs both questions. Keep the partner of an eligible question.
+ const eligible=list.filter(p=>p.qs.some(q=>window.CatDifficulty?.allows(q.key)!==false));
+ const pool=()=>select(eligible,book,filter,wrong());
  const pairById=new Map(list.map(p=>[p.id,p]));
  const fit=(el,end=el,focus=true)=>{
   if(!el)return;
@@ -255,7 +257,8 @@ function open(key){
  d.addEventListener('click',dispatch);
  refresh();
  if(key)play(byKey.get(key),key);
- else play(list.find(p=>book.at(p.id)&1)||list.find(p=>!book.at(p.id))||list[0]);
+ else if(eligible.length)play(eligible.find(p=>book.at(p.id)&1)||eligible.find(p=>!book.at(p.id))||eligible[0]);
+ else browse(true);
 }
 window.CatPair={start,door,attach,open};
 })();

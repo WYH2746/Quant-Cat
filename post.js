@@ -1056,7 +1056,7 @@ function compare(d,box,key){
 }
 function open(id){
  const fixed=known.has(id);
- let group=0,k=fixed?id:choose(keys),mode='all',pick=-1;
+ let group=0,k=fixed?id:null,mode='all',pick=-1;
  const d=window.CatStudy.pop('猫猫来信','mailDesk','<div class="mailBody"></div>');
  const box=d.querySelector('.mailBody');
  const $=sel=>box.querySelector(sel);
@@ -1086,7 +1086,8 @@ function open(id){
    if(b.dataset.travel){group=Number(b.dataset.travel);mode='all';move(choose(filter()))}
   };
  }
- const filter=()=>chapterKeys(group).filter(key=>mode==='all'||(mode==='todo'?!earned.has(key):again.has(key)));
+ const eligible=()=>chapterKeys(group).filter(key=>fixed||window.CatDifficulty?.allows(key)!==false);
+ const filter=()=>eligible().filter(key=>mode==='all'||(mode==='todo'?!earned.has(key):again.has(key)));
  // Keep an open letter readable even if another tab just finished it.
  // On the next move, use only the currently eligible letters.
  d.addEventListener('mail-sync',()=>{
@@ -1095,7 +1096,7 @@ function open(id){
    const keep=['[data-scope]','[data-island]','[data-stamp-book]'].find(s=>document.activeElement===$(s));
    return move(choose(pool),box.contains(document.activeElement)?keep||'.mailPaper':null);
   }
-  const ids=chapterKeys(group);
+  const ids=eligible();
   $('.mailTotal b').innerHTML=paw+(fixed?'我的邮戳':islands[group])+'　'+ids.filter(key=>earned.has(key)).length+' / '+ids.length;
   $('.mailSave').textContent=persistent?'':'仅本次可用';
   if(!k)return;
@@ -1124,7 +1125,7 @@ function open(id){
   move((mode==='all'&&seq.find(key=>!earned.has(key)))||seq[0]||pool[0]);
  }
  function render(){
-  const pool=filter(),groupIds=chapterKeys(group);
+  const pool=filter(),groupIds=eligible();
   const progress=groupIds.filter(key=>earned.has(key)).length;
   const opts=(arr,val)=>arr.map(([value,label])=>`<option value="${value}" ${val===value?'selected':''}>${html(label)}</option>`).join('');
   const tools=fixed?'':`<div class="mailFilters">
@@ -1134,7 +1135,7 @@ function open(id){
   </div>`;
   const head=`<div class="mailTotal"><b>${paw}${fixed?'我的邮戳':islands[group]}　${progress} / ${groupIds.length}</b><span class="mailSave">${persistent?'':'仅本次可用'}</span>${fixed?'':'<button data-stamp-book>七岛邮册 ›</button>'}</div>`;
   if(!k){
-   box.innerHTML=tools+head+`<div class="mailDone">${stamp(0)}<h3>${mode==='retry'?'没有需要重试的来信啦！':'这一组都盖过章啦！'}</h3><button class="studyGo" data-all>翻阅全部来信</button></div>`;
+   box.innerHTML=tools+head+`<div class="mailDone">${stamp(0)}<h3>${!groupIds.length?'本章没有符合难度的来信。':mode==='retry'?'没有需要重试的来信啦！':'这一组都盖过章啦！'}</h3><button class="studyGo" data-all>翻阅全部来信</button></div>`;
    return;
   }
   const [question,correct,other]=deck[k],i=ch(k),title=window.CatEpisodes[k][8];
@@ -1154,7 +1155,7 @@ function open(id){
   pick=j;
   const ok=order[j]===0,had=earned.has(k),[,,,why]=deck[k];
   note(k,ok);
-  const groupIds=chapterKeys(group);
+  const groupIds=eligible();
   const n=groupIds.filter(key=>earned.has(key)).length;
   $('.mailTotal b').innerHTML=paw+(fixed?'我的邮戳':islands[group])+'　'+n+' / '+groupIds.length;
   if(!persistent)$('.mailSave').textContent='仅本次可用';
@@ -1192,9 +1193,9 @@ function open(id){
   else if('answer' in a)answer(Number(a.answer));
   else if('nextMail' in a)next();
   else if('mailRetry' in a)move(k);
-  else if('all' in a){mode='all';move(choose(filter()))}
+  else if('all' in a){mode='all';if(!eligible().length)group=0;move(choose(filter()))}
  });
- move(k);
+ move(fixed?k:choose(filter()));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-post]');if(!b)return;

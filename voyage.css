@@ -456,3 +456,45 @@ body:has([data-review-list]) #topbar nav [data-action=review]{display:none}
 .quiz .choice.correct::after{content:"✓";margin-left:auto;color:var(--mint);font-size:1.1em;font-weight:800}
 .quiz #response .srGrade+.lnShort{margin-top:0}
 
+
+
+/* Shared difficulty selector. The native picker shows the counts for this view. */
+.levelPick{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:5px 12px;background:#1d385a;border:1px solid #456486;color:#ecf4ff;border-radius:9px;font:600 15px/1.35 system-ui,sans-serif;white-space:nowrap}
+.levelPick::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.levelPick select[data-difficulty]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;appearance:auto;min-width:0;font-size:16px;color:#ecf4ff;background:#1d385a}
+.levelPick.active{color:#a2ffe1;border-color:#55baaf;background:#15474e}
+.levelPick:hover{border-color:currentColor}
+.levelPick:focus-within{outline:2px solid #ffdc85;outline-offset:2px}
+.mapView+.dock{align-items:center}
+.mapView .place.noMatches .placard{filter:saturate(.1);opacity:.62}
+.mapView .place.noMatches:is(:hover,:focus-visible) .placard{opacity:1;filter:none}
+.questionShelf .sectionPicker{justify-content:flex-start}
+.questionShelf .sectionPicker button{margin-left:auto}
+.questionShelf .item[data-q]>small{max-width:41%}
+.questionShelf .item[data-q] .qLevel{margin-left:4px}
+.qLevel{font:600 14px/1.4 system-ui,sans-serif;white-space:nowrap;flex:none;color:#b9cee6}
+.qLevel[data-level="2"]{color:#80e6cd}
+.qLevel[data-level="3"]{color:#ffda83}
+.qLevel[data-level="4"]{color:#ffadac}
+.quiz .routeIndex{display:flex;align-items:center;gap:12px}
+.quiz .routeIndex .qLevel{font-size:15px}
+@media(max-width:640px){
+ .quiz .routeIndex{flex-direction:column;gap:0;line-height:1.2}
+ .quiz .routeIndex .qLevel{font-size:14px}
+ .questionShelf .item[data-q] .qLevel{margin-left:auto}
+ .questionShelf .item[data-q]>i{margin-left:0}
+ .levelPick{font-size:14px;font-weight:600;padding-inline:10px}
+}
+@media(max-width:410px){
+ .questionShelf .sectionPicker{gap:6px}
+ .questionShelf .sectionPicker button{width:40px;min-width:40px;padding:0}
+ .questionShelf .sectionPicker button span:not(.sprite){display:none}
+ .questionShelf .sectionPicker select[data-section]{font-size:14px;padding:5px 6px}
+ .levelPick{padding-inline:8px;gap:7px}
+ .mapView+.dock{gap:4px;justify-content:space-between}
+ .mapView+.dock button,.mapView+.dock button:first-child{padding-inline:2px;gap:3px;white-space:nowrap}
+ .mapView+.dock button .sprite{width:23px}
+}
+@media(max-width:345px){
+ .mapView+.dock button[data-action=book] .sprite{display:none}
+}

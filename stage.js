@@ -83,7 +83,7 @@ function open(single,parent){
  function pool(){
   const wrong=new Set(errors());
   return keys.filter(k=>{
-   if(ch&&bank.get(k).ch!==ch)return false;
+   if(window.CatDifficulty?.allows(k)===false||ch&&bank.get(k).ch!==ch)return false;
    const [seen,review]=book.get(k);
    return filter==='all'||(filter==='new'?!seen:filter==='started'?seen>0&&seen<15:filter==='retry'?review:filter==='done'?seen===15:wrong.has(k));
   });
@@ -258,8 +258,8 @@ function open(single,parent){
   get('[data-stage-ch]').onchange=e=>{ch=Number(e.target.value);choose()};
   get('[data-stage-filter]').onchange=e=>{filter=e.target.value;choose()};
   get('[data-stage-key]').onchange=e=>play(e.target.value);
-  const last=book.last();
-  play(last&&book.get(last)[0]!==15?last:keys.find(k=>book.get(k)[0]!==15)||last||keys[0]);
+  const eligible=pool(),last=eligible.includes(book.last())?book.last():null;
+  play(last&&book.get(last)[0]!==15?last:eligible.find(k=>book.get(k)[0]!==15)||last||eligible[0]);
  }
  return d;
 }

@@ -71,7 +71,7 @@
   const box=d.querySelector('.classBody'),$=s=>box.querySelector(s);
   let ch=0,scope='all',id=null,revealed=false;
   const inputId=d.getAttribute('aria-labelledby')+'-thought';
-  const group=()=>[...questions.keys()].filter(k=>!ch||questions.get(k).ch===ch);
+  const group=()=>[...questions.keys()].filter(k=>(!ch||questions.get(k).ch===ch)&&(fixed||window.CatDifficulty?.allows(k)!==false));
   const inScope=k=>scope==='all'||(scope==='new'?!rated.has(k):rated.get(k)===scope);
   const list=()=>group().filter(inScope);
   const first=ids=>ids.find(k=>rated.get(k)==='again')||ids.find(k=>!rated.has(k))||ids[0];
@@ -112,7 +112,7 @@
    id=k;revealed=false;
    d.scrollTop=0;
    if(!id){
-    page.innerHTML='<div class="classEmpty">'+kitten(3)+'<h3>'+(scope==='new'?'这一组都自评过啦！':scope==='again'?'这组没有要重讲的题啦！':'这一组还没有讲清的题。')+'</h3><button class="studyGo" data-class-all>看全部追问</button></div>';
+    page.innerHTML='<div class="classEmpty">'+kitten(3)+'<h3>'+(!group().length?'本章没有符合难度的追问。':scope==='new'?'这一组都自评过啦！':scope==='again'?'这组没有要重讲的题啦！':'这一组还没有讲清的题。')+'</h3><button class="studyGo" data-class-all>看全部追问</button></div>';
     refresh();if(focusPage)focus($('[data-class-all]'));return;
    }
    const q=questions.get(id),[ask,hint]=lessons[id];
@@ -185,6 +185,7 @@
     const lesson=window.CatStudy.originalComic(questions.get(id));
     lesson.querySelector('.returnQ').textContent='回到小猫举爪';
    }else if('classAll' in a){
+    if(!group().length){ch=0;$('[data-teach-ch]').value='0'}
     $('[data-teach-mode]').value=scope='all';turn(first(list()));
    }else if('classHint' in a){
     const hint=$('.classHint');

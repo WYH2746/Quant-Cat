@@ -95,7 +95,7 @@ function open(single,parent){
  const stage=$('.pressStage');
  const pool=()=>{
   const review=new Set(mistakes());
-  return keys.filter(k=>(!chapter||bank.get(k).ch===chapter)&&
+  return keys.filter(k=>window.CatDifficulty?.allows(k)!==false&&(!chapter||bank.get(k).ch===chapter)&&
    (filter==='all'||(filter==='mistakes'?review.has(k):filter==='again'?again(k):filter==='new'?!printed(k):printed(k))));
  };
  function focus(el){

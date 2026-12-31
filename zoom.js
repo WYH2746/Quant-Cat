@@ -125,7 +125,7 @@ function open(origin,opener){
   const error=new Set(wrong());
   return all.filter(entry=>{
    const {q}=entry;
-   if(ch&&q.ch!==ch)return false;
+   if(window.CatDifficulty?.allows(q.key)===false||ch&&q.ch!==ch)return false;
    const v=book.at(q.key);
    if(search&&!searchable(entry).includes(search))return false;
    return mode==='all'||mode==='wrong'&&error.has(q.key)||mode==='pin'&&v&PIN||mode==='new'&&!(v&READ)||

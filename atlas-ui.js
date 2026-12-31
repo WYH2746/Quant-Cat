@@ -744,11 +744,12 @@ window.addEventListener?.('storage',e=>{
 function gallery(){
  const d=showDialog('橘港成就馆','trophyRoom','<div class="caseContents"></div>');
  const body=d.querySelector('.caseContents');
+ const available=()=>bank.filter(q=>!explored.has(q.key)&&window.CatDifficulty?.allows(q.key)!==false);
  let selected=equipped>=0?equipped:order.find(i=>known[i])??7;
  let filter='all';
  function render(){
   const counts=totals(),n=known.filter(Boolean).length;
-  const still=bank.filter(q=>!explored.has(q.key));
+  const still=available();
   const open=known[selected],pair=counts[selected],active=equipped===selected;
   const rate=v=>Math.min(100,v[0]*100/v[1]);
   const shown=order.filter(i=>filter==='all'||known[i]===(filter==='lit'));
@@ -764,7 +765,7 @@ function gallery(){
     const a=bank.filter(q=>q.ch===i+1),v=a.filter(q=>explored.has(q.key)).length;
     return '<i class="'+(v===a.length?'allLit':v?'someLit':'')+'" title="第 '+(i+1)+' 章 · '+v+' / '+a.length+'">'+(i+1)+'</i>';
    }).join('')}</div></div>
-   ${still.length?'<button data-try>探索新题 →</button>':'<strong>全图鉴完成！</strong>'}</div>
+   ${still.length?'<button data-try>探索新题 →</button>':explored.size===bank.length?'<strong>全图鉴完成！</strong>':'<strong>这组题已探索</strong>'}</div>
    ${window.CatManga?.cardButton()||''}
    ${window.CatPuzzle?.door()||''}
    ${window.CatTrail?.door()||''}
@@ -785,7 +786,7 @@ function gallery(){
   if(b.hasAttribute('data-trail-album')){window.CatTrail.album();return;}
   if(b.hasAttribute('data-puzzle-album')){window.CatPuzzle.album();return;}
   if(b.hasAttribute('data-try')){
-   const fresh=bank.filter(q=>!explored.has(q.key));
+   const fresh=available();
    const touched=new Set([...explored].map(k=>Number(k.split('-')[0])));
    const first=fresh.find(q=>q.key===progress.last)||fresh.find(q=>!touched.has(q.ch)&&!progress.won.includes(q.key))||fresh.find(q=>!progress.won.includes(q.key))||fresh[0];
    d.close();if(first)jump(first.key);return;

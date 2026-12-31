@@ -115,7 +115,7 @@ function open(single){
  const all=[...bank.keys()];
  let id=single||'',chapter=0,filter='all',pack=null;
  let round;
- const order=()=>all.filter(k=>!chapter||bank.get(k).ch===chapter);
+ const order=()=>all.filter(k=>(!chapter||bank.get(k).ch===chapter)&&window.CatDifficulty?.allows(k)!==false);
  const pool=()=>{
   const wrong=new Set(mistakes());
   return order().filter(k=>filter==='all'||(filter==='mistake'?wrong.has(k):filter==='star'?starred(k):filter===mark(k)));
