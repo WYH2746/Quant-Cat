@@ -1,0 +1,32 @@
+.gameBoard.dnBoard{display:grid;gap:10px;padding:12px;font-variant-numeric:tabular-nums;background:linear-gradient(165deg,#113456,#12243f 74%);border:1px solid #345376}
+.dnBoard .dnView{min-width:0}
+.dnBoard .dnTouch{touch-action:none;cursor:crosshair;user-select:none}
+.dnBoard .dnScene{display:block;width:100%;max-width:385px;margin:auto}
+.dnBoard .gameActions:empty{display:none}
+.dnBoard .gameActions button[aria-pressed=true]{background:#8ce8d3;color:#112743;border-color:#c3ffdf}
+.dnBoard .dnNote{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.55;color:#ffedbd}
+.dnBoard .dnNote .gameCat{width:36px;flex:none;align-self:flex-start}
+.dnBoard .dnSlide{display:grid;grid-template-columns:auto minmax(52px,1fr) 3.7em;align-items:center;gap:8px;font-size:15px}
+.dnSlide input{width:100%;margin:0;min-width:0;height:36px;cursor:pointer;accent-color:#6fedcc;touch-action:pan-y}
+.dnSlide output{color:#ffdb80;font-weight:bold;text-align:right}
+.dnBar,.dnHeads{display:flex;gap:10px;align-items:center;font-size:15px;justify-content:space-between}
+.dnBar{min-height:28px}
+.dnBar i{display:block;flex:1;background:#2a496b;border-radius:5px;height:10px;overflow:hidden}
+.dnBar i b{display:block;height:100%;border-radius:4px}
+.dnBar>span{width:5em}
+.dnBar>strong{min-width:4.3em;text-align:right}
+.dnHeads{margin-bottom:4px;color:#aecef6}
+.dnMath{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:15px;color:#ffd071}
+.dnMatrix{display:grid;grid-template-columns:repeat(2,1fr);border:solid #88c0e1;border-width:0 3px;border-radius:6px;padding:3px 10px;gap:5px 15px;text-align:center;color:#deeeff}
+.dnMatrix b:nth-child(2){color:#6fedcc}
+.dnHeat{display:grid;grid-template-columns:2.6em repeat(5,minmax(0,1fr));gap:4px;align-items:center;text-align:center}
+.dnBoard .dnHeat button{width:100%;min-width:0;padding:3px 0;color:#ffde8b}
+.dnBoard .dnHeat button:disabled{opacity:1;color:#92f8e1;background:#19435a}
+@container(max-width:330px){
+ .dnBoard .dnNote,.dnBoard .dnSlide,.dnBoard .dnHeads,.dnBoard .dnBar{font-size:14px}
+ .dnBoard .dnNote .gameCat{width:30px}
+ .dnBoard .dnHeat{gap:2px;font-size:13px}
+ .dnBoard .dnHeat button{font-size:12px}
+ .dnBoard .gameActions{gap:6px}
+ .dnBoard .gameActions button{font-size:14px;padding:5px 9px}
+}

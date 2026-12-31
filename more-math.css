@@ -1,0 +1,26 @@
+/* Chapter 3. The board scrolls with the question, including on narrow screens. */
+.gameBoard.mmBoard{display:grid;gap:5px;padding:10px 12px;background:#112941;container-type:inline-size;line-height:1.4;font-variant-numeric:tabular-nums}
+.mmBoard .mmWindow{display:grid;align-content:start;min-width:0;gap:5px}
+.mmScene{display:block;max-width:100%;width:338px;height:auto;margin:auto;border-radius:10px;background:radial-gradient(ellipse at 55% 115%,#235678,#102441 90%);font-size:13px;font-weight:600}
+.mmFormula,.mmResult{text-align:center;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.mmFormula{color:#c7e9ff}
+.mmResult{display:grid;align-content:center;min-height:3em;color:#ffe7b1}
+.mmBoard .mmOk{color:#93f8d4}
+.mmBoard .mmKnob{display:grid;align-items:center;grid-template-columns:43% minmax(0,1fr);gap:8px;margin:0;padding:0 2px;color:#d4eaff;font-weight:600;font-size:14px}
+.mmKnob>span{display:flex;align-items:center;gap:2px 6px;flex-wrap:wrap}
+.mmKnob output{color:#ffce72}
+.mmBoard .mmKnob input{appearance:auto;display:block;min-width:0;width:100%;height:40px;padding:0;margin:0;border:0;cursor:pointer;accent-color:#75e0cd}
+.mmBoard .mmKnob input:focus-visible{outline:2px solid #fcd57d;outline-offset:0}
+.mmBoard :is(.mmTabs,.mmPairs){display:grid;gap:5px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.mmBoard .mmPairs{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+.mmBoard button[aria-pressed=true]{color:#fff0bc;background:#554129;box-shadow:inset 0 0 0 1px #ffd06a;border-color:#ffd06a}
+.mmBoard .mmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(208px,100%);margin:auto;gap:5px;text-align:center;color:#93f8d4}
+.mmGrid span{border-radius:5px;background:#234361;padding:4px}
+.mmGrid .mmOut{color:#a5b0bb;background:none;text-decoration:line-through}
+@container(max-width:300px){
+ .mmBoard :is(.mmTabs,.mmPairs) button{font-size:14px;padding:4px 2px}
+ .mmBoard .mmKnob{font-size:13px}
+ .mmBoard .mmResult{font-size:14px}
+}
+.mmDirect .mmScene{touch-action:none;cursor:crosshair;user-select:none}
+.mmDirect .mmScene:active{cursor:grabbing}

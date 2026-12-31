@@ -101,12 +101,12 @@ async function verify(browser,width){
  });
  console.log(width,result);
  assert.deepEqual(result.issues,[]);
- assert.deepEqual(result.counts,{'':227,c:95,e:135,ce:7});
+ assert.deepEqual(result.counts,{'':272,c:96,e:90,ce:6});
  assert.equal(result.complete,77);
- assert.equal(result.withActivity,17);
+ assert.equal(result.withActivity,15);
  assert.equal(result.curated,137);
  assert.equal(result.inText,368);
- assert.equal(result.comparisons,25);
+ assert.equal(result.comparisons,14);
  assert.deepEqual(errors,[]);
  await page.close();
 }

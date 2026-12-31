@@ -43,7 +43,7 @@ async function run(){
   await el('.mapView').waitFor();
   assert.deepEqual(requests.filter(n=>!n.startsWith('assets/thumb/')).sort(),['index.html','web/core.js']);
   assert.ok(requests.length<=5,requests.join(' '));
-  assert.equal(await p.evaluate(()=>CatGames.keys().length),271);
+  assert.equal(await p.evaluate(()=>CatGames.keys().length),410);
   console.log('Cold start:',requests.join(', '));
   await tap('[data-practice-hub]');
   assert.equal(await el('[data-pack]').count(),6);

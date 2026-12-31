@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
 const families=[
  'algo-play','routes-play','logic-play','math-play','prob-play',
  'workshop-logic','workshop-math','workshop-prob','workshop-fin',
- 'crew-games','pier-games','market-games','bridge-game','harbor-games','shell-games'
+ 'crew-games','pier-games','market-games','bridge-game','harbor-games','more-dock','more-fin','more-math','more-prob','shell-games'
 ];
 function registry(){
  const games={};
@@ -83,7 +83,7 @@ function registrations(family,blocks,original){
  if(family==='routes-play')return routes(blocks,original);
  if(family==='workshop-fin')return finance(blocks);
  // These registries refer directly to named functions, sometimes under several titles.
- if(['logic-play','shell-games','harbor-games','crew-games'].includes(family)){
+ if(family.startsWith('more-')||['logic-play','shell-games','harbor-games','crew-games'].includes(family)){
   const byController=new Map();
   for(const [id,{name,play}] of Object.entries(original)){
    assert(play.name,'Unnamed controller: '+id);

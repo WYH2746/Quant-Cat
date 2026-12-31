@@ -1,0 +1,41 @@
+/* Chapter 6 model experiments. Labels and feedback stay visible while dragging. */
+.mfBox{display:grid;gap:10px;padding:12px;color:#dceeff;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.mfBox>*{min-width:0}
+.mfTitle{display:flex;gap:8px;align-items:center;justify-content:center;color:#fff2c5}
+.mfTitle .gameCat{width:36px}
+.mfTrack{display:grid;grid-template-columns:minmax(108px,.72fr) minmax(160px,1.6fr);align-items:center;gap:8px}
+.mfTrack label{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.mfTrack output{font-weight:700;color:#a0f1da}
+.mfTrack>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.mfTrack input[type=range]{min-width:0;width:100%;flex:1;padding:0;margin:0;height:36px;accent-color:#ffd374;cursor:pointer;touch-action:pan-y}
+.gameBoard .mfTrack button{flex:0 0 40px;font-size:20px;line-height:1;padding:0}
+.mfPick{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.gameBoard .mfPick button{flex:1 0 auto;max-width:100%;padding:6px 9px;font-size:15px}
+.gameBoard .mfPick button[aria-pressed=true]{background:#ffd374;color:#3a2608;border-color:#ffeeb8;font-weight:700}
+.mfResult{display:grid;gap:8px}
+.mfTiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:4px}
+.mfTiles span{display:grid;align-content:space-between;gap:3px;padding:6px 3px;background:#0a1b34;border-radius:8px;color:#cbdef6;font-size:14px}
+.mfTiles b{color:#fff1b8;font-size:16px}
+.mfChart,.mfVectors{display:block;width:100%;max-width:390px;height:auto;margin:auto}
+.mfVectors{max-width:278px}
+.mfAxis{display:flex;justify-content:space-between;color:#c2d9f3;font-size:13px;max-width:390px;width:100%;margin:-8px auto 0}
+.mfSplit{height:14px;border-radius:5px;overflow:hidden;background:#ec937e}
+.mfSplit span{display:block;height:100%;background:#6fdfc6}
+.mfMeter{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.mfMeter b{color:#ffe298}
+.mfMeter i{grid-row:2;grid-column:1/-1;height:10px;border-radius:3px;background:linear-gradient(to right,#6fdfc6 var(--pct),#0a1b34 var(--pct))}
+.mfSquares{width:80px;height:80px;position:relative;margin:0 auto;background:repeating-linear-gradient(#95c0d922 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#95c0d922 0 1px,transparent 1px 10px)}
+.mfSquares div{position:absolute;bottom:0;left:0;background:#6fdfc6aa}
+.mfSquares div+div{width:40px;height:40px;background:none;outline:2px dashed #ffab70}
+@container (max-width:425px){
+ .mfBox{gap:8px;padding:9px}
+ .mfTrack{grid-template-columns:1fr;gap:2px}
+ .mfTiles b{font-size:15px}
+ .mfPick{gap:4px}
+ .gameBoard .mfPick button{font-size:14px;padding:5px}
+ .mfTitle .gameCat{width:30px}
+}
+
+.mfBox [data-mf-drag]{touch-action:none;cursor:grab;user-select:none}
+.mfBox [data-mf-drag]:active{cursor:grabbing}
+.mfTitle strong,.mfBox .gameStatus{text-wrap:pretty}

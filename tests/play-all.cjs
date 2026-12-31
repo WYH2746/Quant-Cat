@@ -1,5 +1,5 @@
 // Run a question-by-question playthrough on Chrome. From the project root:
-// node tests/play-all.cjs [all|logic|math|prob|algo|worklogic|workmath|workprob|workfin] [index.html|URL] [320] [report.json]
+// node tests/play-all.cjs [all|logic|math|prob|algo|worklogic|workmath|workprob|workfin|moredock|morefin|moremath|moreprob] [index.html|URL] [320] [report.json]
 // PLAY_IDS=2-3,4-86 for specific cases. PLAY_SHOTS=directory saves final boards.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
@@ -8,7 +8,7 @@ const [group='all',target='index.html',size='320',output]=process.argv.slice(2);
 const url=/^(https?|file):/.test(target)?target:require('node:url').pathToFileURL(path.resolve(target)).href;
 const width=Number(size),mobile=width<600;
 const selected=new Set((process.env.PLAY_IDS||'').split(',').filter(Boolean));
-const groups={logic:58,math:60,prob:53,algo:34,worklogic:16,workmath:14,workprob:20,workfin:16};
+const groups={logic:58,math:60,prob:53,algo:34,worklogic:16,workmath:14,workprob:20,workfin:16,moredock:36,morefin:35,moremath:32,moreprob:36};
 const shots=process.env.PLAY_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 async function main(){

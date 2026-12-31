@@ -8,10 +8,10 @@ test('all controllers, including the new boards, target a unique real question',
  const context=vm.createContext({});context.window=context;
  for(const tag of page.matchAll(/<script src="([^"]+\.js)"><\/script>/g)){
   const file=tag[1];
-  if(file==='games.js'||/^(workshop-.*|.*-play|.*-games|bridge-game)\.js$/.test(file))vm.runInContext(read(file),context,{filename:file});
+  if(file==='games.js'||/^(more-.*|workshop-.*|.*-play|.*-games|bridge-game)\.js$/.test(file))vm.runInContext(read(file),context,{filename:file});
  }
  const registered=context.CatGames.keys();
- assert.equal(registered.length,271);assert.equal(new Set(registered).size,271);
+ assert.equal(registered.length,410);assert.equal(new Set(registered).size,410);
  for(const k of registered)assert.ok(ids.has(k),k+' has a controller but no question');
 });
 test('extracting five factors, including extras in 25 and 125',()=>{
