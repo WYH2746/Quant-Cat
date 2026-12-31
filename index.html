@@ -149,6 +149,10 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <link rel="stylesheet" href="logic-play.css">
 <link rel="stylesheet" href="math-play.css">
 <link rel="stylesheet" href="prob-play.css">
+<link rel="stylesheet" href="workshop-logic.css">
+<link rel="stylesheet" href="workshop-math.css">
+<link rel="stylesheet" href="workshop-prob.css">
+<link rel="stylesheet" href="workshop-fin.css">
 <link rel="stylesheet" href="crew-games.css">
 <link rel="stylesheet" href="pier-games.css">
 <link rel="stylesheet" href="market-games.css">
@@ -165,6 +169,10 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <script src="logic-play.js"></script>
 <script src="math-play.js"></script>
 <script src="prob-play.js"></script>
+<script src="workshop-logic.js"></script>
+<script src="workshop-math.js"></script>
+<script src="workshop-prob.js"></script>
+<script src="workshop-fin.js"></script>
 <script src="crew-games.js"></script>
 <script src="pier-games.js"></script>
 <script src="market-games.js"></script>
@@ -1787,7 +1795,17 @@ window.CatPair?.start(bank,ring,()=>state.wrong);
 window.CatZoom?.start(bank,ring,()=>state.wrong);
 window.CatLens?.start(bank,ring,()=>state.wrong);
 soundLabel();
-home();
+// A question link opens one board directly. Preserve the chosen difficulty
+// for subsequent practice and don't reopen the linked board after a reload.
+const entry=new URLSearchParams(window.location?.search).get('q');
+if(byId.has(entry)){
+ try{
+  const url=new URL(window.location.href);
+  url.searchParams.delete('q');
+  window.history.replaceState(null,'',url);
+ }catch{}
+ question(entry);
+}else home();
 })();
 </script>
 </body></html>

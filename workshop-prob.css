@@ -1,0 +1,72 @@
+.wpBoard{display:flex;flex-direction:column;gap:9px;padding:12px}
+.wpBoard button{padding:5px 6px;touch-action:manipulation}
+.wpBoard button[aria-pressed=true]{background:#255d64;border-color:#82e6d8;color:#beffed;box-shadow:inset 0 -3px #123e4c}
+.wpBoard button:disabled{opacity:.57}
+.wpHead{display:flex;gap:5px;align-items:center;justify-content:space-between;font-size:15px;line-height:1.5}
+.wpHead strong{flex:none;color:#ffda8b;font-weight:600}
+.wpGrid{display:grid;grid-template-columns:repeat(var(--wp-cols),minmax(0,1fr));gap:6px}
+.wpBoard .gameActions{gap:4px}
+.wpBoard .gameStatus{text-wrap:balance}
+.wpBoard .wpRanks button{font-variant-numeric:tabular-nums}
+.wpBoard .wpRankHint{display:flex;align-items:center;justify-content:center;gap:6px;color:#eef5ff;font-size:14px}
+.wpBoard .wpRankHint i{height:3px;width:20%;background:repeating-linear-gradient(90deg,#81d7d2 0 4px,transparent 4px 9px)}
+.wpBoard .wpRace{display:grid;align-items:center;gap:5px;grid-template-columns:32px minmax(0,1fr)}
+.wpBoard .wpString{gap:2px;background:linear-gradient(#e7ca94,#e7ca94) left 8px/87% 2px no-repeat}
+.wpBoard .wpFlag{background:none;border:0;padding:1px;border-radius:3px;align-items:start;padding-top:7px}
+.wpBoard .wpFlag svg{width:100%;max-width:29px;overflow:visible}
+.wpBoard .wpExtra{background:#83541c6b;outline:1px dashed #ffd576}
+.wpBoard .wpMark{background:#203a58;gap:7px}
+.wpBoard .wpMark span{font:700 20px/1.12 "Segoe UI Symbol",sans-serif;color:var(--ink)}
+.wpBoard .wpInk0{--ink:#ffce70}
+.wpBoard .wpInk1{--ink:#fe9f9c}
+.wpBoard .wpInk2{--ink:#acdaff}
+.wpBoard .wpInk3{--ink:#f8bae7}
+.wpBoard .wpMark[aria-pressed=true]{background:#2b5a62;border-color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.wpBoard .wpRanks{gap:4px}
+.wpBoard .wpPlace{font-size:17px;border-style:dashed;color:#a3d7f8}
+.wpBoard .placed .wpPlace{border-style:solid}
+.wpBoard .wpPlace[aria-pressed=true]{background:#ffce7a;border-color:#f7dfb7;color:#432c16;box-shadow:inset 0 -3px #cb8c3b}
+.wpBoard .wpQuotes{align-items:end;min-height:76px;border-bottom:2px solid #527ca3;background:repeating-linear-gradient(to top,transparent 0 17px,#84b3ee17 17px 18px)}
+.wpPrice{text-align:center;line-height:1.25}
+.wpPrice i{display:block;margin:3px auto 0;width:60%;background:linear-gradient(#86e8cb,#4ea3b1);border-radius:5px 5px 0 0}
+.wpBoard .wpConch,.wpBoard .wpSwim,.wpBoard .wpBin,.wpBoard .wpStamp,.wpBoard .wpLamp{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;line-height:1.25}
+.wpBoard .wpConch,.wpBoard .wpGold{padding:4px 1px;background:#1a3451}
+.wpBoard .wpConch span,.wpBoard .wpSwim span{font-size:13px}
+.wpBoard .wpConch.wpRemain{background:#1c4c58;border-color:#4c9d99}
+.wpBoard .wpShell{width:100%;height:25px}
+.wpBoard .wpConch.wpStop,.wpBoard .wpGold.wpStop{border-color:#ffcf6e;box-shadow:inset 0 -3px #ffcc6f}
+.wpBoard .wpConch[aria-pressed=true],.wpBoard .wpAim{outline:2px solid #83f5d9;outline-offset:1px}
+.wpBoard .wpGold[aria-pressed=true]{background:#725124;color:#ffda62;border-color:#d49c48}
+.wpBoard .wpStamp{padding:5px 2px}
+.wpBoard .wpStamp .gameCat{max-width:40px}
+.wpBoard .wpFish{width:30px;max-width:100%;height:auto}
+.wpBoard button[data-wp-drag]{touch-action:none;cursor:grab;user-select:none}
+.wpBoard .wpGhost{position:absolute;transform:translate(-50%,-50%);z-index:4;border:1px solid #6ae6d1;background:#154258;box-shadow:0 3px 8px #050a1d88;pointer-events:none;display:grid;justify-items:center;width:38px;border-radius:7px;padding:3px 0}
+.wpBoard .wpSwim{padding:5px 1px}
+.wpBoard .wpBin{justify-content:start;background:repeating-linear-gradient(0deg,#6d4b38 0 4px,#835940 4px 8px);min-height:68px;color:#ffedc8;border-color:#d6a376;border-top-width:4px;padding:4px 2px}
+.wpBoard .wpBin[aria-pressed=true]{color:#d8fff3}
+.wpBoard .wpBin span{font:700 14px/1.4 system-ui,sans-serif}
+.wpBoard .wpLamp{gap:6px;font-size:14px;padding:7px 1px}
+.wpBoard .wpLamp span{display:block;width:18px;height:19px;background:#1b2b4a;border:2px solid #c4d8e9;border-radius:50% 50% 40% 40%;box-shadow:0 6px 0 -3px #c4d8e9;margin-bottom:2px}
+.wpBoard .wpLamp[aria-pressed=true] span{background:#ffce4c;box-shadow:0 6px 0 -3px #ffdda6,0 0 12px #ffda74;border-color:#fff1c1}
+.wpBoard .wpAfter{opacity:.68}
+.wpBoard .wpFound{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.wpBoard .wpFound button{color:#ffda77}
+.wpBoard .wpChart,.wpBoard .wpPlot{width:100%;max-width:405px;margin:auto;display:block;background:#0d2037;border-radius:8px}
+.wpBoard .wpChart{max-height:125px}
+.wpPlot{position:relative;aspect-ratio:260/140}
+.wpWater svg{display:block;width:100%;height:auto}
+.wpPlot input[data-wp-tide]{position:absolute;top:4%;height:86%;width:15.38%;margin:0;padding:0;writing-mode:vertical-lr;direction:rtl;opacity:0;touch-action:none;cursor:ns-resize}
+.wpPlot input[data-wp-tide]:focus-visible{opacity:.35;outline:2px solid #ffdc7b}
+@container(max-width:330px){
+ .wpHead,.wpBoard .gameStatus{font-size:14px}
+ .wpBoard button{font-size:14px;padding-inline:4px}
+ .wpBoard .wpGrid{gap:4px}
+ .wpBoard .wpString{gap:1px}
+ .wpBoard .wpFlag{padding-inline:1px}
+ .wpBoard .wpMark{gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wpBoard .wpFlag:hover svg{transform:rotate(-6deg);transform-origin:top left}
+ .wpBoard .wpMark:not(:disabled):hover span,.wpBoard .wpStamp:is(button):hover .gameCat{transform:translateY(-2px)}
+}

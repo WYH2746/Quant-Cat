@@ -1,0 +1,49 @@
+.wmLab{padding:8px 9px;font-variant-numeric:tabular-nums}
+.wmLab .wmScene,.wmLab .wmDeck,.wmLab .gameStatus{position:relative;max-width:430px;margin:auto}
+.wmLab .wmScene{background:#172f4d;border-radius:10px;overflow:hidden}
+.wmLab .wmScene>svg{width:100%;max-width:345px;display:block;margin:auto;pointer-events:none}
+.wmLab[data-game="3-8"] .wmScene{max-width:345px}
+.wmLab .wmDrag{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;max-width:345px}
+.wmLab .wmDrag:active{cursor:grabbing}
+.wmLab .wmDrag:focus-visible{outline:2px solid #ffd375;outline-offset:1px}
+.wmLab .gameStatus{line-height:1.5;margin:6px auto 0;color:#f1f7ff}
+.wmLab b{color:#ffda83}
+.wmLab strong{color:#83f1de}
+.wmLab .wmControls{margin-top:6px;display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap}
+.wmLab .wmControls button{padding:5px 10px;font-size:15px}
+.wmLab .wmControls button[aria-pressed=true]{background:#15504f;color:#aaf6e8;border-color:#5adcc9}
+.wmLab .wmDial{display:flex;flex:1;align-items:center;justify-content:space-between;min-width:134px;gap:2px;white-space:nowrap;font-size:15px}
+.wmLab .wmDial button{width:39px;padding:3px}
+.wmLab .wmDial:only-child{max-width:292px}
+.wmLab .wmDial:not(:only-child){max-width:208px}
+.wmLab .wmControls>button[disabled].gameQuiet{display:none}
+.wmLab button.wmSplit{position:absolute;top:9%;height:72%;border:0;background:none;color:white;font-size:20px;padding:0;align-items:flex-end;border-radius:3px}
+.wmLab button.wmSplit:is(:hover,:focus-visible){background:#ffd37529;outline-offset:-2px}
+.wmLab .wmMatrix{display:flex;gap:30px;align-items:center;justify-content:center;padding:12px}
+.wmLab .wmMatrix>div{display:grid;grid-template-columns:48px 48px;gap:3px;border-inline:2px solid #a5d7fd;border-radius:6px;padding:2px 6px}
+.wmLab .wmMatrix span,.wmLab .wmMatrix b{text-align:center;font-size:18px;line-height:32px}
+.wmLab .wmMatrix b{background:#764a2c;border-radius:7px}
+.wmLab .wmMatrix .wmOk{background:#17524f;color:#83f1de}
+.wmLab .wmGauge{display:grid;grid-template-columns:66px minmax(0,1fr) 49px;align-items:center;gap:5px;padding:10px 8px}
+.wmLab .wmGauge span{font-size:15px;text-align:center}
+.wmLab .wmGauge i{height:15px;background:#0c213d;position:relative;border-radius:5px}
+.wmLab .wmGauge em{display:block;height:100%;background:#548ed1;border-radius:5px}
+.wmLab .wmGauge .wmOk{background:#65dfc5}
+.wmLab .wmGauge i b{position:absolute;top:-5px;bottom:-5px;width:2px;background:#ffda83}
+.wmLab .wmGauge>b{font-size:14px;text-align:center}
+.wmLab .wmRaceTitle{text-align:center;color:#bde6ff;font-size:15px;margin:7px 6px}
+.wmLab .wmRace{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;margin:10px}
+.wmLab .wmRace button{padding:6px 3px}
+.wmLab .wmRace span{font-size:15px;color:#ffecb7}
+.wmLab .wmRace>div>div{height:4px;background:#335576;position:relative;margin:24px 14px 3px}
+.wmLab .wmRace i{display:block;position:absolute;transform:translate(-50%,-91%);width:27px}
+.wmLab .wmRace .gameCat{width:27px}
+@media(prefers-reduced-motion:no-preference){
+ .wmLab .wmRace i{transition:left .18s}
+ .wmLab .wmGauge em{transition:width .15s}
+}
+@container(max-width:320px){
+ .wmLab .wmDial:not(:only-child){min-width:132px}
+ .wmLab .wmControls button{font-size:14px;padding:5px 7px}
+ .wmLab .wmDial{font-size:14px}
+}

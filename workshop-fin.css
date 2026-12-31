@@ -1,0 +1,41 @@
+.gameBoard.wf{display:grid;box-sizing:border-box;width:min(100%,540px);margin-inline:auto;grid-template-columns:minmax(0,1fr);padding:10px;gap:8px;line-height:1.4;font-variant-numeric:tabular-nums}
+.wf .wfHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 6px;font-size:15px}
+.wfHead strong,.wfCells strong,.wfStep strong{color:#ffda86}
+.wf .wfStep{display:grid;grid-template-columns:minmax(0,1fr) 38px 86px 38px;gap:4px;align-items:center;font-size:15px}
+.wf .wfStep strong{text-align:center;white-space:nowrap}
+.wf .wfStep button{font-size:21px;padding:2px}
+.wf button[aria-pressed=true]{background:#17625f;border-color:#77e2ca;color:#c5fff1}
+.wf button:disabled{opacity:.46}
+.wf .gameStatus{text-wrap:balance}
+.wf:has(.wfTrail) .wfHead:first-child{min-height:40px}
+.wf .wfRow,.wfTargets,.wfYears,.wfCells{display:flex;gap:6px;justify-content:center}
+.wf .wfRow button,.wf .wfTargets button,.wf .wfYears button{padding:5px 2px;flex:1}
+.wf .wfRow button{white-space:nowrap}
+.wf .wfCard{flex-direction:column;gap:1px}
+.wf .wfCard b{font-size:14px;color:#ffda86}
+.wf .wfCells{background:#1a3655;border-radius:9px;padding:7px 2px;font-size:14px;align-items:center;gap:3px}
+.wf .wfCells span{flex:1;text-align:center}
+.wf .wfCells strong{display:block;font-size:17px;line-height:1.5}
+.wfTable{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,.65fr));text-align:center;background:#1a3655;border-radius:9px;padding:6px 4px 7px;gap:5px 0;font-size:14px}
+.wfTable b{font-weight:600;color:#ffda86}
+.wfTable.wfBond{grid-template-columns:repeat(4,1fr)}
+.wfTrail,.wfSurface{position:relative;background:repeating-linear-gradient(0deg,#18314d,#18314d 20%,#23415e 20%,#23415e calc(20% + 1px));border-radius:9px}
+.wfSurface{user-select:none;touch-action:none;cursor:ns-resize}
+.wfTrail svg,.wfSurface svg{display:block;width:100%;height:auto}
+.wfTrail span{position:absolute;width:10%;max-width:40px;transform:translate(-50%,-96%)}
+.wf .wfTargets button{background:#493d37;border-color:#b0935d;color:#ffda86}
+.wf .wfYears button{flex-direction:column;justify-content:end;align-items:stretch;gap:6px;font-size:13px;white-space:nowrap}
+.wfYears button span{margin:auto 12% 0;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#7cb3cd,#49839f)}
+.wfYears button[aria-pressed=true] span{background:linear-gradient(180deg,#ffe799,#db9d4f)}
+.wfWeights{display:flex;overflow:hidden;border-radius:7px;text-align:center;font-size:14px}
+.wfWeights b{background:#325581;padding:6px 0;font-weight:600}
+.wfWeights b+b{background:#17625f;flex:1}
+@container(max-width:340px){
+ .wf .wfRow button,.wf .wfTargets button,.wf .wfStep,.wf .wfHead{font-size:14px}
+ .wf .wfTable,.wf .wfCells{font-size:13px}
+ .wf .wfCells strong{font-size:16px}
+ .wf .wfStep{grid-template-columns:minmax(0,1fr) 36px 73px 36px}
+ .wf .wfRow{gap:4px}
+ .wf .gameStatus{font-size:14px}
+ .wf .wfSurface text{font-size:16px}
+}
