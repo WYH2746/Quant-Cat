@@ -13,6 +13,7 @@ let progress,ring=()=>{};
 function start(questions,sound){
  ring=sound;
  for(const q of questions){
+  if(window.CatAssets?.marks.has(q.key)){entries.set(q.key,null);continue}
   const row=window.CatMarks?.[q.key];
   const parts=locate(q.q,row);
   if(parts)entries.set(q.key,{parts,tip:row[9]});
@@ -51,9 +52,8 @@ function fit(el,tail=el,focus=false){
  }
 }
 function mount(stem,q,slot){
- const info=entries.get(q.key);
- if(!info||!stem||!slot)return;
- const {parts,tip}=info;
+ if(!entries.has(q.key)||!stem||!slot)return;
+ let parts,tip;
  const button=document.createElement('button');
  button.type='button';button.className='mkLaunch';button.dataset.markOpen=q.key;
  button.setAttribute('aria-expanded','false');
@@ -90,6 +90,16 @@ function mount(stem,q,slot){
   }
  }
  button.onclick=()=>{
+  if(!parts){
+   let info=entries.get(q.key);
+   if(!info){
+    const row=window.CatMarks?.[q.key],found=locate(q.q,row);
+    if(!found)return;
+    info={parts:found,tip:row[9]};
+    entries.set(q.key,info);
+   }
+   ({parts,tip}=info);
+  }
   if(button.closest('#topbar')){
    const menu=document.querySelector('[data-quiz-menu]');
    menu?.setAttribute('aria-expanded','false');

@@ -66,6 +66,7 @@ async function readBank(p) {
   return bank;
 }
 async function choose(p, q, answer = 0) {
+  await p.locator('#options[data-game-pending]').waitFor({state:'detached'});
   const shown = await p.locator('#options .choice span').allTextContents();
   assert.deepEqual([...shown].sort(), [...q.options].sort(), 'options for ' + q.id);
   const clicked = p.locator('.choice').nth(shown.indexOf(q.options[answer]));

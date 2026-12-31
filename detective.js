@@ -474,7 +474,7 @@ const summary=q=>window.CatPlain?.[q.key]||window.CatEpisodes?.[q.key]?.[7]||q.h
 const icon=`<svg class="sleuthLens" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="9"/><path stroke-linecap="round" d="m20 20 8 8M9 13q0-4 4-4"/></svg>`;
 const portrait=ch=>{
  const i=ch?ch-1:7;
- return `<span class="sleuthFrame" aria-hidden="true"><span class="sleuthArt" style="--px:${i%4*100/3}%;--py:${i<4?0:100}%"></span></span>`;
+ return `<span class="sleuthFrame" aria-hidden="true"><span class="sleuthArt" data-ink-cell="detective-${i}" style="--px:${i%4*100/3}%;--py:${i<4?0:100}%"></span></span>`;
 };
 const balloon=(ch,caption,body,key='',tone='')=>{
  const content=key&&window.CatPlainView?window.CatPlainView.feedback(body,key):'<p>'+safe(body)+'</p>';
@@ -499,7 +499,7 @@ function wrong(host,q,order,attempts){
  const quiz=host.closest('.mainq');
  const options=quiz.querySelectorAll('#options .choice');
  const replay=attempts.length>1;
- const experiment=window.CatTrail&&window.CatStudy.replaysChoice(q);
+ const experiment=(window.CatTrail||window.CatAssets)&&window.CatStudy.replaysChoice(q);
  host.innerHTML=`<div class="clueScene" data-case-wrong>
   <div class="clueNow" id="wrongClue"></div>
   ${experiment?'<div class="clueFoot"><button data-trail-wrong>分金币</button></div>':''}
@@ -619,7 +619,7 @@ function records(box,questions,trails,onPlay){
   function render(at){
    const q=list[at],misses=trails[q.key];
    body.innerHTML=`<div class="caseTitle"><select aria-label="选择错题">${list.map((item,i)=>`<option value="${i}" ${i===at?'selected':''}>${item.key} · ${safe(item.title)}</option>`).join('')}</select><small>${at+1} / ${list.length}</small></div><p class="traceQuestion">${safe(q.q)}</p>
-    <div class="traceList">${misses.map(i=>`<details><summary>${safe(q.options[i])}</summary>${balloon(q.ch,guide[q.ch]+'的线索',clue(q,i),q.key)}${window.CatTrail?'<button data-check-clue="'+i+'">用实验查一查 →</button>':''}</details>`).join('')}</div>
+    <div class="traceList">${misses.map(i=>`<details><summary>${safe(q.options[i])}</summary>${balloon(q.ch,guide[q.ch]+'的线索',clue(q,i),q.key)}${window.CatTrail||window.CatAssets?'<button data-check-clue="'+i+'">用实验查一查 →</button>':''}</details>`).join('')}</div>
     <div class="caseBottom"><button data-older ${!at?'disabled':''}>上一题</button><button data-replay class="studyGo">重新做题</button><button data-newer ${at+1===list.length?'disabled':''}>下一题</button></div>
     `;
    d.scrollTop=0;

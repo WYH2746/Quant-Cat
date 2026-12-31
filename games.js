@@ -2,7 +2,8 @@
 (()=>{
 'use strict';
 const games=new Map();
-let dispose=null;
+const loaded=new Set();
+let dispose=null,generation=0;
 function register(id,name,play){
  if(games.has(id))throw Error('Game already registered: '+id);
  games.set(id,{name,play});
@@ -35,18 +36,57 @@ function cat(i=0){
  <path fill="${ink}" d="M14 15h3v1h-1v1h-1v-1h-1zM13 17h2v1h-2zM16 17h2v1h-2z"/></svg>`;
 }
 function clear(){
+ generation++;
  const last=dispose;
  dispose=null;
  last?.();
 }
 function mount(before,q){
  clear();
+ const assets=window.CatAssets,key=assets?.games?.[q.key];
+ if(!key||loaded.has(key))return show(before,q);
+ const ticket=generation;
+ const current=()=>ticket===generation&&before.isConnected;
+ // If the player is already interacting, add the late board below the
+ // answers. Inserting above a pressed choice can swallow the pointer-up.
+ const host=before.parentElement;
+ let answering=false;
+ const touched=()=>{answering=true};
+ const settle=()=>{
+  before.removeAttribute('data-game-pending');
+  host.removeEventListener('pointerdown',touched,true);
+  host.removeEventListener('focusin',touched,true);
+ };
+ before.setAttribute('data-game-pending','');
+ host.addEventListener('pointerdown',touched,true);
+ host.addEventListener('focusin',touched,true);
+ dispose=settle;
+ // The page can switch questions (and reuse the same options node) mid-download.
+ // Wait for the stylesheet too, even if the controller registered before a failed CSS request.
+ Promise.resolve().then(()=>current()&&assets.load(key)).then(()=>{
+  if(!current())return;
+  if(!games.has(q.key))throw Error('Missing game: '+q.key);
+  loaded.add(key);
+  settle();
+  show(before,q,answering);
+ }).catch(()=>{
+  if(!current())return;
+  settle();
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent='重试小游戏';
+  retry.onclick=()=>{if(current())mount(before,q)};
+  if(answering)host.append(retry);else before.before(retry);
+  dispose=()=>retry.remove();
+ });
+}
+function show(before,q,afterAnswers=false){
  const game=games.get(q.key);
  if(!game)return;
  const root=document.createElement('section');
  root.className='gameBoard';root.dataset.game=q.key;
  root.setAttribute('aria-label',game.name);
- before.before(root);
+ if(afterAnswers)before.parentElement.append(root);else before.before(root);
  // Hide only housekeeping buttons that cannot change the initial position.
  // Shuffle, change example and other controls with a distinct effect stay visible.
  function deferIdleControls(){
@@ -71,12 +111,14 @@ function mount(before,q){
  root.addEventListener('input',explore);
  try{
   const cleanup=game.play(root,q,{cat,escape,motion,explore});
-  if(typeof cleanup==='function')dispose=cleanup;
+  dispose=()=>{root.remove();if(typeof cleanup==='function')cleanup()};
   deferIdleControls();
  }catch(err){
   root.remove();
   console.error('Cannot start '+q.key,err);
  }
 }
-window.CatGames={register,mount,clear,has:id=>games.has(id),keys:()=>[...games.keys()],cat};
+function has(id){return games.has(id)||!!window.CatAssets?.games?.[id]}
+function keys(){return [...new Set([...Object.keys(window.CatAssets?.games||{}),...games.keys()])]}
+window.CatGames={register,mount,clear,has,keys,cat,parts:Object.create(null)};
 })();

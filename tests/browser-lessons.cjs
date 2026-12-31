@@ -10,6 +10,8 @@ async function verify(browser,width){
  const page=await browser.newPage({viewport:{width,height:width<600?680:900},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);
+ // This exhaustive test calls lesson() directly, bypassing the UI's entry buttons.
+ await page.evaluate(()=>Promise.all(['manga','figure'].map(key=>window.CatAssets?.load(key))));
  const result=await page.evaluate(()=>{
   const bank=JSON.parse(document.querySelector('#bank').textContent);
   const counts={'':0,c:0,e:0,ce:0},seq={},issues=[];

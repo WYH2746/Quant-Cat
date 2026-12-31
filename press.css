@@ -1,5 +1,6 @@
-/* 橘港日报 — single sprite, live text, independent of main quiz scoring. */
+/* 橘港日报 — live text, independent of main quiz scoring. */
 .newsCat{display:block;width:52px;aspect-ratio:1;flex:none;background:var(--news-sheet) var(--nc) var(--nr)/300% 300% no-repeat;border-radius:10px}
+.newsCat[data-story]{background:var(--story-picture) center/100% 100% no-repeat}
 .afterSchool:has(.pressDoor){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .afterSchool:has(.pressDoor)>button{grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 10px 12px 14px;align-items:center}
 .afterSchool:has(.pressDoor)>button i{display:none}

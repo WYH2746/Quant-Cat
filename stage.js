@@ -8,8 +8,9 @@ const labels=['原样','只开 A','只开 B','A 和 B'];
 const filters={all:'全部剧目',new:'未开演',started:'还没演完',retry:'再猜一次',done:'四幕集齐',wrong:'主线错题'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const option=(v,s)=>'<option value="'+v+'">'+esc(s)+'</option>';
-const scene=ch=>'<span aria-hidden="true" class="reelArt" style="--sx:'+((ch-1)%2*100)+'%;--sy:'+Math.floor((ch-1)/2)*100/3+'%"></span>';
-const cat=i=>'<span aria-hidden="true" class="reelCat mood'+i+'"></span>';
+const scene=ch=>'<span aria-hidden="true" class="reelArt" '+(window.CatStageArt?
+ 'style="--sx:'+((ch-1)%2*100)+'%;--sy:'+Math.floor((ch-1)/2)*100/3+'%"':window.CatPaper.tile('stage-'+ch))+'></span>';
+const cat=i=>'<span aria-hidden="true" class="reelCat mood'+i+'"'+(window.CatStageArt?'':' '+window.CatPaper.tile('director-'+i))+'></span>';
 const answer=(row,m)=>row[m*2+3],reason=(row,m)=>row[m*2+4];
 const bank=new Map();
 let keys=[],book,sound=()=>{},errors=()=>[];
@@ -35,7 +36,7 @@ function refresh(){
  for(const e of document.querySelectorAll('[data-stage-fill]'))e.style.setProperty('--pct',total*25/keys.length+'%');
 }
 function start(questions,ring,wrong){
- document.documentElement.style.setProperty('--stage-sheet','url("'+window.CatStageArt+'")');
+ if(window.CatStageArt)document.documentElement.style.setProperty('--stage-sheet','url("'+window.CatStageArt+'")');
  for(const q of questions)if(data?.[q.key])bank.set(q.key,q);
  keys=[...bank.keys()];sound=ring;errors=wrong;
  book=journal(bank,k=>localStorage.getItem(k),(k,v)=>localStorage.setItem(k,v));

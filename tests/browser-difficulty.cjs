@@ -16,6 +16,7 @@ async function extraPractice(p,byId){
    ['.pressDoor','data-news-key','data-news-island','data-news-reset'],
    ['.reelDoor','data-stage-key','data-stage-ch','data-stage-all']]){
   await click(door);
+  await p.locator('dialog[open] ['+sel+']').first().waitFor();
   const ids=()=>p.locator('dialog[open] ['+sel+'] option').evaluateAll(xs=>xs.map(x=>x.value).filter(k=>/^\d+-\d+$/.test(k)));
   const filtered=await ids();assert.ok(filtered.length>0,door+' has no matching cards');
   assert.ok(filtered.every(id=>byId(id).degree===4),door+' difficulty lost');
@@ -31,6 +32,7 @@ async function extraPractice(p,byId){
  await p.keyboard.press('Escape');await click('#medalCase');
  for(const [door,row] of [['data-zoom-album','data-z-id'],['data-l-album','data-l-row']]){
   await click('['+door+']');
+  await p.locator('dialog[open] ['+row+']').first().waitFor();
   const ids=await p.locator('dialog[open] ['+row+']').evaluateAll((ns,a)=>ns.map(n=>n.getAttribute(a)),row);
   assert.ok(ids.length>0&&ids.every(id=>byId(id)?.degree===4),door+' '+ids);
   await p.keyboard.press('Escape');
@@ -71,6 +73,7 @@ async function exercise(browser,width){
  async function answer(q){
   assert.equal(await entered(),q.title,q.key);
   assert.equal(await first('.quizRoute .qLevel').getAttribute('data-level'),String(q.degree));
+  await p.locator('#options[data-game-pending]').waitFor({state:'detached'});
   const options=await p.locator('.choice span').allTextContents();
   await p.locator('.choice').nth(options.indexOf(q.answer)).click({force:true});
   await first('[data-action="check"]').click({force:true});

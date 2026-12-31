@@ -1,7 +1,7 @@
 /* 小刻的推导慢放. All entry points share one annotation on the original solution. */
 (()=>{
 'use strict';
-const {key,READ,STAR,AGAIN,PIN,locate,journal,session}=window.CatZoomModel;
+const {key,READ,STAR,AGAIN,PIN,locate,linkQuote,journal,session}=window.CatZoomModel;
 const entries=new Map();
 let book,ring,wrong;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -17,8 +17,9 @@ const modes={all:'全部进度',pin:'我的书签',again:'再试一次',new:'尚
 const options=map=>Object.entries(map).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
 function start(questions,sound,missed){
  for(const q of questions){
-  const row=window.CatZoomRows?.[q.key],spot=locate(q.explain,row);
-  if(spot)entries.set(q.key,{q,row,spot});
+  const preview=window.CatAssets?.quotes[q.key],row=window.CatZoomRows?.[q.key];
+  const spot=preview?linkQuote(q.explain,preview[0]):locate(q.explain,row);
+  if(spot)entries.set(q.key,{q,spot,get row(){return window.CatZoomRows?.[q.key]||preview}});
  }
  ring=sound;wrong=missed;
  book=journal(entries,k=>localStorage.getItem(k),(k,v)=>localStorage.setItem(k,v));
@@ -54,7 +55,7 @@ function invite(entry){
 // Do not split on punctuation or recreate nodes that contain existing controls.
 function annotate(node,entry){
  if(!node||node.childNodes.length!==1||node.firstChild.nodeType!==3)return false;
- const text=node.textContent,span=locate(text,entry.row);
+ const text=node.textContent,span=linkQuote(text,entry.spot.quote);
  if(!span)return false;
  const a=document.createElement('span');
  a.textContent=span.quote;a.className='zkAnchor'+(span.quote.length<=9?' zkShort':'');a.dataset.zQuote=entry.q.key;

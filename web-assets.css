@@ -1,0 +1,17 @@
+#practiceHub .practiceLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 18px}
+#practiceHub .practiceLinks button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;width:100%;min-height:68px;margin:0;padding:8px;border-radius:11px;border:2px solid #537398;box-shadow:0 3px #061429,inset 0 2px #98e9ff24;background:#183557;color:#ffefbf;font-size:16px;font-weight:bold}
+#practiceHub .practiceLinks button:hover,#practiceHub .practiceLinks button:focus-visible{background:#254769;border-color:#91e3ea}
+.practiceLinks .gameCat{width:46px;flex:none}
+[aria-busy=true]{cursor:progress;animation:catWaiting 1s ease-in-out .15s infinite alternate}
+@keyframes catWaiting{to{opacity:.55}}
+[data-retry]:after{content:attr(data-retry);color:#ffce90;font-size:14px;margin-left:4px}
+@media(prefers-reduced-motion:reduce){[aria-busy=true]{animation:none;opacity:.7}}
+@media(max-width:760px){
+ #practiceHub .practiceLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #practiceHub .practiceLinks button{font-size:15px;gap:6px}
+ .practiceLinks .gameCat{width:36px}
+}
+@media(max-width:370px){
+ #practiceHub .practiceLinks button{padding:5px;font-size:14px}
+ .practiceLinks .gameCat{width:29px}
+}

@@ -496,7 +496,7 @@ function note(k,ok){
 }
 function stamp(n,alt=''){
  const i=n?n-1:7;
- return `<span class="mailFrame" ${alt?'role="img" aria-label="'+html(alt)+'"':'aria-hidden="true"'}><span class="mailArt" style="--sx:${i%4*100/3}%;--sy:${i<4?0:100}%"></span></span>`;
+ return `<span class="mailFrame" ${alt?'role="img" aria-label="'+html(alt)+'"':'aria-hidden="true"'}><span class="mailArt" data-ink-cell="stamp-${i}" style="--sx:${i%4*100/3}%;--sy:${i<4?0:100}%"></span></span>`;
 }
 const paw=`<svg class="mailPaw" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><ellipse cx="6" cy="17" rx="3.9" ry="5.7" transform="rotate(-24 6 17)"/><ellipse cx="15" cy="9.8" rx="4.2" ry="6" transform="rotate(-8 15 10)"/><ellipse cx="25" cy="9.8" rx="4.2" ry="6" transform="rotate(8 25 10)"/><ellipse cx="34" cy="17" rx="3.9" ry="5.7" transform="rotate(24 34 17)"/><path d="M8 29Q20 5 32 29C35 39 25 35 20 34S5 39 8 29"/></svg>`;
 
@@ -514,7 +514,7 @@ function invite(key,compact=false){
 }
 function update(){
  // Keep the invoking button so closing a modal returns focus to the player.
- for(const el of document.querySelectorAll('.mailDoor,.mailInvite')){
+ for(const el of document.querySelectorAll('.mailDoor:not([data-pack]),.mailInvite')){
   const t=document.createElement('template');
   t.innerHTML=el.classList.contains('mailDoor')?dock():invite(el.dataset.post,el.classList.contains('inAlbum'));
   el.replaceChildren(...t.content.firstElementChild.childNodes);

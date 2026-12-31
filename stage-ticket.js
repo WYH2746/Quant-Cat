@@ -2,7 +2,7 @@
    Both the answer key and the blank practice sheet use the same question. */
 (()=>{
 'use strict';
-const {lines,font,previewPNG}=window.CatPaper;
+const {lines,font,previewPNG,picture}=window.CatPaper;
 const {combos}=window.CatStageBook;
 const title=['原样','只开 A','只开 B','A 和 B'];
 const ink='#372b40',red='#8a2846',teal='#0d615d',cream='#fff4db',gold='#ffcd74';
@@ -75,10 +75,9 @@ function plan(q,axis,blank){
  text('量化猫猫    ✦    04',1028,y+68,27,true,red,'right');
  return {width,height:y+118,list};
 }
-let art;
 async function draw(q,axis,blank){
- if(!art){art=new Image();art.src=window.CatStageArt}
- await art.decode();
+ const sheet=window.CatStageArt;
+ const art=await picture(sheet?'stage':'stage-'+q.ch,sheet);
  const planData=plan(q,axis,blank);
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=planData.height;
@@ -92,7 +91,7 @@ async function draw(q,axis,blank){
   }else if(t.type==='text'){
    c.font=font(t.size,t.bold);c.fillStyle=t.color;c.textAlign=t.align;c.fillText(t.s,x,y);
   }else{
-   const a=art.naturalWidth/2,b=art.naturalHeight/4,i=t.ch-1;
+   const a=art.naturalWidth/(sheet?2:1),b=art.naturalHeight/(sheet?4:1),i=sheet?t.ch-1:0;
    c.save();c.beginPath();c.roundRect(x,y,w,h,18);c.clip();
    c.drawImage(art,i%2*a+3,Math.floor(i/2)*b+3,a-6,b-6,x,y,w,h);c.restore();
   }

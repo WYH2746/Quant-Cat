@@ -8,7 +8,8 @@ const islands=['全部七岛','入职大厅','海盗码头','星盘学院','概�
 const filters={all:'全部稿件',new:'待校对',again:'再练一次',printed:'已刊登',mistakes:'主线错题'};
 const storage='quant-cat.press.v1',pending=new Map();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const face=(i,m)=>'<span aria-hidden="true" class="newsCat" style="--nc:'+m*50+'%;--nr:'+i*50+'%"></span>';
+const face=(i,m)=>'<span aria-hidden="true" class="newsCat" '+(window.CatPressArt?
+ 'style="--nc:'+m*50+'%;--nr:'+i*50+'%"':window.CatPaper.tile('press-'+i+'-'+m))+'></span>';
 const opt=(k,v)=>'<option value="'+k+'">'+escape(v)+'</option>';
 const shuffled=a=>{
  const b=a.slice();
@@ -52,7 +53,7 @@ function record(k,finished,clean){
 function start(questions,ring,wrong){
  for(const q of questions)if(rows[q.key])bank.set(q.key,q);
  sound=ring;mistakes=wrong;load();
- document.documentElement.style.setProperty('--news-sheet','url("'+window.CatPressArt+'")');
+ if(window.CatPressArt)document.documentElement.style.setProperty('--news-sheet','url("'+window.CatPressArt+'")');
  window.addEventListener('storage',e=>{if(e.key===storage||e.key===null){load();refresh()}});
  document.addEventListener('click',e=>{if(e.target.closest('[data-press-door]'))open()});
 }

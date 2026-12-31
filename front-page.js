@@ -84,18 +84,56 @@ function plan(q,authors,answer){
  txt('量化猫猫    ✦    '+q.key,1022,y+58,26,ink,true,'right');
  return {width:W,height:y+103,commands};
 }
-let sheet;
+// The standalone edition already has the sheets. On the web, share only
+// the requested pictures between panels and the two PNG exporters.
+const pictures=new Map();
+function readPicture(name){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='web/story/'+name+'.js';
+  script.onload=script.onerror=()=>{
+   script.remove();
+   if(script.picture)resolve(script.picture);
+   else reject(Error('Missing picture: '+name));
+  };
+  document.head.append(script);
+ });
+}
+function picture(name,sheet){
+ if(!pictures.has(name)){
+  async function load(){
+   const img=new Image();
+   img.src=sheet||await readPicture(name);
+   await img.decode();
+   if(!sheet){
+    // A late response only paints elements still showing this exact scene.
+    const css=document.createElement('style');
+    css.textContent='[data-story="'+name+'"]{--story-picture:url("'+img.src+'")}';
+    document.head.append(css);
+   }
+   return img;
+  }
+  pictures.set(name,load().catch(load).catch(error=>{pictures.delete(name);throw error}));
+ }
+ return pictures.get(name);
+}
+function tile(name){
+ // Art is decorative. Keep the exercise usable if both requests fail.
+ picture(name).catch(()=>{});
+ return 'data-story="'+name+'"';
+}
 async function draw(q,authors,answer){
- if(!sheet){sheet=new Image();sheet.src=window.CatPressArt}
- await sheet.decode();
  const {width,height,commands}=plan(q,authors,answer);
+ const sheet=window.CatPressArt;
+ await Promise.all(commands.filter(t=>t.type==='pic').map(async t=>{
+  t.image=await picture(sheet?'press':'press-'+t.actor+'-'+t.mood,sheet);
+ }));
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=height;
  const c=canvas.getContext('2d');
  c.fillStyle='#fff6df';c.fillRect(0,0,width,height);
  c.fillStyle='#dbc99a';
  for(let x=12;x<width;x+=16)for(const yy of [14,26,height-14,height-26])c.fillRect(x,yy,4,4);
- const side=sheet.naturalWidth/3;
  c.imageSmoothingQuality='high';
  for(const t of commands){
   const {type,x,y,w,h,color}=t;
@@ -107,7 +145,8 @@ async function draw(q,authors,answer){
    if(t.stroke){c.strokeStyle=t.stroke;c.lineWidth=4;c.stroke()}
   }else{
    c.save();c.beginPath();c.roundRect(x,y,w,w,15);c.clip();
-   c.drawImage(sheet,side*t.mood+3,side*t.actor+3,side-6,side-6,x,y,w,w);c.restore();
+   const side=t.image.naturalWidth/(sheet?3:1),step=sheet?side:0;
+   c.drawImage(t.image,step*t.mood+3,step*t.actor+3,side-6,side-6,x,y,w,w);c.restore();
   }
  }
  return canvas;
@@ -147,6 +186,6 @@ function previewPNG(title,option,filename,paint){
  check.onchange=render;render();
  return d;
 }
-window.CatPaper={preview,plan,draw,previewPNG,lines,font};
+window.CatPaper={preview,plan,draw,previewPNG,lines,font,tile,picture};
 })();
 

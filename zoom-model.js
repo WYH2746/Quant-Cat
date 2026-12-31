@@ -6,7 +6,11 @@ const READ=1,STAR=2,AGAIN=4,PIN=8;
 function locate(text,row){
  if(typeof text!=='string'||!Array.isArray(row)||row.length!==7||
    !row.every(s=>typeof s==='string'&&s.trim())||row[3]===row[4])return null;
- const quote=row[0],start=text.indexOf(quote);
+ return linkQuote(text,row[0]);
+}
+function linkQuote(text,quote){
+ if(!quote)return null;
+ const start=text.indexOf(quote);
  if(start<0||start!==text.lastIndexOf(quote)||/[\n\r]/.test(quote))return null;
  return {start,end:start+quote.length,quote};
 }
@@ -65,7 +69,7 @@ function session(row,flip=Math.random()<.5){
  }
  return {answers,act,read:()=>({phase,miss,demo,clean:!miss&&!demo})};
 }
-const api={key,READ,STAR,AGAIN,PIN,locate,journal,session};
+const api={key,READ,STAR,AGAIN,PIN,locate,linkQuote,journal,session};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else window.CatZoomModel=api;
 })();

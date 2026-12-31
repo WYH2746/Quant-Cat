@@ -84,7 +84,7 @@ async function test(browser,width,height){
  assert.equal(await el('.reading>.answerKey').count(),0);
  assert.match(await el('.reading .lnPlain').innerText(),/9 度/);
  await click('[data-open-lesson="1"]');
- assert.ok(await el('.experimentPage').isVisible());
+ await el('.experimentPage').waitFor();
  assert.equal(await el('dialog .reading,.storyNav,[data-compare],[data-predict],[data-origin]:visible').count(),0);
  await click('[data-stepx="1"]');
  const sample=await el('.figY').textContent();
@@ -104,7 +104,7 @@ async function test(browser,width,height){
  await click('#response .lnFull summary');
  assert.equal(await el('[data-learn],#inlineReading').count(),0);
  await click('#response [data-open-lesson="1"]');
- assert.ok(await el('.experimentPage').isVisible());
+ await el('.experimentPage').waitFor();
  assert.equal(await el('.figY').textContent(),sample);
  await click('[data-origin]');
  assert.equal(await el('.figY').textContent(),'9');

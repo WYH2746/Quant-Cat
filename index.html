@@ -125,8 +125,9 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 @media(max-width:760px){.linkRow{grid-template-columns:1fr;gap:9px}.intro .toolbar{justify-content:flex-start}.bookShelf .tab{font-size:13px}.bookShelf .spread{flex-wrap:wrap}.intro .toolbar button{font-size:14px;padding:9px 11px}.sidebar .label{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}.item span{min-width:0;overflow-wrap:anywhere}.choice span{min-width:0}.info h2{overflow-wrap:anywhere}}
 
 </style>
-<link rel="stylesheet" href="voyage.css">
 <link rel="icon" href="data:,">
+<!-- offline-styles
+<link rel="stylesheet" href="voyage.css">
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="atlas-ui.css">
 <link rel="stylesheet" href="manga.css">
@@ -159,8 +160,11 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <link rel="stylesheet" href="bridge-game.css">
 <link rel="stylesheet" href="harbor-games.css">
 <link rel="stylesheet" href="shell-games.css">
+-->
 </head>
 <body>
+<script src="web/core.js?v=cc242bbad73b"></script>
+<!-- offline-scripts
 <script src="js/sprites.js"></script>
 <script src="js/mentor.js"></script>
 <script src="games.js"></script>
@@ -244,6 +248,7 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 <script src="lens-extra.js"></script>
 <script src="lens-model.js"></script>
 <script src="lens.js"></script>
+-->
 <header id="topbar">
 <nav aria-label="主导航">
 <button class="mapLink" data-action="home"><span class="brand"><svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0b1425" d="M1 2h5v2h2v2h8V4h2V2h5v15h-3v2h-3v2H7v-2H4v-2H1Z"/><path fill="#fca145" d="M3 4h2v2h2v2h10V6h2V4h2v12h-3v2H6v-2H3Z"/><path fill="#fff0c7" d="M9 13h6v2h5v1h-3v2h-2v1H9v-1H7v-2H4v-1h5Z"/><path fill="#121831" d="M6 10h3v4H6zm9 0h3v4h-3zM11 14h2v2h-2zm-2 2h2v1H9zm4 0h2v1h-2z"/><path fill="#e35e20" d="M9 8h2v2H9zm4 0h2v2h-2z"/></svg>量化<span>猫猫</span></span><span class="backLabel">← 全书地图</span></button>
@@ -725,6 +730,14 @@ textarea{border:1px solid #3e5a80;padding:10px;border-radius:8px;resize:vertical
 (() => {
 'use strict';
 const $=s=>document.querySelector(s),root=$('#root');
+const webArt=true;
+// A failed startup request must not open a partially functional quiz.
+if(webArt&&document.currentScript&&(!window.CatAssets||!window.CatStudy||!window.CatPlainView)){
+ $('#topbar').hidden=true;
+ root.innerHTML='<button type="button" class="cta">重新加载</button>';
+ root.firstChild.onclick=()=>location.reload();
+ return;
+}
 const stations=[
  ['入职大厅','面试沟通与建模假设','🎓','#307972'],
  ['海盗码头','逻辑、对称与证明','🏴‍☠️','#89442a'],
@@ -856,7 +869,6 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const pad=x=>String(x).padStart(2,'0');
 const won=q=>state.won.includes(q.key),missed=q=>state.wrong.includes(q.key);
 const chapter=c=>bank.filter(q=>q.ch===c);
-const art={};
 // Rate the work needed to answer the question, including the given choices.
 // 1 direct observation or arithmetic, 2 a standard method, 3 multi-step
 // modelling or a key insight, 4 substantial construction or derivation.
@@ -900,11 +912,9 @@ function nextLabel(q){
  if(!t)return filter?'本节完成':'全书地图';
  return t.ch!==q.ch?'下一站':'下一题';
 }
-function preload(k,url){
- const img=new Image();img.onload=()=>{art[k]=true;document.querySelectorAll('.art.'+k).forEach(n=>n.classList.add('ok'));};img.src=url;
-}
 const inRepo=true;
-if(inRepo){$('.lab').hidden=false;preload('scenes','assets/scenes.png');preload('harbor','assets/harbor.png');}
+if(webArt&&document.documentElement?.dataset)document.documentElement.dataset.webArt='';
+if(inRepo) $('.lab').hidden=false;
 else document.querySelectorAll('.lab').forEach(n=>n.hidden=true);
 // Small procedural scenes for offline play without the full illustration pack.
 function pixel(c){
@@ -956,10 +966,12 @@ function pixel(c){
  return s+'</svg>';
 }
 function picture(c,num=''){
- const [, ,glyph,tone]=stations[c-1],i=[0,1,2,-1,3,4,5][c-1];
+ const tone=stations[c-1][3],i=[0,1,2,-1,3,4,5][c-1];
  const k=i===-1?'harbor':'scenes';
- const pos=i===-1?'center / cover':((i%2)?'99.7%':'0.3%')+' '+['.2%','49.7%','99.5%'][Math.floor(i/2)]+' / 201% 303%';
- return '<div class="picture" style="--tone:'+tone+'">'+pixel(c)+'<div class="art '+k+(art[k]?' ok':'')+'" style="'+(inRepo?'background:url(assets/'+k+'.png) '+pos+' no-repeat':'')+'"></div>'+(num?'<span class="number">'+esc(num)+'</span>':'')+'</div>';
+ const url='assets/thumb/chapter-'+c+'.webp';
+ const pos=webArt?'url('+url+') center / cover':i===-1?'none center / cover':
+  'none '+((i%2)?'99.7%':'0.3%')+' '+['.2%','49.7%','99.5%'][Math.floor(i/2)]+' / 201% 303%';
+ return '<div class="picture" style="--tone:'+tone+'">'+pixel(c)+'<div class="art '+k+' ok" style="background:'+pos+' no-repeat"></div>'+(num?'<span class="number">'+esc(num)+'</span>':'')+'</div>';
 }
 const bar=(n,m)=>'<div class="line"><div class="bar"><i style="width:'+Math.round(100*n/m)+'%"></i></div>'+n+' / '+m+'</div>';
 let viewed=false;
@@ -1210,7 +1222,7 @@ function home(){
  '<section id="practiceHub" aria-label="更多练习" hidden>'+
  '<div class="quickPlay"><button data-action="treasure">'+icon('chest')+'<span>三题寻宝</span></button>'+
  '<button data-action="random" aria-label="随机一题">'+icon('fish1')+'<span>随机一题</span></button></div>'+
- '<div class="afterSchool">'+(window.CatMail?.dock()||'')+(window.CatClassroom?.door()||'')+(window.CatChalk?.door()||'')+(window.CatPress?.door()||'')+'</div><div class="duVenues">'+(window.CatStage?.door()||'')+(window.CatPair?.door()||'')+'</div>'+
+ (window.CatAssets?.doors()||'<div class="afterSchool">'+(window.CatMail?.dock()||'')+(window.CatClassroom?.door()||'')+(window.CatChalk?.door()||'')+(window.CatPress?.door()||'')+'</div><div class="duVenues">'+(window.CatStage?.door()||'')+(window.CatPair?.door()||'')+'</div>')+
  '<details class="credits"><summary>关于题库</summary><p>按 Xinfeng Zhou 的《A Practical Guide to Quantitative Finance Interviews》编排。题目改编了情境和参数，另有拓展练习。进度保存在当前浏览器。</p></details></section>');
 }
 
@@ -1784,16 +1796,20 @@ window.addEventListener?.('storage',e=>{
 window.CatMedals?.start(bank,state,window.CatStudy.pop,id=>{
  context=0;filter='';question(id);
 });
-window.CatMail?.audio(ring);
-window.CatClassroom?.start(bank,ring);
-window.CatTrail?.start(bank,ring);
-window.CatChalk?.start(bank,ring,()=>state.wrong);
-window.CatPress?.start(bank,ring,()=>state.wrong);
-window.CatStage?.start(bank,ring,()=>state.wrong);
 window.CatMark?.start(bank,ring);
-window.CatPair?.start(bank,ring,()=>state.wrong);
 window.CatZoom?.start(bank,ring,()=>state.wrong);
-window.CatLens?.start(bank,ring,()=>state.wrong);
+const extensions={
+ mail:()=>window.CatMail?.audio(ring),
+ classroom:()=>window.CatClassroom?.start(bank,ring),
+ trail:()=>window.CatTrail?.start(bank,ring),
+ chalk:()=>window.CatChalk?.start(bank,ring,()=>state.wrong),
+ press:()=>window.CatPress?.start(bank,ring,()=>state.wrong),
+ stage:()=>window.CatStage?.start(bank,ring,()=>state.wrong),
+ pairs:()=>window.CatPair?.start(bank,ring,()=>state.wrong),
+ lens:()=>window.CatLens?.start(bank,ring,()=>state.wrong)
+};
+if(window.CatAssets)window.CatAssets.connect(key=>extensions[key]?.());
+else for(const start of Object.values(extensions))start();
 soundLabel();
 // A question link opens one board directly. Preserve the chosen difficulty
 // for subsequent practice and don't reopen the linked board after a reload.

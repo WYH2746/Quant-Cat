@@ -18,15 +18,25 @@ async function enter(p,id){
   await p.click('[data-quiz-menu]');await p.click('#topbar [data-action=home]');
  }
  await p.click('.place[data-ch="'+id[0]+'"]');await p.click('.item[data-q="'+id+'"]');
- assert.equal(await p.locator('.gameBoard').getAttribute('data-game'),id);
+ assert.equal(await p.locator('.gameBoard').getAttribute('data-game',{timeout:30000}),id);
 }
 async function scan(p){
- const result=await p.evaluate(()=>{
+ const result=await p.evaluate(async()=>{
   const ids=CatGames.keys(),bad=[];
   const click=s=>document.querySelector(s).click();
+  function mounted(id){
+   const find=()=>document.querySelector('.gameBoard[data-game="'+id+'"]');
+   if(find())return find();
+   return new Promise(resolve=>{
+    const finish=root=>{observer.disconnect();clearTimeout(timer);resolve(root)};
+    const observer=new MutationObserver(()=>{if(find())finish(find())});
+    const timer=setTimeout(()=>finish(null),30000);
+    observer.observe(document.body,{childList:true,subtree:true});
+   });
+  }
   for(const id of ids){
    click('.place[data-ch="'+id[0]+'"]');click('.item[data-q="'+id+'"]');
-   const root=document.querySelector('.gameBoard');
+   const root=await mounted(id);
    if(!root||root.dataset.game!==id||root.nextElementSibling.id!=='options'){bad.push(id+' missing game');break}
    if(document.querySelectorAll('.choice').length!==4||document.querySelectorAll('.gameBoard').length!==1)bad.push(id+' missing options or duplicate games');
    const r=root.getBoundingClientRect();

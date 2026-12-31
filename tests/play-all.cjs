@@ -46,7 +46,7 @@ async function main(){
     }
     press('.place[data-ch="'+key[0]+'"]');press('.item[data-q="'+key+'"]');
    },id);
-   assert.equal(await root.getAttribute('data-game'),id);
+   assert.equal(await root.getAttribute('data-game',{timeout:30000}),id);
    await root.evaluate(board=>{
     window.playActions=[];
     // No synthetic clicks in the scenarios. Log real touch/mouse, keyboard and input.

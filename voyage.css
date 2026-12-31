@@ -498,3 +498,13 @@ body:has([data-review-list]) #topbar nav [data-action=review]{display:none}
 @media(max-width:345px){
  .mapView+.dock button[data-action=book] .sprite{display:none}
 }
+
+/* web-comic-art */
+html[data-web-art]{--chart-art:url("assets/thumb/map.webp")}
+@media(min-width:621px) and (min-resolution:1.5dppx){html[data-web-art]{--chart-art:url("assets/thumb/map-hd.webp")}}
+@media(max-width:620px){html[data-web-art]{--chart-art:url("assets/thumb/map-mobile.webp")}}
+html[data-web-art] .pinArt{background-image:url("assets/thumb/medals-large.webp")}
+html[data-web-art] #medalCase .pinArt{background-image:url("assets/thumb/medals.webp")}
+html[data-web-art] .logbook .dusk{background-image:url("assets/thumb/chapter-4.webp")}
+/* Keep the inline offline map outside var(): its data URL exceeds CSS substitution limits. */
+html[data-web-art] .islands{background-image:linear-gradient(#061e4900 86%,#05244836),var(--chart-art)}

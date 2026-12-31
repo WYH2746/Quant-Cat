@@ -485,7 +485,7 @@ window.addEventListener('storage',e=>{if(e.key===bookKey||e.key===null){shelf.lo
 function pocket(id){saved=shelf.add(id);syncCards()}
 function tile(sheet,n,alt=''){
  const x=n%4,y=Math.floor(n/4);
- return `<span class="inkTile sheet-${sheet}" style="--mx:${x*100/3}%;--my:${y*100/3}%" ${alt?'role="img" aria-label="'+ink(alt)+'"':'aria-hidden="true"'}></span>`;
+ return `<span class="inkTile sheet-${sheet}" data-ink-cell="${sheet}-${n}" style="--mx:${x*100/3}%;--my:${y*100/3}%" ${alt?'role="img" aria-label="'+ink(alt)+'"':'aria-hidden="true"'}></span>`;
 }
 const face=(n,mood)=>tile(n<4?'harbor':'islands',(n%4)*4+mood,names[n]+moods[mood]);
 const prop=key=>tile('props',props.indexOf(key));

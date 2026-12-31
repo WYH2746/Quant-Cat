@@ -213,4 +213,7 @@ dialog.study .mentorPicks .mentorMiss{background:#613945;border-color:#ffa998;op
  dialog.study .mentorPicks button{padding:8px}
 }
 
-
+/* web-comic-art */
+html[data-web-art] .mate{background-image:url("assets/thumb/crew.webp")}
+html[data-web-art] .pupil{background-image:url("assets/thumb/classroom.webp")}
+html[data-web-art] .lnCat{background-image:url("assets/thumb/lens.webp")}
